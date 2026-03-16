@@ -28,11 +28,6 @@ Dates
 .. automodule:: eodag.utils.dates
    :members:
 
-Free text search
-----------------
-
-.. autofunction:: eodag.utils.free_text_search.compile_free_text_query
-
 Notebook
 --------
 
