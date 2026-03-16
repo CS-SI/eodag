@@ -26,6 +26,7 @@ from unittest import mock
 import orjson
 from lxml import html
 
+from eodag.databases.sqlite import SQLiteDatabase
 from eodag.types.stac_metadata import CommonStacMetadata, create_stac_metadata_model
 from eodag.utils.exceptions import ValidationError
 from tests.context import (
@@ -615,16 +616,34 @@ class TestCollectionModel(unittest.TestCase):
 
 
 class TestCollection(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        # Mock home and eodag conf directory to tmp dir
+        cls.tmp_home_dir = TemporaryDirectory()
+        cls.expanduser_mock = mock.patch(
+            "os.path.expanduser", autospec=True, return_value=cls.tmp_home_dir.name
+        )
+        cls.expanduser_mock.start()
+        # Use in-memory SQLite DB for faster tests
+        cls.sqlite_mock = mock.patch(
+            "eodag.api.core.SQLiteDatabase",
+            side_effect=lambda db_path: SQLiteDatabase(":memory:"),
+        )
+        cls.sqlite_mock.start()
+
+        cls.dag = EODataAccessGateway()
+
+    @classmethod
+    def tearDownClass(cls):
+        # stop Mock and remove tmp config dir
+        cls.sqlite_mock.stop()
+        cls.expanduser_mock.stop()
+        cls.tmp_home_dir.cleanup()
+        super().tearDownClass()
+
     def setUp(self):
         super().setUp()
-        # Mock home and eodag conf directory to tmp dir
-        self.tmp_home_dir = TemporaryDirectory()
-        self.expanduser_mock = mock.patch(
-            "os.path.expanduser", autospec=True, return_value=self.tmp_home_dir.name
-        )
-        self.expanduser_mock.start()
-
-        self.dag = EODataAccessGateway()
         self.collection = Collection.create_with_dag(self.dag, id="foo")
 
         # mock os.environ to empty env
@@ -636,15 +655,12 @@ class TestCollection(unittest.TestCase):
         # stop os.environ
         self.mock_os_environ.stop()
 
-        # stop Mock and remove tmp config dir
-        self.expanduser_mock.stop()
-        self.tmp_home_dir.cleanup()
-
     def test_collection_enable_validation(self):
         """Collection validation logging defaults from EODataAccessGateway settings."""
         self.dag.settings.validate_collections = True
 
-        # Invalid fields are logged, while valid fields remain on the created collection.
+        # try to create a collection with bad formatted attributes
+        # and check that logs have been emitted
         with self.assertLogs(level="DEBUG") as cm:
             collection = Collection.create_with_dag(
                 self.dag, id="foo", platform=0, bar="bat"
@@ -654,6 +670,9 @@ class TestCollection(unittest.TestCase):
         self.assertIn("platform.0\\n  Input should be a valid string", str(cm.output))
         self.assertIn("bar\\n  Extra inputs are not permitted", str(cm.output))
 
+        # check that the collection has been created
+        # and that its incorrectly formatted attribute is set to None
+        # and its extra attribute is removed
         self.assertIsInstance(collection, Collection)
         self.assertEqual(collection.id, "foo")
         self.assertIsNone(collection.platform)
