@@ -680,7 +680,7 @@ class TestCoreSearchResults(EODagTestCase):
             collection="S2_MSI_L1C", provider="creodias", raise_errors=True
         )
         self.assertNotIn(
-            self.dag._providers["creodias"].search_config.pagination["count_tpl"],
+            self.dag.providers["creodias"].search_config.pagination["count_tpl"],
             mock_urlopen.call_args_list[-1][0][0].full_url,
         )
         self.assertEqual(len(search_results), 2)
@@ -691,7 +691,7 @@ class TestCoreSearchResults(EODagTestCase):
             collection="S2_MSI_L1C", provider="creodias", count=True, raise_errors=True
         )
         self.assertIn(
-            self.dag._providers["creodias"].search_config.pagination["count_tpl"],
+            self.dag.providers["creodias"].search_config.pagination["count_tpl"],
             mock_urlopen.call_args_list[-1][0][0].full_url,
         )
         self.assertEqual(len(search_results), 2)
