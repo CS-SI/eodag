@@ -598,6 +598,74 @@ class Collection(StacCollection):
 
         return collection_str
 
+    def model_dump(  # type: ignore[override]
+        self,
+        *,
+        by_alias: bool = True,
+        exclude_unset: bool = False,
+        display_extensions: bool = False,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Overwrite the method from inherited class ``StacBaseModel()`` which excludes unset fields
+        and add the possibility to display the field ``stac_extensions`` or not"""
+        if self.summaries is None or not display_extensions:
+            return super().model_dump(
+                by_alias=by_alias, exclude_unset=exclude_unset, **kwargs
+            )
+
+        summaries_model = cast(CommonStacMetadata, create_stac_metadata_model())
+        summaries_validated = summaries_model.model_construct(
+            _fields_set=None, **self.summaries
+        )
+
+        # update directly the instance as the called method is applied on it
+        self.stac_extensions = cast(
+            list[AnyUrl], summaries_validated.get_conformance_classes()
+        )
+
+        collection_dict = super().model_dump(
+            by_alias=by_alias, exclude_unset=exclude_unset, **kwargs
+        )
+
+        # restore to default value
+        self.stac_extensions = Collection.model_fields["stac_extensions"].get_default()
+
+        return collection_dict
+
+    def model_dump_json(  # type: ignore[override]
+        self,
+        *,
+        by_alias: bool = True,
+        exclude_unset: bool = False,
+        display_extensions: bool = False,
+        **kwargs: Any,
+    ) -> str:
+        """Overwrite the method from inherited class ``StacBaseModel()`` which excludes unset fields
+        and add the possibility to display the field ``stac_extensions`` or not"""
+        if self.summaries is None or not display_extensions:
+            return super().model_dump_json(
+                by_alias=by_alias, exclude_unset=exclude_unset, **kwargs
+            )
+
+        summaries_model = cast(CommonStacMetadata, create_stac_metadata_model())
+        summaries_validated = summaries_model.model_construct(
+            _fields_set=None, **self.summaries
+        )
+
+        # update directly the instance as the called method is applied on it
+        self.stac_extensions = cast(
+            list[AnyUrl], summaries_validated.get_conformance_classes()
+        )
+
+        collection_str = super().model_dump_json(
+            by_alias=by_alias, exclude_unset=exclude_unset, **kwargs
+        )
+
+        # restore to default value
+        self.stac_extensions = Collection.model_fields["stac_extensions"].get_default()
+
+        return collection_str
+
     def __str__(self) -> str:
         return f'{type(self).__name__}("{self.id}")'
 
