@@ -239,23 +239,6 @@ class TestCollectionModel(unittest.TestCase):
 
         # TODO: when some fields of the model will allow it, add tests of fields whose annotation is "list[str]"
 
-    def test_collection_summaries_fields(self):
-        """Check that summaries fields are fields of the model and check the list"""
-        for field in Collection.summaries_fields():
-            self.assertIn(field, Collection.model_fields)
-
-        self.assertListEqual(
-            Collection.summaries_fields(),
-            [
-                "constellation",
-                "instruments",
-                "platform",
-                "processing_level",
-                "sci_doi",
-                "eodag_sensor_type",
-            ],
-        )
-
     def test_collection_summaries(self):
         """Collection summaries must be correctly set"""
 
@@ -300,17 +283,23 @@ class TestCollectionModel(unittest.TestCase):
         )
 
         # specific logs can be emitted when unknown properties are set in field "summaries"
-        with self.assertLogs(level="DEBUG") as cm:
-            collection = Collection.create(
-                validate_collections=True,
-                id="foo",
-                summaries={"constellation": ["SENTINEL2"], "foo": ["bar"]},
-            )
+        try:
+            # ensure validation is enabled for collections
+            os.environ["EODAG_VALIDATE_COLLECTIONS"] = "True"
 
-        self.assertIn(
-            'summaries.foo\\n  Extra inputs are not permitted in collection field "summaries"',
-            str(cm.output),
-        )
+            with self.assertLogs(level="DEBUG") as cm:
+                collection = Collection(
+                    id="foo",
+                    summaries={"constellation": ["SENTINEL2"], "foo": ["bar"]},
+                )
+
+            self.assertIn(
+                'summaries.foo\\n  Extra inputs are not permitted in collection field "summaries"',
+                str(cm.output),
+            )
+        finally:
+            # remove the environment variable
+            os.environ.pop("EODAG_VALIDATE_COLLECTIONS", None)
 
         # if a "summaries" field or property is not validated, their value is set
         # to the default value of the field for both of them
