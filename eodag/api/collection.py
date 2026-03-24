@@ -21,7 +21,7 @@ import logging
 import re
 from collections import UserDict, UserList
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, cast
 
 from pydantic import (
     AnyUrl,
@@ -89,7 +89,6 @@ class Collection(StacCollection):
             "), with date/time strings in RFC 3339 format"
         ),
     )
-    keywords: list[str] | None = Field(default=None)
     links: Links = Field(default=Links(root=[]))
 
     # summaries
@@ -265,7 +264,7 @@ class Collection(StacCollection):
 
             # check the type of the field, if it a list or an optional list, convert the string into a list of strings
             annotation = cls.model_fields[field_from_alias].annotation
-            if annotation in [list[str], list[str] | None]:
+            if annotation in [list[str], Optional[list[str]], list[str] | None, None | list[str]]:
                 data[field] = v.split(",")
 
         return data
@@ -293,7 +292,6 @@ class Collection(StacCollection):
                         type=PydanticCustomError("extra_forbidden", msg),
                         loc=("summaries", prop),
                         input=data["summaries"][prop],
-                        ctx={},
                     )
                     errors.append(error)
                     continue
@@ -355,15 +353,11 @@ class Collection(StacCollection):
 
             # raise an error if its value is nor null nor the default value
             if v != default:
+                msg = f"Input is fixed to its default value: {default}"
                 error = InitErrorDetails(
-                    type=PydanticCustomError(
-                        "value_error",
-                        "Input is fixed to its default value: {default}",
-                        {"default": default},
-                    ),
+                    type=PydanticCustomError("value_error", msg),
                     loc=(field,),
                     input=data[field],
-                    ctx={},
                 )
                 errors.append(error)
 

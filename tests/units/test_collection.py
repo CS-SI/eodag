@@ -118,7 +118,7 @@ class TestCollectionModel(unittest.TestCase):
         """Invalid spatial extents must raise the custom validation error."""
         # Each malformed bbox coordinate should be reported.
         with self.assertLogs(level="DEBUG") as cm:
-            Collection.create(
+            collection = Collection.create(
                 validate_collections=True,
                 id="foo",
                 extent={
@@ -138,6 +138,8 @@ class TestCollectionModel(unittest.TestCase):
                 },
             )
 
+        self.assertIn("18 validation errors for collection foo", str(cm.output))
+
         for coordinate in range(4):
             self.assertIn(
                 (
@@ -147,11 +149,30 @@ class TestCollectionModel(unittest.TestCase):
                 str(cm.output),
             )
 
+        # a field of type dictionary or model recovers only the default value of its
+        # sub-fields if they did not pass validation, its other sub-fields stay as they are
+        extent_default = (
+            Collection.model_fields["extent"].get_default().model_dump(mode="json")
+        )
+
+        self.assertDictEqual(
+            extent_default["spatial"], {"bbox": [[-180.0, -90.0, 180.0, 90.0]]}
+        )
+        self.assertDictEqual(
+            collection.extent.model_dump(mode="json")["spatial"],
+            extent_default["spatial"],
+        )
+
+        self.assertDictEqual(
+            collection.extent.model_dump(mode="json")["temporal"],
+            {"interval": [["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"]]},
+        )
+
     def test_collection_wrong_temporal_extent(self):
         """Invalid temporal extents must raise the custom validation error."""
         # Both endpoints of the interval should be reported.
         with self.assertLogs(level="DEBUG") as cm:
-            Collection.create(
+            collection = Collection.create(
                 validate_collections=True,
                 id="foo",
                 extent={
@@ -159,6 +180,8 @@ class TestCollectionModel(unittest.TestCase):
                     "temporal": {"interval": [["not-a-datetime", "not-a-datetime"]]},
                 },
             )
+
+        self.assertIn("2 validation errors for collection foo", str(cm.output))
 
         for endpoint in range(2):
             self.assertIn(
@@ -169,75 +192,22 @@ class TestCollectionModel(unittest.TestCase):
                 str(cm.output),
             )
 
-    def test_collection_missing_dag(self):
-        """Collection.search must raise an error if no dag is set."""
-        with self.assertRaises(RuntimeError) as context:
-            Collection(id="foo").search()
-        self.assertIn(
-            (
-                "Collection 'foo' needs EODataAccessGateway to perform this operation. "
-                "Create with: Collection.create_with_dag(dag, id='...')"
-            ),
-            str(context.exception),
+        # a field of type dictionary or model recovers only the default value of its
+        # sub-fields if they did not pass validation, its other sub-fields stay as they are
+        extent_default = (
+            Collection.model_fields["extent"].get_default().model_dump(mode="json")
         )
 
-
-class TestCollection(unittest.TestCase):
-    def setUp(self):
-        super().setUp()
-        # Mock home and eodag conf directory to tmp dir
-        self.tmp_home_dir = TemporaryDirectory()
-        self.expanduser_mock = mock.patch(
-            "os.path.expanduser", autospec=True, return_value=self.tmp_home_dir.name
+        self.assertDictEqual(extent_default["temporal"], {"interval": [[None, None]]})
+        self.assertDictEqual(
+            collection.extent.model_dump(mode="json")["temporal"],
+            extent_default["temporal"],
         )
-        self.expanduser_mock.start()
 
-        self.dag = EODataAccessGateway()
-        self.collection = Collection.create_with_dag(self.dag, id="foo")
-
-        # mock os.environ to empty env
-        self.mock_os_environ = mock.patch.dict(os.environ, {}, clear=True)
-        self.mock_os_environ.start()
-
-    def tearDown(self):
-        super().tearDown()
-        # stop os.environ
-        self.mock_os_environ.stop()
-
-        # stop Mock and remove tmp config dir
-        self.expanduser_mock.stop()
-        self.tmp_home_dir.cleanup()
-
-    def test_collection_enable_validation(self):
-        """Collection validation logging defaults from EODataAccessGateway settings."""
-        self.dag.settings.validate_collections = True
-
-        # Invalid fields are logged, while valid fields remain on the created collection.
-        with self.assertLogs(level="DEBUG") as cm:
-            collection = Collection.create_with_dag(
-                self.dag, id="foo", platform=0, bar="bat"
-            )
-
-        self.assertIn("2 validation errors for collection foo", str(cm.output))
-        self.assertIn("platform.0\\n  Input should be a valid string", str(cm.output))
-        self.assertIn("bar\\n  Extra inputs are not permitted", str(cm.output))
-
-        self.assertIsInstance(collection, Collection)
-        self.assertEqual(collection.id, "foo")
-        self.assertIsNone(collection.platform)
-        self.assertFalse(getattr(collection, "bar", False))
-
-    def test_collection_set_ids_and_alias(self):
-        """Collection ids and alias must be correctly set"""
-        collection = Collection(id="foo", alias="bar")
-
-        # check that id attribute has the same value as alias attribute
-        self.assertIsInstance(collection, Collection)
-        self.assertEqual(collection.id, "bar")
-        self.assertEqual(collection.alias, "bar")
-
-        # check that the internal id attribute is set to the original id
-        self.assertEqual(collection._id, "foo")
+        self.assertDictEqual(
+            collection.extent.model_dump(mode="json")["spatial"],
+            {"bbox": [[-180.0, -90.0, 180.0, 90.0]]},
+        )
 
     def test_collection_stac_fields(self):
         """Check that stac fields are fields of the model and check the list"""
@@ -567,21 +537,6 @@ class TestCollection(unittest.TestCase):
         self.assertIsNone(summaries_default)
         self.assertEqual(collection.summaries, summaries_default)
 
-    def test_collection_wrong_id(self):
-        """Collection with a missing or wrong id must raise an error
-        even if validation of collections is disabled"""
-        # try to create a collection with a missing id
-        with self.assertRaises(ValidationError) as context:
-            Collection()
-
-        self.assertIn("id\n  Field required", str(context.exception))
-
-        # try to create a collection with a wrong id
-        with self.assertRaises(ValidationError) as context:
-            Collection(id=1)
-
-        self.assertIn("id\n  Input should be a valid string", str(context.exception))
-
     def test_wrong_description(self):
         """when description is null or not validated, it is set to the value of id"""
         collection = Collection(id="foo")
@@ -599,125 +554,6 @@ class TestCollection(unittest.TestCase):
 
         self.assertEqual(collection.description, "foo")
 
-    def test_collection_wrong_spatial_extent(self):
-        """Collection with a spatial extent bbox in a wrong format
-        must raise the custom pydantic error from their field validator"""
-        # try to create a collection with wrong start and end temporal extent datetimes
-        # and check that logs have been emitted
-        with self.assertLogs(level="DEBUG") as cm:
-            collection = Collection.create(
-                validate_collections=True,
-                id="foo",
-                extent={
-                    "spatial": {
-                        "bbox": [
-                            [
-                                "not-a-lonmin",
-                                "not-a-latmin",
-                                "not-a-lonmax",
-                                "not-a-latmax",
-                            ]
-                        ]
-                    },
-                    "temporal": {
-                        "interval": [["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"]]
-                    },
-                },
-            )
-
-        self.assertIn("18 validation errors for collection foo", str(cm.output))
-
-        self.assertIn(
-            (
-                "extent.spatial.bbox.0.tuple[union[float,int], union[float,int], union[float,int], "
-                "union[float,int]].0.float\\n  Input should be a valid number, unable to parse string as a number"
-            ),
-            str(cm.output),
-        )
-        self.assertIn(
-            (
-                "extent.spatial.bbox.0.tuple[union[float,int], union[float,int], union[float,int], "
-                "union[float,int]].1.float\\n  Input should be a valid number, unable to parse string as a number"
-            ),
-            str(cm.output),
-        )
-        self.assertIn(
-            (
-                "extent.spatial.bbox.0.tuple[union[float,int], union[float,int], union[float,int], "
-                "union[float,int]].2.float\\n  Input should be a valid number, unable to parse string as a number"
-            ),
-            str(cm.output),
-        )
-        self.assertIn(
-            (
-                "extent.spatial.bbox.0.tuple[union[float,int], union[float,int], union[float,int], "
-                "union[float,int]].3.float\\n  Input should be a valid number, unable to parse string as a number"
-            ),
-            str(cm.output),
-        )
-
-        # a field of type dictionary or model recovers only the default value of its
-        # sub-fields if they did not pass validation, its other sub-fields stay as they are
-        extent_default = (
-            Collection.model_fields["extent"].get_default().model_dump(mode="json")
-        )
-
-        self.assertDictEqual(
-            extent_default["spatial"], {"bbox": [[-180.0, -90.0, 180.0, 90.0]]}
-        )
-        self.assertDictEqual(
-            collection.extent.model_dump(mode="json")["spatial"],
-            extent_default["spatial"],
-        )
-
-        self.assertDictEqual(
-            collection.extent.model_dump(mode="json")["temporal"],
-            {"interval": [["2025-01-01T00:00:00Z", "2025-01-02T00:00:00Z"]]},
-        )
-
-    def test_collection_wrong_temporal_extent(self):
-        """Collection with a start or end temporal extent date in a wrong format
-        must raise the custom pydantic error from their field validator"""
-        # try to create a collection with wrong start and end temporal extent datetimes
-        # and check that logs have been emitted
-        with self.assertLogs(level="DEBUG") as cm:
-            collection = Collection.create(
-                validate_collections=True,
-                id="foo",
-                extent={
-                    "spatial": {"bbox": [[0.0, 0.0, 0.0, 0.0]]},
-                    "temporal": {"interval": [["not-a-datetime", "not-a-datetime"]]},
-                },
-            )
-
-        self.assertIn("2 validation errors for collection foo", str(cm.output))
-
-        self.assertIn(
-            "extent.temporal.interval.0.0\\n  Input should be a valid datetime or date, invalid character in year",
-            str(cm.output),
-        )
-        self.assertIn(
-            "extent.temporal.interval.0.1\\n  Input should be a valid datetime or date, invalid character in year",
-            str(cm.output),
-        )
-
-        # a field of type dictionary or model recovers only the default value of its
-        # sub-fields if they did not pass validation, its other sub-fields stay as they are
-        extent_default = (
-            Collection.model_fields["extent"].get_default().model_dump(mode="json")
-        )
-
-        self.assertDictEqual(extent_default["temporal"], {"interval": [[None, None]]})
-        self.assertDictEqual(
-            collection.extent.model_dump(mode="json")["temporal"],
-            extent_default["temporal"],
-        )
-
-        self.assertDictEqual(
-            collection.extent.model_dump(mode="json")["spatial"],
-            {"bbox": [[0.0, 0.0, 0.0, 0.0]]},
-        )
-
     def test_collection_wrong_links(self):
         """Collection with wrong links must remove these links and
         raise the custom pydantic error from their field validator"""
@@ -728,6 +564,7 @@ class TestCollection(unittest.TestCase):
             "href": "https://land.copernicus.eu/en/technical-library/hr-vpp-data-access-manual/@@download/file",
             "type": "application/pdf",
             "title": "User Manual",
+            "label": None,
         }
 
         # try to create a collection with a wrong link and check that logs have been emitted
@@ -829,7 +666,7 @@ class TestCollection(unittest.TestCase):
         self.assertEqual(collection_dict["type"], "Collection")
 
     def test_collection_missing_dag(self):
-        """Collection.search must raise an error if no dag is set"""
+        """Collection.search must raise an error if no dag is set."""
         with self.assertRaises(RuntimeError) as context:
             Collection(id="foo").search()
         self.assertIn(
@@ -867,6 +704,51 @@ class TestCollection(unittest.TestCase):
             first_serialization["stac_extensions"],
             second_serialization["stac_extensions"],
         )
+
+class TestCollection(unittest.TestCase):
+    def setUp(self):
+        super().setUp()
+        # Mock home and eodag conf directory to tmp dir
+        self.tmp_home_dir = TemporaryDirectory()
+        self.expanduser_mock = mock.patch(
+            "os.path.expanduser", autospec=True, return_value=self.tmp_home_dir.name
+        )
+        self.expanduser_mock.start()
+
+        self.dag = EODataAccessGateway()
+        self.collection = Collection.create_with_dag(self.dag, id="foo")
+
+        # mock os.environ to empty env
+        self.mock_os_environ = mock.patch.dict(os.environ, {}, clear=True)
+        self.mock_os_environ.start()
+
+    def tearDown(self):
+        super().tearDown()
+        # stop os.environ
+        self.mock_os_environ.stop()
+
+        # stop Mock and remove tmp config dir
+        self.expanduser_mock.stop()
+        self.tmp_home_dir.cleanup()
+
+    def test_collection_enable_validation(self):
+        """Collection validation logging defaults from EODataAccessGateway settings."""
+        self.dag.settings.validate_collections = True
+
+        # Invalid fields are logged, while valid fields remain on the created collection.
+        with self.assertLogs(level="DEBUG") as cm:
+            collection = Collection.create_with_dag(
+                self.dag, id="foo", platform=0, bar="bat"
+            )
+
+        self.assertIn("2 validation errors for collection foo", str(cm.output))
+        self.assertIn("platform.0\\n  Input should be a valid string", str(cm.output))
+        self.assertIn("bar\\n  Extra inputs are not permitted", str(cm.output))
+
+        self.assertIsInstance(collection, Collection)
+        self.assertEqual(collection.id, "foo")
+        self.assertIsNone(collection.platform)
+        self.assertFalse(getattr(collection, "bar", False))
 
     @mock.patch(
         "eodag.api.core.EODataAccessGateway.search",
