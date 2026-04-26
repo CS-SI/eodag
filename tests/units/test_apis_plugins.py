@@ -26,7 +26,6 @@ import responses
 from ecmwfapi.api import ANONYMOUS_APIKEY_VALUES
 from shapely.geometry import shape
 
-from eodag.api.provider import ProvidersDict, build_provider_configs
 from eodag.utils import deepcopy
 from tests.context import (
     DEFAULT_DOWNLOAD_WAIT,
@@ -37,13 +36,13 @@ from tests.context import (
     EODataAccessGateway,
     EOProduct,
     NotAvailableError,
-    PluginManager,
     PreparedSearch,
     SearchResult,
     USGSAuthExpiredError,
     USGSError,
     get_geometry_from_various,
     load_provider_configs,
+    make_plugins_manager,
     path_to_uri,
     urlsplit,
 )
@@ -54,7 +53,7 @@ class BaseApisPluginTest(unittest.TestCase):
     def setUpClass(cls):
         super(BaseApisPluginTest, cls).setUpClass()
         providers = load_provider_configs()
-        cls.plugins_manager = PluginManager(providers)
+        cls.plugins_manager = make_plugins_manager(providers)
         # Mock home and eodag conf directory to tmp dir
         cls.tmp_home_dir = TemporaryDirectory()
 
