@@ -59,12 +59,11 @@ from tests.context import (
     HTTPDownload,
     NotAvailableError,
     PluginConfig,
-    PluginManager,
     S3FileInfo,
     SearchResult,
     StreamResponse,
-    build_provider_configs,
     load_provider_configs,
+    make_plugins_manager,
     path_to_uri,
     uri_to_path,
 )
@@ -104,7 +103,7 @@ class BaseDownloadPluginTest(unittest.TestCase):
     def setUpClass(cls):
         super(BaseDownloadPluginTest, cls).setUpClass()
         providers = load_provider_configs()
-        cls.plugins_manager = PluginManager(providers)
+        cls.plugins_manager = make_plugins_manager(providers)
         # Mock home and eodag conf directory to tmp dir
         cls.tmp_home_dir = TemporaryDirectory()
 

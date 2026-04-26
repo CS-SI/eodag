@@ -283,8 +283,10 @@ class PluginManager:
 
     def get_download_plugin(self, product: EOProduct) -> Download | Api:
         """Build and return the download plugin for the given product."""
+        self.check_provider_available(product.provider)
+
         pc = self._db.get_fb_config(product.provider, {product.collection})
-        if not pc:
+        if product.collection not in pc["products"]:
             raise UnsupportedProvider(
                 f"Provider {product.provider} not found with collection {product.collection}"
             )
