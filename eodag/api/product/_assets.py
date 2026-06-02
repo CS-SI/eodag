@@ -89,6 +89,7 @@ class AssetsDict(UserDict):
             return
         super().__setitem__(key, self._make_asset(key, value))
         self.sort()
+        self._update_product_location()
 
     def _make_asset(self, key: str, value: dict[str, Any]) -> Asset:
         """Build the :class:`Asset` to store for the given key/value pair.
@@ -119,6 +120,68 @@ class AssetsDict(UserDict):
             for key, value in incoming.items():
                 self.data[key] = self._make_asset(key, value)
         self.sort()
+        self._update_product_location()
+
+    def _update_product_location(self) -> None:
+        """Backward-compat: propagate ``download_link`` asset to product location.
+
+        ``EOProduct.location`` / ``EOProduct.remote_location`` are still expected to
+        carry the download URL by downstream code (download plugins, server-mode, ...).
+        Technical assets are NOT written back to ``EOProduct.properties``.
+        """
+        dl = self.data.get("download_link")
+        if dl is None:
+            return
+        href = dl.get("href") or ""
+        if href:
+            if not self.product.location:
+                self.product.location = href
+            if not self.product.remote_location:
+                self.product.remote_location = href
+
+    def _check(self, asset_key: str, asset_value: dict[str, Any]) -> bool:
+        """Validate an asset before insertion.
+
+        Checks that the asset has a valid ``href`` or ``order_link`` and that its
+        URL is not already used by another (non-technical) asset.  Mutates
+        *asset_value* in place by stripping empty/unavailable href/order_link entries.
+
+        :param asset_key: Key under which the asset will be stored
+        :param asset_value: Mutable asset dictionary (modified in place)
+        :returns: ``True`` if the asset is valid and can be inserted, ``False`` otherwise
+        """
+        # Asset must have href or order_link
+        href = asset_value.pop("href", None)
+        if href not in [None, "", NOT_AVAILABLE]:
+            asset_value["href"] = href
+        order_link = asset_value.pop("order_link", None)
+        if order_link not in [None, "", NOT_AVAILABLE]:
+            asset_value["order_link"] = order_link
+
+        if "href" not in asset_value and "order_link" not in asset_value:
+            logger.warning(
+                "asset '{}' skipped ignored because neither href nor order_link is available".format(
+                    asset_key
+                ),
+            )
+            return False
+
+        def target_url(asset: dict[str, Any]) -> Optional[str]:
+            return asset.get("href") or asset.get("order_link")
+
+        assets = self.as_dict()
+        used_urls = [
+            target_url(asset) for key, asset in assets.items() if key != asset_key
+        ]
+
+        # Prevent asset key / asset target url replication (out from technical ones)
+        # thumbnail and quicklook can share same url
+        url = target_url(asset_value)
+        if asset_key not in TECHNICAL_ASSET_KEYS and (url in used_urls):
+            # Duplicated url
+            return False
+
+        return True
 
     def order(
         self,
@@ -359,6 +422,8 @@ class Asset(UserDict):
     def __init__(self, product: EOProduct, key: str, *args: Any, **kwargs: Any) -> None:
         self.product = product
         self.key = key
+        self.location = None
+        self.remote_location = None
         # Faster than UserDict.__init__, which goes through MutableMapping.update()
         self.data = dict(*args, **kwargs)
         self._update()
