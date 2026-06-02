@@ -90,6 +90,7 @@ class AssetsDict(UserDict):
             return
         super().__setitem__(key, self._make_asset(key, value))
         self.sort()
+        self._update_product_location()
 
     def _make_asset(self, key: str, value: dict[str, Any]) -> Asset:
         """Build the :class:`Asset` to store for the given key/value pair.
@@ -377,6 +378,8 @@ class Asset(UserDict):
     def __init__(self, product: EOProduct, key: str, *args: Any, **kwargs: Any) -> None:
         self.product = product
         self.key = key
+        self.location = None
+        self.remote_location = None
         # Faster than UserDict.__init__, which goes through MutableMapping.update()
         self.data = dict(*args, **kwargs)
         self._update()
