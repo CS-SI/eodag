@@ -178,6 +178,8 @@ class TestCollectionModel(unittest.TestCase):
                 "keywords",
                 "providers",
                 "summaries",
+                "federation_backends",
+                "sci_doi",
             ],
         )
 
@@ -240,6 +242,22 @@ class TestCollectionModel(unittest.TestCase):
 
         # TODO: when some fields of the model will allow it, add tests of fields whose annotation is "list[str]"
 
+    def test_collection_summaries_fields(self):
+        """Check that summaries fields are fields of the model and check the list"""
+        for field in Collection.summaries_fields():
+            self.assertIn(field, Collection.model_fields)
+
+        self.assertListEqual(
+            Collection.summaries_fields(),
+            [
+                "constellation",
+                "instruments",
+                "platform",
+                "processing_level",
+                "eodag_sensor_type",
+            ],
+        )
+
     def test_collection_summaries(self):
         """Collection summaries must be correctly set"""
 
@@ -284,23 +302,17 @@ class TestCollectionModel(unittest.TestCase):
         )
 
         # specific logs can be emitted when unknown properties are set in field "summaries"
-        try:
-            # ensure validation is enabled for collections
-            os.environ["EODAG_VALIDATE_COLLECTIONS"] = "True"
-
-            with self.assertLogs(level="DEBUG") as cm:
-                collection = Collection(
-                    id="foo",
-                    summaries={"constellation": ["SENTINEL2"], "foo": ["bar"]},
-                )
-
-            self.assertIn(
-                'summaries.foo\\n  Extra inputs are not permitted in collection field "summaries"',
-                str(cm.output),
+        with self.assertLogs(level="DEBUG") as cm:
+            collection = Collection.create(
+                validate_collections=True,
+                id="foo",
+                summaries={"constellation": ["SENTINEL2"], "foo": ["bar"]},
             )
-        finally:
-            # remove the environment variable
-            os.environ.pop("EODAG_VALIDATE_COLLECTIONS", None)
+
+        self.assertIn(
+            'summaries.foo\\n  Extra inputs are not permitted in collection field "summaries"',
+            str(cm.output),
+        )
 
         # if a "summaries" field or property is not validated, their value is set
         # to the default value of the field for both of them
@@ -512,7 +524,7 @@ class TestCollectionModel(unittest.TestCase):
                 links=[wrong_link, right_link],
             )
 
-        self.assertIn("3 validation errors for collection foo", str(cm.output))
+        self.assertIn("2 validation errors for collection foo", str(cm.output))
 
         self.assertIn(
             "links.0.href\\n  Field required",
@@ -520,7 +532,7 @@ class TestCollectionModel(unittest.TestCase):
         )
 
         self.assertIn(
-            "links.0.type.str\\n  Input should be a valid string",
+            "links.0.type\\n  Input should be a valid string",
             str(cm.output),
         )
 
