@@ -619,13 +619,16 @@ class Collection(StacCollection):
         )
 
         # update directly the instance as the called method is applied on it
-        self.stac_extensions = cast(
-            list[AnyUrl], summaries_validated.get_conformance_classes()
+        self.stac_extensions = STAC_EXTENSIONS_ADAPTER.validate_python(
+            summaries_validated.get_conformance_classes()
         )
 
         collection_dict = super().model_dump(
             by_alias=by_alias, exclude_unset=exclude_unset, **kwargs
         )
+        collection_dict["stac_extensions"] = [
+            str(extension) for extension in collection_dict["stac_extensions"]
+        ]
 
         # restore to default value
         self.stac_extensions = Collection.model_fields["stac_extensions"].get_default()
@@ -653,8 +656,8 @@ class Collection(StacCollection):
         )
 
         # update directly the instance as the called method is applied on it
-        self.stac_extensions = cast(
-            list[AnyUrl], summaries_validated.get_conformance_classes()
+        self.stac_extensions = STAC_EXTENSIONS_ADAPTER.validate_python(
+            summaries_validated.get_conformance_classes()
         )
 
         collection_str = super().model_dump_json(
