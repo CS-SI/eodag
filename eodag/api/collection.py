@@ -22,16 +22,7 @@ import re
 from collections import UserDict, UserList
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, cast
 
-from pydantic import (
-    AnyUrl,
-    BaseModel,
-    ConfigDict,
-    Field,
-    PrivateAttr,
-    TypeAdapter,
-    ValidationInfo,
-    model_validator,
-)
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field, PrivateAttr, TypeAdapter, model_validator
 from pydantic import ValidationError as PydanticValidationError
 from pydantic_core import ErrorDetails, InitErrorDetails, PydanticCustomError
 from stac_pydantic.collection import Collection as StacCollection
