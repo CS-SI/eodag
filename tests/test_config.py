@@ -94,9 +94,7 @@ class TestProviderConfig(unittest.TestCase):
                 type: MyPluginClass
             products:
                 EODAG_COLLECTION: provider_collection
-            """.format(
-                provider_name
-            ),
+            """.format(provider_name),
         )
 
         # load_provider_config_from_string uses LegacyAwareLoader, which registers
