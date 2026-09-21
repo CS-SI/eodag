@@ -3887,14 +3887,14 @@ class TestSearchPluginCreodiasS3Search(BaseSearchPluginTest):
 
     def _get_downloader_and_auth(self, product):
         downloader = self.plugins_manager.get_download_plugin(product)
-        auth = self.plugins_manager.get_auth_plugin(downloader, product)
-        auth.config.credentials = {
-            "aws_access_key_id": "foo",
-            "aws_secret_access_key": "bar",
-        }
-        auth.s3_resource = boto3.resource(
-            "s3", aws_access_key_id="foo", aws_secret_access_key="bar"
-        )
+        if auth := self.plugins_manager.get_auth_plugin(downloader, product):
+            auth.config.credentials = {
+                "aws_access_key_id": "foo",
+                "aws_secret_access_key": "bar",
+            }
+            auth.s3_resource = boto3.resource(
+                "s3", aws_access_key_id="foo", aws_secret_access_key="bar"
+            )
         return downloader, auth
 
     def _stub_s3_list_objects_for_product(
@@ -3918,12 +3918,17 @@ class TestSearchPluginCreodiasS3Search(BaseSearchPluginTest):
 
     def _register_product_with_stubbed_s3_objects(self, product, object_entries):
         downloader, auth = self._get_downloader_and_auth(product)
-        stubber = self._stub_s3_list_objects_for_product(product, auth, object_entries)
-        stubber.activate()
-        try:
-            product.register_downloader(downloader, auth)
-        finally:
-            stubber.deactivate()
+        if auth:
+            stubber = self._stub_s3_list_objects_for_product(
+                product, auth, object_entries
+            )
+            stubber.activate()
+            try:
+                product.register_downloader(downloader, auth)
+            finally:
+                stubber.deactivate()
+        else:
+            product.register_downloader(downloader, None)
         return product
 
     @mock.patch(
