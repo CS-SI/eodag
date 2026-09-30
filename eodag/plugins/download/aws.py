@@ -219,6 +219,7 @@ class AwsDownload(Download):
 
           * **default_bucket** (``str``): bucket where the collection can be found
           * **complementary_url_key** (``str``): properties keys pointing to additional urls of content to download
+          * **ignore_assets** (``bool``): override provider-level ignore_assets for this collection
           * **build_safe** (``bool``): if a SAFE (Standard Archive Format for Europe) product should
             be created; used for Sentinel products; default: False
           * **fetch_metadata** (``dict[str, Any]``): config for metadata to be fetched for the SAFE product
@@ -312,6 +313,8 @@ class AwsDownload(Download):
         flatten_top_dirs = product_conf.get(
             "flatten_top_dirs", getattr(self.config, "flatten_top_dirs", True)
         )
+
+        per_asset_kwargs = {k: v for k, v in kwargs.items() if k != "asset"}
 
         # xtra metadata needed for SAFE product
         self._configure_safe_build(build_safe, product)
