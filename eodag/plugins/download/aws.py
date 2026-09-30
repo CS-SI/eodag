@@ -219,6 +219,7 @@ class AwsDownload(Download):
 
           * **default_bucket** (``str``): bucket where the collection can be found
           * **complementary_url_key** (``str``): properties keys pointing to additional urls of content to download
+          * **ignore_assets** (``bool``): override provider-level ignore_assets for this collection
           * **build_safe** (``bool``): if a SAFE (Standard Archive Format for Europe) product should
             be created; used for Sentinel products; default: False
           * **fetch_metadata** (``dict[str, Any]``): config for metadata to be fetched for the SAFE product
@@ -228,7 +229,14 @@ class AwsDownload(Download):
     def __init__(self, provider: str, config: PluginConfig) -> None:
         super(AwsDownload, self).__init__(provider, config)
 
-    def download(  # noqa: C901
+    def _should_ignore_assets(self, product: EOProduct) -> bool:
+        """Get ignore_assets value with product-level override support."""
+        product_conf = getattr(self.config, "products", {}).get(product.collection, {})
+        return product_conf.get(
+            "ignore_assets", getattr(self.config, "ignore_assets", False)
+        )
+
+    def download(
         self,
         product: EOProduct,
         auth: AuthBase | S3ServiceResource | None = None,
@@ -312,6 +320,8 @@ class AwsDownload(Download):
         flatten_top_dirs = product_conf.get(
             "flatten_top_dirs", getattr(self.config, "flatten_top_dirs", True)
         )
+
+        per_asset_kwargs = {k: v for k, v in kwargs.items() if k != "asset"}
 
         # xtra metadata needed for SAFE product
         self._configure_safe_build(build_safe, product)

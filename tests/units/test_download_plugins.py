@@ -3460,6 +3460,54 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
         with self.assertRaises(NotAvailableError):
             plugin._select_assets(self.product, "nothing")
 
+    def test_plugins_download_aws_ignore_assets_product_config_true(self):
+        """AwsDownload must support product-level ignore_assets=True"""
+
+        plugin = self.get_download_plugin(self.product)
+        plugin.config.ignore_assets = False
+        plugin.config.products[self.product.collection]["ignore_assets"] = True
+
+        self.assertTrue(plugin._should_ignore_assets(self.product))
+
+    def test_plugins_download_aws_ignore_assets_product_config_false(self):
+        """AwsDownload must support product-level ignore_assets=False"""
+
+        plugin = self.get_download_plugin(self.product)
+        plugin.config.ignore_assets = True
+        plugin.config.products[self.product.collection]["ignore_assets"] = False
+
+        self.assertFalse(plugin._should_ignore_assets(self.product))
+
+    def test_plugins_download_aws_get_bucket_names_and_prefixes_asset_filter(self):
+        """AwsDownload._get_bucket_names_and_prefixes() must filter assets if no assets values are given"""
+
+        plugin = self.get_download_plugin(self.product)
+        self.product.assets.clear()
+        self.product.assets.update(
+            {
+                "somewhere": {"href": "s3://eodata/somewhere/something"},
+                "elsewhere": {"href": "s3://eodata/elsewhere/anything"},
+            }
+        )
+
+        self.assertEqual(
+            plugin._get_bucket_names_and_prefixes(self.product, "some.*", False, []),
+            [("eodata", "somewhere/something")],
+        )
+        # given assets values take precedence over asset filter
+        self.assertEqual(
+            plugin._get_bucket_names_and_prefixes(
+                self.product,
+                "some.*",
+                False,
+                [],
+                [self.product.assets["elsewhere"]],
+            ),
+            [("eodata", "elsewhere/anything")],
+        )
+        with self.assertRaises(NotAvailableError):
+            plugin._get_bucket_names_and_prefixes(self.product, "nothing", False, [])
+
     def test_plugins_download_aws_get_bucket_prefix(self):
         """AwsDownload.get_product_bucket_name_and_prefix() must extract bucket & prefix from location."""
         plugin = self.get_download_plugin(self.product)
