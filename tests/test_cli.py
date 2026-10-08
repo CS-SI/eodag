@@ -46,7 +46,6 @@ from tests.context import (
     DEFAULT_LIMIT,
     EODataAccessGateway,
     EOProduct,
-    NoMatchingCollection,
     NotAvailableError,
     download,
     eodag_cli,

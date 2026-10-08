@@ -297,7 +297,8 @@ class TestCollectionModel(unittest.TestCase):
 
     def test_collection_string_fields_stay_string(self):
         """Fields with str or Optional[str] annotation must keep their string value
-        and not be converted to a list, unlike fields with list[str] or Optional[list[str]] annotation."""
+        and not be converted to a list, unlike fields with list[str] or Optional[list[str]] annotation.
+        """
         # verify sci_doi is an optional string field in the model
         self.assertEqual(Collection.model_fields["sci_doi"].annotation, Optional[str])
 
@@ -305,22 +306,6 @@ class TestCollectionModel(unittest.TestCase):
         collection = Collection(**{"id": "foo", "sci:doi": "10.1234/test-doi"})
         self.assertIsInstance(collection.sci_doi, str)
         self.assertEqual(collection.sci_doi, "10.1234/test-doi")
-
-    def test_collection_summaries_fields(self):
-        """Check that summaries fields are fields of the model and check the list"""
-        for field in Collection.summaries_fields():
-            self.assertIn(field, Collection.model_fields)
-
-        self.assertListEqual(
-            Collection.summaries_fields(),
-            [
-                "constellation",
-                "instruments",
-                "platform",
-                "processing_level",
-                "eodag_sensor_type",
-            ],
-        )
 
     def test_collection_summaries(self):
         """Collection summaries must be correctly set"""
@@ -549,6 +534,22 @@ class TestCollectionModel(unittest.TestCase):
 
         self.assertIsNone(summaries_default)
         self.assertEqual(collection.summaries, summaries_default)
+
+    def test_collection_summaries_fields(self):
+        """Check that summaries fields are fields of the model and check the list"""
+        for field in Collection.summaries_fields():
+            self.assertIn(field, Collection.model_fields)
+
+        self.assertListEqual(
+            Collection.summaries_fields(),
+            [
+                "constellation",
+                "instruments",
+                "platform",
+                "processing_level",
+                "eodag_sensor_type",
+            ],
+        )
 
     def test_wrong_description(self):
         """when description is null or not validated, it is set to the value of id"""
