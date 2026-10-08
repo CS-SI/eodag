@@ -103,8 +103,7 @@ class BaseDownloadPluginTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         super(BaseDownloadPluginTest, cls).setUpClass()
-        providers = load_provider_configs()
-        cls.plugins_manager = make_plugins_manager(providers)
+        cls.plugins_manager = make_plugins_manager(load_provider_configs())
         # Mock home and eodag conf directory to tmp dir
         cls.tmp_home_dir = TemporaryDirectory()
 
@@ -3191,9 +3190,7 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
     def setUp(self):
         super(TestDownloadPluginAws, self).setUp()
         # fresh manager: tests mutate plugin configs and mock AwsAuth.__init__ on cached instances
-        self.plugins_manager = PluginManager(
-            ProvidersDict.from_configs(load_provider_configs())
-        )
+        self.plugins_manager = make_plugins_manager(load_provider_configs())
         self.product = EOProduct(
             "aws_eos",
             dict(
