@@ -691,7 +691,7 @@ class SQLiteDatabase(Database):
             blob = r["collection_plugins_config"] or {}
             base["products"][cid] = blob.get("search", {}) or blob.get("api", {})
             if isinstance(base.get("download"), dict):
-                base["download"]["products"][cid] = blob.get("download", None)
+                base["download"]["products"][cid] = blob.get("download", {})
 
         return base
 
