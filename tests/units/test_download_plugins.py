@@ -200,7 +200,6 @@ class TestDownloadPluginBase(BaseDownloadPluginTest):
 
     def test_plugins_download_base_prepare_download_existing(self):
         """Download._prepare_download must detect if product destination already exists."""
-
     def test_plugins_download_base_cached_download_link_existing(self):
         """Download._cached_download_link must detect if product destination already exists."""
         product_file = NamedTemporaryFile()
@@ -3491,22 +3490,19 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
         )
 
         self.assertEqual(
-            plugin._get_bucket_names_and_prefixes(self.product, "some.*", False, []),
-            [("eodata", "somewhere/something")],
-        )
-        # given assets values take precedence over asset filter
-        self.assertEqual(
             plugin._get_bucket_names_and_prefixes(
-                self.product,
-                "some.*",
-                False,
-                [],
-                [self.product.assets["elsewhere"]],
+                self.product, [self.product.assets["elsewhere"]], []
             ),
             [("eodata", "elsewhere/anything")],
         )
+        self.assertEqual(
+            plugin._get_bucket_names_and_prefixes(
+                self.product, plugin._select_assets(self.product, "some.*"), []
+            ),
+            [("eodata", "somewhere/something")],
+        )
         with self.assertRaises(NotAvailableError):
-            plugin._get_bucket_names_and_prefixes(self.product, "nothing", False, [])
+            plugin._select_assets(self.product, "nothing")
 
     def test_plugins_download_aws_get_bucket_prefix(self):
         """AwsDownload.get_product_bucket_name_and_prefix() must extract bucket & prefix from location."""
