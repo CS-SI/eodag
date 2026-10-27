@@ -93,16 +93,6 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("eodag.download.http")
 
-# order fields parsed from provider responses that are stored on the ordered asset
-ORDER_ASSET_FIELDS = (
-    "order:",
-    "eodag:order_",
-    "eodag:download_",
-    "eodag:status_link",
-    "eodag:search_link",
-    "eodag:combined_order_id",
-)
-
 # hop-by-hop / transport-specific headers that must not be forwarded from the
 # provider's response to the eodag client
 EXCLUDED_RESPONSE_HEADERS = {
