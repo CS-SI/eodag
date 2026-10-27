@@ -228,7 +228,7 @@ class AwsDownload(Download):
     def __init__(self, provider: str, config: PluginConfig) -> None:
         super(AwsDownload, self).__init__(provider, config)
 
-    def download(
+    def download(  # noqa: C901
         self,
         product: EOProduct,
         auth: AuthBase | S3ServiceResource | None = None,

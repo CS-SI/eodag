@@ -200,6 +200,7 @@ class TestDownloadPluginBase(BaseDownloadPluginTest):
 
     def test_plugins_download_base_prepare_download_existing(self):
         """Download._prepare_download must detect if product destination already exists."""
+
     def test_plugins_download_base_cached_download_link_existing(self):
         """Download._cached_download_link must detect if product destination already exists."""
         product_file = NamedTemporaryFile()

@@ -44,7 +44,6 @@ from eodag.utils import (
     ProgressCallback,
     StreamResponse,
     guess_extension,
-    path_to_uri,
     sanitize,
 )
 from eodag.utils.exceptions import (
