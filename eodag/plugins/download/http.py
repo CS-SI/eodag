@@ -93,6 +93,16 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("eodag.download.http")
 
+# order fields parsed from provider responses that are stored on the ordered asset
+ORDER_ASSET_FIELDS = (
+    "order:",
+    "eodag:order_",
+    "eodag:download_",
+    "eodag:status_link",
+    "eodag:search_link",
+    "eodag:combined_order_id",
+)
+
 # hop-by-hop / transport-specific headers that must not be forwarded from the
 # provider's response to the eodag client
 EXCLUDED_RESPONSE_HEADERS = {
@@ -187,6 +197,21 @@ class HTTPDownload(Download):
             self._order_download_retry(product, wait, timeout, asset)(
                 self._order_request
             )(asset, auth)
+
+    def _use_assets(self, product: EOProduct, **kwargs: Unpack[DownloadConf]) -> bool:
+        """Whether to download product assets instead of its ``download_link``
+
+        :param product: The EO product to download
+        :param kwargs: download additional kwargs
+        :returns: ``True`` if assets must be downloaded one by one
+        """
+        if len(product.assets) == 0:
+            return False
+        if kwargs.get("asset") is not None or kwargs.get("roles") is not None:
+            return True
+        return product.assets.get(
+            "download_link"
+        ) is None and not self._should_ignore_assets(product)
 
     def _order(
         self,
@@ -1083,6 +1108,7 @@ class HTTPDownload(Download):
         ssl_verify = getattr(self.config, "ssl_verify", True)
 
         ordered_message = ""
+        download_link = product.assets.get("download_link")
         # retry handled at download level
         self._order_request(streamed_asset, auth)
 

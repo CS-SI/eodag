@@ -575,6 +575,17 @@ class EOProduct:
                             f"Could not resolve {asset.key} asset {k} ({v}) in register_downloader: {str(e)}"
                         )
 
+        for asset in self.assets.values():
+            for k in ("href", "eodag:order_link"):
+                v = asset.get(k)
+                if isinstance(v, str) and "%(" in v:
+                    try:
+                        asset[k] = v % vars(self.downloader.config)
+                    except (TypeError, ValueError) as e:
+                        logger.debug(
+                            f"Could not resolve {asset.key} asset {k} ({v}) in register_downloader: {str(e)}"
+                        )
+
         for k, v in self.properties.items():
             if isinstance(v, str) and "%(" in v:
                 try:
