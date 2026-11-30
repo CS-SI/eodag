@@ -47,9 +47,9 @@ import os
 import tempfile
 import threading
 import warnings
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Sequence
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Generator
 from unittest import mock
@@ -57,7 +57,7 @@ from unittest import mock
 from eodag.api.core import EODataAccessGateway
 from eodag.api.product import EOProduct
 from eodag.api.search_result import SearchResult
-from eodag.utils import DEFAULT_PAGE
+from eodag.utils import DEFAULT_LIMIT, DEFAULT_PAGE
 from eodag.utils.recording.cassette import (
     SECTIONS,
     Cassette,
@@ -136,8 +136,9 @@ class _PageContext:
     page: int
     #: ``True`` if the result was built from a cassette.
     replayed: bool
-    #: ``True`` if the recorded iteration ended after this page.
-    last: bool = False
+    #: token held by a result -> page number of that result (shared by a pagination
+    #: chain; lets us find the page of ``self`` after ``next_page(update=True)``)
+    tokens: dict[str, int] = field(default_factory=dict)
 
 
 def _page_of(params: dict[str, Any]) -> int:
@@ -467,14 +468,21 @@ class EodagRecorder:
                 """Builds the result from the cassette, with its page context."""
                 result = decode_search_result(data)
                 if paginated:
-                    context = _PageContext(
-                        gateway,
-                        params,
-                        _page_of(params),
-                        replayed=True,
-                        last=bool(data.get("last_page")),
+                    page = _page_of(params)
+                    last = bool(data.get("last_page"))
+                    setattr(
+                        result, _CTX_ATTR, _PageContext(gateway, params, page, True)
                     )
-                    setattr(result, _CTX_ATTR, context)
+                    # lets the real next_page() loop run on top of the mocked fetch_next_page()
+                    result.next_page_token = None if last else str(page + 1)
+                    result.next_page_token_key = "page"
+                    # next_page() reads search_params["limit"]
+                    result.search_params = {
+                        **{k: v for k, v in params.items() if k != "page"},
+                        "limit": params.get(
+                            "limit", params.get("items_per_page", DEFAULT_LIMIT)
+                        ),
+                    }
                 return result
 
             result = recorder.handle(
@@ -485,9 +493,15 @@ class EodagRecorder:
                 replay=replay,
             )
             if paginated and getattr(result, _CTX_ATTR, None) is None:
-                context = _PageContext(
-                    gateway, params, _page_of(params), replayed=False
-                )
+                page = _page_of(params)
+                context = _PageContext(gateway, params, page, False)
+                token = result.next_page_token
+                if token is None:
+                    recorder._mark_last_page(
+                        params
+                    )  # no token: nothing after this page
+                else:
+                    context.tokens[str(token)] = page
                 setattr(result, _CTX_ATTR, context)
             return result
 
@@ -496,98 +510,67 @@ class EodagRecorder:
         return wrapper
 
     # ---- pagination --------------------------------------------------------- #
-    def _make_next_page_wrapper(self, original: Callable) -> Callable:
-        """
-        Creates the mock wrapper of
-        :meth:`eodag.api.search_result.SearchResult.next_page()`.
+    def _make_fetch_next_page_wrapper(self, original: Callable) -> Callable:
+        """Mock wrapper of ``SearchResult.fetch_next_page()``.
 
-        Results with no page context (e.g. the ones built by ``search_all()``), and
-        calls made while ``search_all()`` is really executing, are left untouched.
+        ``next_page()`` is left untouched: it loops on top of this mock.
         """
         recorder = self
 
-        def next_page(result: SearchResult, update: bool = True) -> Iterator[Any]:
-            """Replacement for ``SearchResult.next_page()``."""
+        def fetch_next_page(result: SearchResult) -> SearchResult | None:
+            """Replacement for ``SearchResult.fetch_next_page()``."""
             context = getattr(result, _CTX_ATTR, None)
             if context is None or _PASSTHROUGH.get():
-                yield from original(result, update)
-            elif context.replayed:
-                yield from recorder._replay_pages(result, context, update)
-            else:
-                yield from recorder._record_pages(original, result, context, update)
+                return original(result)
+            if context.replayed and str(result.next_page_token).isdigit():
+                return recorder._replay_next(result, context)
+            return recorder._record_next(original, result, context)
 
-        next_page.__name__ = original.__name__
-        next_page.__doc__ = original.__doc__
-        return next_page
+        fetch_next_page.__name__ = original.__name__
+        fetch_next_page.__doc__ = original.__doc__
+        return fetch_next_page
 
-    def _record_pages(
-        self,
-        original: Callable,
-        result: SearchResult,
-        context: _PageContext,
-        update: bool,
-    ) -> Iterator[Any]:
-        """Runs the actual ``next_page()`` and records each page it yields as
-        ``search(<params of the first page>, page=<n>)``.
+    def _record_next(self, original, result, context):
+        if result.next_page_token is None:
+            return None  # like the real fetch_next_page(): no further page
+        token = str(result.next_page_token)
+        if token not in context.tokens:
+            raise EodagRecordingError(
+                f"Unknown pagination state (token {token!r}): copies or slices of "
+                "a SearchResult are not supported by the recorder."
+            )
+        page = context.tokens[token]
+        new = original(
+            result
+        )  # exceptions propagate: nothing recorded, nothing mutated
+        if new is None:  # empty/repeated page or handled failure: the end
+            self._mark_last_page(_entry_params(context.params, page))
+            return None
+        page += 1
+        params = _entry_params(context.params, page)
+        self._record("search", params, {"result": encode_search_result(new)})
+        new_context = _PageContext(
+            context.gateway, context.params, page, False, context.tokens
+        )
+        if new.next_page_token is None:
+            self._mark_last_page(params)
+        else:
+            context.tokens[str(new.next_page_token)] = page
+        setattr(new, _CTX_ATTR, new_context)
+        return new
 
-        If the iteration runs to its natural end, the last page is flagged. If the
-        consumer stops early, nothing is flagged: replaying further then fails loudly
-        instead of silently stopping.
-        """
-        page = context.page
-        finished = False
-        try:
-            for new_results in original(result, update):
-                page += 1
-                self._record(
-                    "search",
-                    _entry_params(context.params, page),
-                    {"result": encode_search_result(new_results)},
-                )
-                setattr(
-                    new_results,
-                    _CTX_ATTR,
-                    _PageContext(context.gateway, context.params, page, replayed=False),
-                )
-                if update:
-                    context.page = page
-                yield new_results
-            finished = True
-        finally:
-            if finished:
-                self._mark_last_page(_entry_params(context.params, page))
-
-    def _replay_pages(
-        self, result: SearchResult, context: _PageContext, update: bool
-    ) -> Iterator[Any]:
-        """Replays ``next_page()`` by requesting the following pages through the
-        patched ``search(page=...)``: recorded pages are replayed, and, in
-        ``new_episodes`` mode, missing ones are actually requested and recorded.
-
-        Mirrors the real method: stops on an empty page, and updates ``result`` if
-        ``update`` is ``True``.
-
-        :raises NoMatchingRecordError: in ``none`` mode, if a page was not recorded and
-            the recorded iteration did not run to its end.
-        """
-        page, last = context.page, context.last
-        while not last:
-            page += 1
-            with warnings.catch_warnings():
-                # In new_episodes mode, a missing page is actually requested with the
-                # deprecated ``page`` parameter: the caller did not do it.
-                warnings.filterwarnings(
-                    "ignore", message=".*'page'.*", category=DeprecationWarning
-                )
-                search_params: dict[str, Any] = {**context.params, "page": page}
-                new_results = context.gateway.search(**search_params)
-            if not new_results.data:
-                return
-            last = getattr(new_results, _CTX_ATTR).last
-            if update:
-                result.data += new_results.data
-                context.page, context.last = page, last
-            yield new_results
+    def _replay_next(self, result, context):
+        search_params: dict[str, Any] = {
+            **context.params,
+            "page": int(result.next_page_token),
+        }
+        with warnings.catch_warnings():
+            # new_episodes: a missing page is really requested with the deprecated ``page``
+            warnings.filterwarnings(
+                "ignore", message=".*'page'.*", category=DeprecationWarning
+            )
+            new = context.gateway.search(**search_params)  # patched: replay (or record)
+        return new if new.data else None
 
     def _mark_last_page(self, params: dict[str, Any]) -> None:
         """Flags as ``last_page`` the entry recorded under ``params``, if it is in the
@@ -632,7 +615,7 @@ class EodagRecorder:
                 empty = SearchResult(
                     [], number_matched=entry["result"].get("number_matched")
                 )
-                context = _PageContext(gateway, params, page, replayed=True, last=True)
+                context = _PageContext(gateway, params, page, True)
                 setattr(empty, _CTX_ATTR, context)
                 return empty
         return None
@@ -779,8 +762,8 @@ class EodagRecorder:
             (cls, "download", self._make_download_wrapper(cls.download)),
             (
                 SearchResult,
-                "next_page",
-                self._make_next_page_wrapper(SearchResult.next_page),
+                "fetch_next_page",
+                self._make_fetch_next_page_wrapper(SearchResult.fetch_next_page),
             ),
         ]
         with ExitStack() as stack:

@@ -41,9 +41,10 @@ readable diffs:
       - params: {provider: ..., id: ...}
         result: {path: <relative to the archive directory>}
 
-The pages obtained with ``SearchResult.next_page()`` are stored as ``search`` entries
-whose ``params`` are the ones of the first ``search()`` call plus ``page: 2``,
-``page: 3``... When such an iteration ran to its natural end, the entry of the last
+The pages obtained with ``SearchResult.fetch_next_page()`` (used by
+SearchResult.next_page()`` are stored as ``search`` entries whose ``params`` are
+the ones of the first ``search()`` call plus ``page: 2``, ``page: 3``...
+When such an iteration ran to its natural end, the entry of the last
 page gets ``last_page: true``, so that replaying knows where to stop.
 """
 

@@ -530,7 +530,7 @@ def ids(result):
     return [p.properties["id"] for p in result]
 
 
-def paged_flow(gateway, limit=2):
+def paged_flow_with_next(gateway, limit=2):
     """First page, then every other page through ``next_page()``."""
     first = gateway.search(collection="PAGED", limit=limit)
     pages = list(first.next_page())
@@ -555,7 +555,9 @@ def entries_by_page(cassette):
 
 
 def test_next_page_roundtrip(gateway, cassette, tmp_path):
-    first, pages = record("all", cassette, tmp_path, lambda: paged_flow(gateway))
+    first, pages = record(
+        "all", cassette, tmp_path, lambda: paged_flow_with_next(gateway)
+    )
     assert [len(p) for p in pages] == [2, 1]
     assert len(first) == 5  # update=True accumulates
     assert len(fake.CALLS["search"]) == 1 and fake.CALLS["do_search"] == [2, 3]
@@ -567,13 +569,15 @@ def test_next_page_roundtrip(gateway, cassette, tmp_path):
     assert [n for n, e in entries.items() if e["result"].get("last_page")] == [3]
 
     with real_calls_forbidden():
-        first2, pages2 = replay(cassette, tmp_path, lambda: paged_flow(gateway))
+        first2, pages2 = replay(
+            cassette, tmp_path, lambda: paged_flow_with_next(gateway)
+        )
     assert ids(first2) == ids(first)
     assert [ids(p) for p in pages2] == [ids(p) for p in pages]
 
 
 def test_next_page_recorded_replayed_with_page_parameter(gateway, cassette, tmp_path):
-    first, _ = record("all", cassette, tmp_path, lambda: paged_flow(gateway))
+    first, _ = record("all", cassette, tmp_path, lambda: paged_flow_with_next(gateway))
 
     with real_calls_forbidden():
         replayed = replay(cassette, tmp_path, lambda: page_loop(gateway))
@@ -587,7 +591,7 @@ def test_page_parameter_recorded_replayed_with_next_page(gateway, cassette, tmp_
     assert fake.CALLS["do_search"] == []  # no next_page() involved at recording time
 
     with real_calls_forbidden():
-        first, pages = replay(cassette, tmp_path, lambda: paged_flow(gateway))
+        first, pages = replay(cassette, tmp_path, lambda: paged_flow_with_next(gateway))
     assert ids(first) == sum((ids(p) for p in looped), [])
     assert [len(p) for p in pages] == [2, 1]  # stops on the recorded empty page 4
 
@@ -626,7 +630,7 @@ def test_next_page_abandoned_iteration_fails_loudly_in_replay(
         replay(cassette, tmp_path, stop_after_one_page)  # same consumption: fine
         # consuming more cannot be silently truncated
         with pytest.raises(NoMatchingRecordError, match='"page": 3'):
-            replay(cassette, tmp_path, lambda: paged_flow(gateway))
+            replay(cassette, tmp_path, lambda: paged_flow_with_next(gateway))
 
 
 @pytest.mark.parametrize("limit, requested", [(10, []), (5, [2])])
@@ -634,12 +638,16 @@ def test_next_page_when_there_is_no_further_page(
     gateway, cassette, tmp_path, limit, requested
 ):
     """``limit=10``: no token. ``limit=5``: a token, but the next page is empty."""
-    first, pages = record("all", cassette, tmp_path, lambda: paged_flow(gateway, limit))
+    first, pages = record(
+        "all", cassette, tmp_path, lambda: paged_flow_with_next(gateway, limit)
+    )
     assert pages == [] and fake.CALLS["do_search"] == requested
     assert entries_by_page(cassette)[1]["result"]["last_page"] is True  # first flagged
 
     with real_calls_forbidden():
-        first, pages = replay(cassette, tmp_path, lambda: paged_flow(gateway, limit))
+        first, pages = replay(
+            cassette, tmp_path, lambda: paged_flow_with_next(gateway, limit)
+        )
     assert pages == [] and len(first) == 5
 
 
@@ -665,14 +673,147 @@ def test_new_episodes_continues_pagination_of_a_replayed_result(
     searches = len(fake.CALLS["search"])
 
     first, pages = record(
-        "new_episodes", cassette, tmp_path, lambda: paged_flow(gateway)
+        "new_episodes", cassette, tmp_path, lambda: paged_flow_with_next(gateway)
     )
     assert [len(p) for p in pages] == [2, 1] and len(first) == 5
     # the first page is replayed, so the missing ones are requested with ``page=``
-    assert len(fake.CALLS["search"]) == searches + 3  # pages 2, 3 and the empty 4
-    assert fake.CALLS["do_search"] == []
-    assert sorted(entries_by_page(cassette)) == [1, 2, 3, 4]
+    assert len(fake.CALLS["search"]) == searches + 1
+    assert fake.CALLS["do_search"] == [3]
+    assert sorted(entries_by_page(cassette)) == [1, 2, 3]
 
     with real_calls_forbidden():
-        first2, _ = replay(cassette, tmp_path, lambda: paged_flow(gateway))
+        first2, _ = replay(cassette, tmp_path, lambda: paged_flow_with_next(gateway))
     assert ids(first2) == ids(first)
+
+
+def test_fetch_next_page_roundtrip(gateway, cassette, tmp_path):
+    def flow():
+        first = gateway.search(collection="PAGED", limit=2)
+        second = first.fetch_next_page()
+        third = second.fetch_next_page()
+        end = third.fetch_next_page()  # short page: no token
+        return ids(second), ids(third), end
+
+    recorded = record("all", cassette, tmp_path, flow)
+    assert recorded == (["PAGED_p2_0", "PAGED_p2_1"], ["PAGED_p3_0"], None)
+    entries = entries_by_page(cassette)
+    assert sorted(entries) == [1, 2, 3]
+    assert entries[2]["params"] == {"collection": "PAGED", "limit": 2, "page": 2}
+    assert [n for n, e in entries.items() if e["result"].get("last_page")] == [3]
+    with real_calls_forbidden():
+        assert replay(cassette, tmp_path, flow) == recorded
+
+
+def test_fetch_next_page_single_call_records_one_page(gateway, cassette, tmp_path):
+    record(
+        "all",
+        cassette,
+        tmp_path,
+        lambda: gateway.search(collection="PAGED", limit=2).fetch_next_page(),
+    )
+    entries = entries_by_page(cassette)
+    assert sorted(entries) == [1, 2]
+    assert not any(e["result"].get("last_page") for e in entries.values())
+
+
+def test_fetch_next_page_missing_in_replay_fails(gateway, cassette, tmp_path):
+    record(
+        "all",
+        cassette,
+        tmp_path,
+        lambda: gateway.search(collection="PAGED", limit=2).fetch_next_page(),
+    )
+    with (
+        real_calls_forbidden(),
+        pytest.raises(NoMatchingRecordError, match='"page": 3'),
+    ):
+        replay(
+            cassette,
+            tmp_path,
+            lambda: gateway.search(collection="PAGED", limit=2)
+            .fetch_next_page()
+            .fetch_next_page(),
+        )
+
+
+def test_fetch_next_page_after_last_page_is_none(gateway, cassette, tmp_path):
+    record("all", cassette, tmp_path, lambda: paged_flow_with_next(gateway))
+    with real_calls_forbidden():
+        end = replay(
+            cassette,
+            tmp_path,
+            lambda: gateway.search(
+                collection="PAGED", limit=2, page=3
+            ).fetch_next_page(),
+        )
+    assert end is None
+
+
+def test_fetch_next_page_error_leaves_state_untouched(
+    gateway, cassette, tmp_path, monkeypatch
+):
+    """Recording only: in replay ``fetch_next_page()`` goes through the patched
+    ``search(page=n)`` and never reaches ``_do_search()``, so no error is raised."""
+
+    def boom(*args, **kwargs):
+        raise RequestError("boom")
+
+    def flow():
+        first = gateway.search(collection="PAGED", limit=2)
+        with monkeypatch.context() as m:
+            m.setattr(type(gateway), "_do_search", boom)
+            with pytest.raises(RequestError):
+                first.fetch_next_page()
+        # nothing was mutated: the same result can be used to retry
+        assert first.next_page_token == "2" and len(first) == 2
+        return ids(first.fetch_next_page())
+
+    assert record("all", cassette, tmp_path, flow) == ["PAGED_p2_0", "PAGED_p2_1"]
+    assert sorted(entries_by_page(cassette)) == [1, 2]  # the failure was not recorded
+
+
+def test_fetch_next_page_unknown_token_fails(gateway, cassette, tmp_path):
+    from eodag.api.search_result import SearchResult
+    from eodag.utils.recording.recorder import _CTX_ATTR
+
+    def flow():
+        first = gateway.search(collection="PAGED", limit=2)
+        copy = SearchResult(
+            first.data,
+            search_params=first.search_params,
+            next_page_token="9",
+            next_page_token_key="page",
+        )
+        copy._dag = gateway
+        setattr(copy, _CTX_ATTR, getattr(first, _CTX_ATTR))
+        with pytest.raises(EodagRecordingError, match="Unknown pagination state"):
+            copy.fetch_next_page()
+
+    record("all", cassette, tmp_path, flow)
+    assert fake.CALLS["do_search"] == []  # failed before any real request
+    assert sorted(entries_by_page(cassette)) == [1]
+
+
+def test_fetch_next_page_without_token_in_new_episodes(gateway, cassette, tmp_path):
+    """A replayed ``last_page`` result (token ``None``) is not an 'unknown state'."""
+    record(
+        "all", cassette, tmp_path, lambda: gateway.search(collection="PAGED", limit=10)
+    )
+    end = record(
+        "new_episodes",
+        cassette,
+        tmp_path,
+        lambda: gateway.search(collection="PAGED", limit=10).fetch_next_page(),
+    )
+    assert end is None
+
+
+def test_only_fetch_next_page_is_patched(cassette, tmp_path):
+    from eodag.api.search_result import SearchResult
+
+    original_next = SearchResult.next_page
+    original_fetch = SearchResult.fetch_next_page
+    with recorder("none", cassette, tmp_path).patched():
+        assert SearchResult.next_page is original_next
+        assert SearchResult.fetch_next_page is not original_fetch
+    assert SearchResult.fetch_next_page is original_fetch

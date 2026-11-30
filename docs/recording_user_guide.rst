@@ -181,6 +181,10 @@ Design Choices & Limitations
 
   - :func:`EODataAccessGateway.search() <eodag.api.core.EODataAccessGateway.search()>`,
   - :func:`EODataAccessGateway.search_all() <eodag.api.core.EODataAccessGateway.search_all()>`,
+  - :meth:`SearchResult.fetch_next_page() <eodag.api.search_result.SearchResult.fetch_next_page>`
+    and :meth:`SearchResult.next_page() <eodag.api.search_result.SearchResult.next_page>`
+    (the pages are recorded with their serial number, as if they were recorded as``search(page=n)``
+    entries),
   - and :func:`EODataAccessGateway.download() <eodag.api.core.EODataAccessGateway.download()>`.
 
   Neither:
