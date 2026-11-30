@@ -34,7 +34,7 @@ from unittest import mock
 import responses
 from requests.structures import CaseInsensitiveDict
 
-from eodag.utils import MockResponse, ProgressCallback
+from eodag.utils import MockResponse, ProgressCallback, sanitize
 from eodag.utils.exceptions import (
     DownloadError,
     MisconfiguredError,
@@ -341,6 +341,32 @@ class TestDownloadPluginBase(BaseDownloadPluginTest):
 
         self.assertEqual(fs_path, os.path.join(gettempdir(), "needs_sanitize-also.zip"))
 
+    def test_plugins_download_base_prepare_download_id_not_doubled(self):
+        """A title that sanitizes to the product id must not be suffixed with that id.
+
+        Hydroweb titles contain ``@`` and ``:``. ``sanitize()`` rewrites those, then
+        the collision suffix appends the same sanitized id. The directory is longer
+        than Windows MAX_PATH and ``os.makedirs`` raises ``WinError 3`` (#1881).
+        """
+        raw = (
+            "SWOT_LakeDatabaseSci_EU_21_20000101T000000_20991231T235959_"
+            "20250331T170000_v202@hysope2:129cde75-fbbd-341f-811a-b56dd673262e:V1"
+        )
+        self.product.properties["title"] = raw
+        self.product.properties["id"] = raw
+        self.product.location = self.product.remote_location = (
+            "http://example.test/item"
+        )
+
+        plugin = self.get_download_plugin(self.product)
+
+        with TemporaryDirectory() as output_dir:
+            fs_path, _ = plugin._prepare_download(self.product, output_dir=output_dir)
+
+        self.assertEqual(os.path.basename(fs_path), sanitize(raw))
+        windows_temp = "C:\\Users\\johndoe\\AppData\\Local\\Temp"
+        self.assertLess(len(os.path.join(windows_temp, os.path.basename(fs_path))), 260)
+
     def test_plugins_download_base_prepare_download_dir_permission(self):
         """Download._prepare_download must check output directory permissions."""
         if os.name == "nt":
@@ -537,6 +563,169 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         self.assertEqual(len(responses.calls), 1)
         self.assertEqual(responses.calls[0].request.url, download_url)
         self.assertIn("get", responses.calls[0].request.method.lower())
+
+    @responses.activate
+    def test_plugins_download_http_retries_creodias_session_limit(self):
+        """A creodias 429 that only means the session cap was hit is retried."""
+        provider = "creodias"
+        download_url = (
+            "https://zipper.creodias.eu/odata/v1/"
+            "Products(1c2380ed-ff07-5edf-b7cb-a9e86550675e)/$value"
+        )
+        local_filename = "S2A_MSIL1C_20180101T105441_N0206_R051_T31TDH_20180101T124911"
+        local_product_as_archive_path = os.path.abspath(
+            os.path.join(
+                TEST_RESOURCES_PATH,
+                "products",
+                "as_archive",
+                "{}.zip".format(local_filename),
+            )
+        )
+        collection = "S2_MSI_L1C"
+
+        with open(local_product_as_archive_path, "rb") as fh:
+            archive_content = fh.read()
+
+        responses.add(
+            responses.GET,
+            download_url,
+            json={
+                "code": "DAT-ZIP-100",
+                "message": "Max session number exceeded",
+            },
+            status=429,
+            headers={"Retry-After": "2"},
+        )
+        responses.add(
+            responses.GET,
+            download_url,
+            body=archive_content,
+            status=200,
+            content_type="application/zip",
+            auto_calculate_content_length=True,
+        )
+
+        product = self._dummy_downloadable_product(
+            provider,
+            {
+                "id": "1c2380ed-ff07-5edf-b7cb-a9e86550675e",
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]],
+                },
+                "collection": collection,
+                "title": local_filename,
+                "eodag:download_link": download_url,
+            },
+            collection,
+        )
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            path = product.download(wait=0, timeout=1)
+
+        self.assertTrue(os.path.isfile(path))
+        self.assertTrue(zipfile.is_zipfile(path))
+        self.assertEqual(len(responses.calls), 2)
+        sleep_mock.assert_called_once_with(2)
+
+    @responses.activate
+    def test_plugins_download_http_session_limit_retries_exhausted(self):
+        """Exhausted HTTP 429 retries retain quota error classification."""
+        download_url = "https://zipper.creodias.eu/odata/v1/Products(test)/$value"
+        session_limit_response = {
+            "code": "DAT-ZIP-100",
+            "message": "Max session number exceeded",
+        }
+        for _ in range(4):
+            responses.add(
+                responses.GET, download_url, json=session_limit_response, status=429
+            )
+
+        product = self._dummy_downloadable_product(
+            "creodias",
+            {
+                "geometry": None,
+                "collection": "S2_MSI_L1C",
+                "title": "test",
+                "eodag:download_link": download_url,
+            },
+            "S2_MSI_L1C",
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            with self.assertRaises(QuotaExceededError):
+                product.downloader._raw_stream_download(product)
+
+        self.assertEqual(len(responses.calls), 4)
+        self.assertEqual(
+            [call.args[0] for call in sleep_mock.call_args_list], [0.5, 4, 8]
+        )
+
+    @responses.activate
+    def test_plugins_download_http_session_limit_uses_retry_config(self):
+        """Session-limit retries honor configured count and backoff values."""
+        download_url = "https://zipper.creodias.eu/odata/v1/Products(test)/$value"
+        session_limit_response = {
+            "code": "DAT-ZIP-100",
+            "message": "Max session number exceeded",
+        }
+        for _ in range(3):
+            responses.add(
+                responses.GET, download_url, json=session_limit_response, status=429
+            )
+
+        product = self._dummy_downloadable_product(
+            "creodias",
+            {
+                "geometry": None,
+                "collection": "S2_MSI_L1C",
+                "title": "test",
+                "eodag:download_link": download_url,
+            },
+            "S2_MSI_L1C",
+        )
+        # Two retries add to the initial request; factor 1 gives a 2s second wait.
+        product.downloader.config.retry_total = 2
+        product.downloader.config.retry_backoff_factor = 1
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            with self.assertRaises(QuotaExceededError):
+                product.downloader._raw_stream_download(product)
+
+        # Assert three total requests and the fixed 0.5s first wait plus 2s backoff.
+        self.assertEqual(len(responses.calls), 3)
+        self.assertEqual([call.args[0] for call in sleep_mock.call_args_list], [0.5, 2])
+
+    @responses.activate
+    def test_plugins_download_http_unrelated_429_retries_then_raises_quota_error(self):
+        """An unrelated HTTP 429 is retried and ultimately remains a quota error."""
+        download_url = "https://zipper.creodias.eu/odata/v1/Products(test)/$value"
+        for _ in range(4):
+            responses.add(
+                responses.GET,
+                download_url,
+                json={"message": "Quota exceeded"},
+                status=429,
+            )
+        product = self._dummy_downloadable_product(
+            "creodias",
+            {
+                "id": "test",
+                "geometry": None,
+                "collection": "S2_MSI_L1C",
+                "title": "test",
+                "eodag:download_link": download_url,
+            },
+            "S2_MSI_L1C",
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            with self.assertRaises(QuotaExceededError):
+                product.download(wait=0, timeout=1)
+
+        self.assertEqual(len(responses.calls), 4)
+        self.assertEqual(
+            [call.args[0] for call in sleep_mock.call_args_list], [0.5, 4, 8]
+        )
 
     @mock.patch(
         "eodag.plugins.download.http.HTTPDownload._raw_stream_download", autospec=True
@@ -1970,6 +2159,49 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
             "http://somewhere/download",
         )
         response.json.assert_not_called()
+
+    @mock.patch("eodag.plugins.download.http.requests.request", autospec=True)
+    def test_plugins_download_http_order_status_json_result_entry(self, mock_request):
+        plugin = HTTPDownload(
+            provider=self.product.provider,
+            config=PluginConfig.from_mapping(
+                {
+                    "type": "HTTPDownload",
+                    "order_status": {
+                        "success": {"http_code": 200},
+                        "on_success": {"results_entry": "$["},
+                    },
+                }
+            ),
+        )
+        self.product.properties["eodag:order_link"] = "http://somewhere/order"
+        self.product.properties["eodag:status_link"] = "http://somewhere/order-status"
+        mock_request.return_value.status_code = 200
+        mock_request.return_value.headers = {"Content-Type": "application/json"}
+
+        for result_entry in ("$[", "$.results"):
+            with self.subTest(result_entry=result_entry):
+                plugin.config.order_status["on_success"]["results_entry"] = result_entry
+                with self.assertRaises(NotImplementedError) as error:
+                    plugin._order_status(self.product)
+                message = str(error.exception)
+                self.assertIn(
+                    f"order_status.on_success.results_entry {result_entry!r}", message
+                )
+                self.assertIn("not supported for JSON responses", message)
+
+        plugin.config.order_status["on_success"] = {"result_type": "xml"}
+        with self.assertRaisesRegex(MisconfiguredError, "results_entry is required"):
+            plugin._order_status(self.product)
+
+        plugin.config.order_status["on_success"]["results_entry"] = "//entry"
+        mock_request.return_value.content = b"<invalid"
+        with self.assertRaises(DownloadError) as error:
+            plugin._order_status(self.product)
+        self.assertIn(
+            "Could not parse result after order success", str(error.exception)
+        )
+        self.assertIsNotNone(error.exception.__cause__)
 
     @mock.patch(
         "eodag.plugins.authentication.token.TokenAuth.authenticate", autospec=True

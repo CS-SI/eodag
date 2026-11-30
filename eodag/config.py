@@ -466,7 +466,7 @@ class PluginConfig(yaml.YAMLObject):
         #: Type of the result
         result_type: str
         #: JsonPath to retrieve the queryables from the provider result
-        results_entry: str
+        results_entry: str | JSONPath
         #: :class:`~eodag.plugins.search.base.Search` Key in the json result where the constraints can be found
         constraints_entry: str
         #: :class:`~eodag.plugins.search.base.Search` URL of the constraint file used to build queryables
@@ -568,7 +568,7 @@ class PluginConfig(yaml.YAMLObject):
         """Configuration which can be used to simplify further metadata extraction"""
 
         #: JsonPath of the metadata entry
-        metadata_path: str
+        metadata_path: str | JSONPath
         #: Key to get the metadata id
         metadata_path_id: str
         #: Key to get the metadata value
@@ -755,8 +755,14 @@ class PluginConfig(yaml.YAMLObject):
     #: :class:`~eodag.plugins.authentication.openid_connect.OIDCRefreshTokenBase` The OIDC token audiences
     allowed_audiences: list[str]
     #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
+    #: Enable PKCE with S256 for authorization code exchange
+    pkce: bool
+    #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
+    #: Refresh token lifetime in days when refresh_expires_in is absent
+    refresh_token_lifetime: int
+    #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
     #: Whether a user consent is needed during the authentication or not
-    user_consent_needed: str
+    user_consent_needed: bool
     #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
     #: Where to look for the :attr:`~eodag.config.PluginConfig.authorization_uri`
     authentication_uri_source: str
@@ -793,9 +799,12 @@ class PluginConfig(yaml.YAMLObject):
     #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
     #: Way to pass the data to the POST request that is made to the token server
     token_exchange_post_data_method: str
-    #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
+    #: :class:`~eodag.plugins.authentication.OIDCTokenExchangeAuth`
     #: The url to query to get the authorized token
     token_uri: str
+    #: :class:`~eodag.plugins.authentication.openid_connect.OIDCAuthorizationCodeFlowAuth`
+    #: Optional override for the token endpoint obtained from OIDC discovery
+    token_endpoint_override: str
     #: :class:`~eodag.plugins.authentication.sas_auth.SASAuth` Key to get the signed url
     signed_url_key: str
     #: :class:`~eodag.plugins.authentication.token.TokenAuth`
@@ -1001,10 +1010,11 @@ def load_provider_configs(
     """
 
     if providers_cfg_file is not None:
+        logger.debug("Loading provider configurations from file %s", providers_cfg_file)
         return load_config(str(providers_cfg_file))
 
     providers: dict[str, ProviderConfig] = {}
-
+    logger.debug("Loading provider configurations from directory %s", providers_cfg_dir)
     for config_file in providers_cfg_dir.glob("*.yml"):
         if config_file.is_file():
             providers.update(load_config(str(config_file)))
@@ -1020,7 +1030,6 @@ def load_config(config_path: str) -> dict[str, ProviderConfig]:
     :param config_path: The path to the provider config file
     :returns: The default provider's configuration
     """
-    logger.debug("Loading configuration from %s", config_path)
 
     try:
         # Providers configs are stored in this file as separated yaml documents

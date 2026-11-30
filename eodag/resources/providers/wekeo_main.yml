@@ -44,6 +44,8 @@ wekeo_main:
     pagination:
       total_items_nb_key_path: '$.properties.totalResults'
       next_page_query_obj: '{{"itemsPerPage":{limit},"startIndex":{next_page_token}}}'
+      next_page_url_key_path: null # overwrite config from STAC provider
+      next_page_query_obj_key_path: null
       max_limit: 200
       next_page_token_key: skip
     sort:
@@ -166,8 +168,8 @@ wekeo_main:
         id:
           - |
             {{
-              "startdate": "{id#replace_str(r'^.*_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T00%3A00%3A00Z')}",
-              "enddate": "{id#replace_str(r'^.*_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T23%3A59%3A59Z')}"
+              "startdate": "{id#replace_str(r'^.*_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A00%3A00Z')}",
+              "enddate": "{id#replace_str(r'^.*_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A59%3A59Z')}"
             }}
           - '{$.id#remove_extension}'
         processing:level:
@@ -315,13 +317,13 @@ wekeo_main:
         id:
             - |
               {{
-                "startdate": "{id#replace_str(r'^.*[A-Z]_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A00%3A00Z')}",
-                "enddate": "{id#replace_str(r'^.*[A-Z]_([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A59%3A59Z')}"
+                "startdate": "{id#replace_str(r'^.*_[A-Z][A-Z][A-Z0-9]*_+([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A00%3A00Z')}",
+                "enddate": "{id#replace_str(r'^.*_[A-Z][A-Z][A-Z0-9]*_+([0-9][0-9][0-9][0-9])([0-9][0-9])([0-9][0-9])T([0-9][0-9])([0-9][0-9])([0-9][0-9])_.*$',r'\1-\2-\3T\4%3A59%3A59Z')}"
               }}
             - '{$.id#remove_extension}'
         processing:level:
-          - '{{"processingLevel": "{processing:level#replace_str("L1", "L1b")}"}}'
-          - '$.id.`sub(/^[^_]([^_]+)_([^_]+)_([^_]+)_.*/, \\3)`'
+          - '{{"processingLevel": "{processing:level#replace_str("L1", "L1B")}"}}'
+          - '{$.properties.metadata.processingLevel#replace_str("L1B", "L1")}'
         instruments:
           - '{{"instrumentShortName": "{instruments#csv_list}"}}'
           - '{$.properties.metadata.instrumentShortName#split(,)}'
@@ -331,6 +333,8 @@ wekeo_main:
         sat:absolute_orbit:
           - '{{"orbitNumber": "{sat:absolute_orbit}"}}'
           - '$.properties.metadata.orbitNumber'
+        processing:facility: '$.properties.metadata.processingCenter'
+        processing:datetime: '$.properties.metadata.processingDate'
         eodag:order_link: 'https://gateway.prod.wekeo2.eu/hda-broker/api/v1/dataaccess/download?{{"location": "{eodag:download_link}","product_id":"{id}.nc", "dataset_id": "EO:ESA:DAT:SENTINEL-5P"}}'
     S5P_L2_IR_ALL:
       _collection: EO:ESA:DAT:SENTINEL-5P

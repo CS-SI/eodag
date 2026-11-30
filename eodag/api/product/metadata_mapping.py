@@ -30,13 +30,12 @@ import orjson
 import pyproj
 from dateutil.relativedelta import relativedelta
 from dateutil.tz import tzutc
-from jsonpath_ng.jsonpath import Child, JSONPath
+from jsonpath_ng.jsonpath import Child, Fields, JSONPath
 from lxml import etree
 from lxml.etree import XPathEvalError
 from pydantic import AliasChoices
-from shapely import wkt
+from shapely import transform, wkt
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon
-from shapely.ops import transform
 
 from eodag.api.product._assets import Asset
 from eodag.types.queryables import Queryables
@@ -77,6 +76,19 @@ COORDS_ROUNDING_PRECISION = 4
 WKT_MAX_LEN = 1600
 COMPLEX_QS_REGEX = re.compile(r"^(.+=)?([^=]*)({.+})+([^=&]*)$")
 DEFAULT_GEOMETRY = "POLYGON((180 -90, 180 90, -180 90, -180 -90, 180 -90))"
+
+
+def _reproject_geometry(
+    geometry: BaseGeometry, project: Callable[..., Any]
+) -> BaseGeometry:
+    def transform_coordinates(coordinates: Any) -> Any:
+        if len(coordinates) == 1:
+            coordinates[0] = project(*coordinates[0])
+        else:
+            coordinates.T[:] = project(*coordinates.T)
+        return coordinates
+
+    return transform(geometry, transform_coordinates, include_z=geometry.has_z)
 
 
 def _parse_converter_chain(
@@ -215,7 +227,7 @@ def get_search_param(map_value: list[str | None]) -> str | None:
     return map_value[0]
 
 
-def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noqa: C901
+def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:
     """Format a string of form ``{<field_name>#<conversion_function>}``
 
     Converters can be chained with ``#`` and are applied from left to right.
@@ -282,7 +294,20 @@ def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noq
     >>> format_metadata('{platform#slice_str(-1, None, None)#to_upper}', platform="sentinel-1a")
     'A'
     """
+    return _format_metadata(search_param, args, kwargs)
 
+
+class _MissingMetadataValue(Exception):
+    """A required template input is missing or None."""
+
+
+def _format_metadata(  # noqa: C901
+    search_param: str,
+    args: tuple[Any, ...],
+    kwargs: dict[str, Any],
+    *,
+    require_values: bool = False,
+) -> str:
     class MetadataFormatter(Formatter):
         def __init__(self) -> None:
             self.custom_converters: list[tuple[Callable, str | None]] = []
@@ -324,11 +349,13 @@ def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noq
             if isinstance(key, str):
                 original_key = key.replace("__", ":")
                 result = kwargs.get(original_key)
-                if result is not None:
-                    return result
-                key_with_COLON = key.replace("__", "_COLON_")
-                return kwargs.get(key_with_COLON)
-            return super().get_value(key, args, kwargs)
+                if result is None:
+                    result = kwargs.get(key.replace("__", "_COLON_"))
+            else:
+                result = super().get_value(key, args, kwargs)
+            if require_values and result is None:
+                raise _MissingMetadataValue(key)
+            return result
 
         def get_field(self, field_name: str, args: Any, kwargs: Any) -> Any:
             field_name, converters = _parse_converter_chain(field_name)
@@ -547,7 +574,7 @@ def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noq
                     project = pyproj.Transformer.from_crs(
                         from_proj, to_proj, always_xy=True
                     ).transform
-                    return transform(project, input_geom)
+                    return _reproject_geometry(input_geom, project)
                 else:
                     return input_geom
             else:
@@ -603,7 +630,9 @@ def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noq
                     polygon = Polygon(polygon_args)
                     # reproject if needed
                     if from_proj and from_proj != to_proj:
-                        polygons_list.append(transform(project, polygon))
+                        polygons_list.append(
+                            cast(Polygon, _reproject_geometry(polygon, project))
+                        )
                     else:
                         polygons_list.append(polygon)
 
@@ -802,18 +831,15 @@ def format_metadata(search_param: str, *args: Any, **kwargs: Any) -> str:  # noq
             matches = jsonpath_filter.find(input_dict)
             result = {}
             for match in matches:
-                # extract key index from matched jsonpath
-                if not hasattr(match.path, "index") and not hasattr(
-                    match.path, "fields"
-                ):
-                    continue
-                key = (
+                # Extract the dictionary key from the matched JSONPath.
+                if hasattr(match.path, "index"):
                     # jsonpath-ng <= 1.7.0
-                    keys_list[match.path.index]
-                    if hasattr(match.path, "index")
+                    key = keys_list[match.path.index]
+                elif isinstance(match.path, Fields):
                     # jsonpath-ng >= 1.9.0
-                    else match.path.fields[0]
-                )
+                    key = match.path.fields[0]
+                else:
+                    continue
                 result[key] = match.value
             return result
 
@@ -1344,14 +1370,24 @@ def properties_from_json(  # noqa: C901
                 if not found_key_paths or isinstance(found_key_paths, int):
                     continue
                 found_key = found_key_paths[0].value
+                value_path = string_to_jsonpath(
+                    discovery_config["metadata_path_value"], force=True
+                )
+                if isinstance(value_path, str):
+                    msg = f"Invalid JSONPath for metadata_path_value: {value_path!r}"
+                    raise ValueError(msg)
                 used_jsonpath = Child(
                     found_jsonpath.full_path,
-                    string_to_jsonpath(
-                        discovery_config["metadata_path_value"], force=True
-                    ),
+                    value_path,
                 )
             else:
                 # default key got from metadata_path
+                if not isinstance(found_jsonpath.path, Fields):
+                    msg = (
+                        f"metadata_path {discovery_path!r} must select object fields "
+                        "unless metadata_path_id is set"
+                    )
+                    raise ValueError(msg)
                 found_key = found_jsonpath.path.fields[-1]
                 used_jsonpath = found_jsonpath.full_path
             if (
@@ -1818,16 +1854,22 @@ def _format_free_text_search(
             operator = " {} ".format(operator)
             # Build the operation string by joining the formatted operands together
             # using the operation string
-            operation_string = operator.join(
-                format_metadata(operand, **kwargs)
-                for operand in operands
-                if any(
+            formatted_operands = []
+            for operand in operands:
+                if not any(
                     re.search(rf"{{{kw}[}}#]", operand)
                     and val is not None
                     and isinstance(metadata_mapping.get(kw, []), list)
                     for kw, val in kwargs.items()
-                )
-            )
+                ):
+                    continue
+                try:
+                    formatted_operands.append(
+                        _format_metadata(operand, (), kwargs, require_values=True)
+                    )
+                except _MissingMetadataValue:
+                    continue
+            operation_string = operator.join(formatted_operands)
             # Finally wrap the operation string as specified by the wrapper and add
             # it to the list of queries (only if the operation string is not empty)
             if operation_string:

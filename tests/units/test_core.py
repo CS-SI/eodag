@@ -2493,6 +2493,50 @@ class TestCore(TestCoreBase):
             str(cm.output),
         )
 
+    def test_list_queryables_s3_providers_use_own_auth_plugin(self):
+        """creodias_s3 and cop_dataspace_s3 must attach their own AwsAuth plugin."""
+        from eodag.plugins.authentication.aws_auth import AwsAuth
+
+        for provider in ("creodias_s3", "cop_dataspace_s3"):
+            with self.subTest(provider=provider):
+                search_plugin = next(
+                    self.dag._plugins_manager.get_search_plugins(
+                        collection="S1_SAR_GRD", provider=provider
+                    )
+                )
+                auth_plugin = self.dag._plugins_manager.get_auth_plugin(search_plugin)
+                self.assertIsInstance(auth_plugin, AwsAuth)
+                assert auth_plugin is not None
+                self.assertEqual(auth_plugin.provider, provider)
+
+                # s3://eodata URL matching without matching_conf must still work
+                url_auth_plugins = list(
+                    self.dag._plugins_manager.get_auth_plugins(
+                        provider, matching_url="s3://eodata/path/to/asset"
+                    )
+                )
+                self.assertGreaterEqual(len(url_auth_plugins), 1)
+                self.assertIsInstance(url_auth_plugins[0], AwsAuth)
+                self.assertEqual(url_auth_plugins[0].provider, provider)
+
+                with mock.patch.object(
+                    auth_plugin,
+                    "authenticate",
+                    return_value=mock.sentinel.s3_resource,
+                ) as mock_authenticate:
+                    queryables = self.dag.list_queryables(
+                        collection="S1_SAR_GRD", provider=provider
+                    )
+                mock_authenticate.assert_called_once_with()
+                self.assertIsInstance(queryables, QueryablesDict)
+                self.assertIn("collection", queryables)
+
+        # Distinct S3 endpoints must not share credentials with each other
+        creodias_s3_auth = self.dag._providers["creodias_s3"].config.auth
+        cop_dataspace_s3_auth = self.dag._providers["cop_dataspace_s3"].config.auth
+        self.assertFalse(creodias_s3_auth.matches_target_auth(cop_dataspace_s3_auth))
+        self.assertFalse(cop_dataspace_s3_auth.matches_target_auth(creodias_s3_auth))
+
     def test_queryables_repr(self):
         """The HTML representation of queryables must be correct."""
         queryables = self.dag.list_queryables(
@@ -3430,6 +3474,42 @@ class TestCoreSearch(TestCoreBase):
         expected = set(["geometry", "collection"])
         self.assertSetEqual(expected, set(prepared_search))
 
+    def test_search_handles_invalid_date(self):
+        """Search logs date errors by default and raises them with raise_errors=True."""
+        criteria = dict(
+            provider="cop_dataspace",
+            collection="S2_MSI_L1C",
+            start="malformed_start_date",
+            count=True,
+        )
+        message = "invalid input date: malformed_start_date"
+        with self.assertLogs("eodag.core", level="ERROR") as logs:
+            results = self.dag.search(**criteria)
+
+        self.assertIn(message, logs.output[0])
+        self.assertEqual(len(results), 0)
+        self.assertEqual(results.number_matched, 0)
+        [(provider, error)] = results.errors
+        self.assertEqual(provider, "cop_dataspace")
+        self.assertIsInstance(error, ValidationError)
+        with self.assertRaisesRegex(ValidationError, message):
+            self.dag.search(raise_errors=True, **criteria)
+
+    def test_search_handles_preparation_error_without_provider(self):
+        """Search records preparation errors under the preferred provider by default."""
+        error = RequestError("could not fetch collections")
+        preferred_provider, _ = self.dag.get_preferred_provider()
+        with mock.patch.object(self.dag, "_prepare_search", side_effect=error):
+            with self.assertLogs("eodag.core", level="ERROR") as logs:
+                results = self.dag.search()
+            with self.assertRaisesRegex(RequestError, "could not fetch collections"):
+                self.dag.search(raise_errors=True)
+
+        self.assertIn("could not fetch collections", logs.output[0])
+        self.assertEqual(len(results), 0)
+        self.assertIsNone(results.number_matched)
+        self.assertEqual(results.errors, [(preferred_provider, error)])
+
     @mock.patch(
         "eodag.api.core.EODataAccessGateway.fetch_collections_list", autospec=True
     )
@@ -3490,6 +3570,45 @@ class TestCoreSearch(TestCoreBase):
         }
         _, prepared_search = self.dag._prepare_search(**base)
         self.assertListEqual([("start_datetime", "DESC")], prepared_search["sort_by"])
+
+    @mock.patch(
+        "eodag.api.core.EODataAccessGateway.fetch_collections_list", autospec=True
+    )
+    @mock.patch(
+        "eodag.plugins.authentication.openid_connect.requests.sessions.Session.request",
+        autospec=True,
+    )
+    def test__prepare_search_sort_by(
+        self, mock_auth_session_request, mock_fetch_collections_list
+    ):
+        """_prepare_search must convert python-style sort_by parameters to STAC names"""
+        # python-style names
+        _, prepared_search = self.dag._prepare_search(
+            sort_by=[
+                ("eo_cloud_cover", "ASC"),
+                ("sat_absolute_orbit", "DESC"),
+                ("start", "DESC"),
+                ("end", "ASC"),
+            ]
+        )
+        self.assertListEqual(
+            [
+                ("eo:cloud_cover", "ASC"),
+                ("sat:absolute_orbit", "DESC"),
+                ("start_datetime", "DESC"),
+                ("end_datetime", "ASC"),
+            ],
+            prepared_search["sort_by"],
+        )
+        # STAC names and unknown parameters are left unchanged
+        sort_by = [
+            ("eo:cloud_cover", "ASC"),
+            ("start_datetime", "DESC"),
+            ("platform", "ASC"),
+            ("eodagSortParam", "DESC"),
+        ]
+        _, prepared_search = self.dag._prepare_search(sort_by=list(sort_by))
+        self.assertListEqual(sort_by, prepared_search["sort_by"])
 
     @mock.patch(
         "eodag.api.core.EODataAccessGateway.fetch_collections_list", autospec=True
@@ -4637,6 +4756,7 @@ class TestCoreSearch(TestCoreBase):
                     sort_by_tpl: '&sortParam={sort_param}&sortOrder={sort_order}'
                     sort_param_mapping:
                         eodagSortParam: providerSortParam
+                        eo:cloud_cover: providerCloudCover
                     sort_order_mapping:
                         ascending: asc
                         descending: desc
@@ -4659,6 +4779,19 @@ class TestCoreSearch(TestCoreBase):
             "sortParam=providerSortParam&sortOrder=desc",
             mock_qssearch__request.call_args[0][1].url,
         )
+
+        # sorting parameters can be given with their STAC or python-style name
+        for sort_param in ("eo:cloud_cover", "eo_cloud_cover"):
+            dag.search(
+                provider="dummy_provider",
+                collection="S2_MSI_L1C",
+                sort_by=[(sort_param, "ASC")],
+                raise_errors=True,
+            )
+            self.assertIn(
+                "sortParam=providerCloudCover&sortOrder=asc",
+                mock_qssearch__request.call_args[0][1].url,
+            )
 
         # with a POST mode search
         dummy_provider_config = """

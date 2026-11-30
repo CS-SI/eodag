@@ -122,6 +122,68 @@ class BaseSearchPluginTest(unittest.TestCase):
     def get_auth_plugin(self, search_plugin):
         return self.plugins_manager.get_auth_plugin(search_plugin)
 
+    def test_creodias_generic_collection_empty_id_suffix(self):
+        search_plugin = self.get_search_plugin(provider="creodias")
+        search_plugin.config.products[GENERIC_COLLECTION].update(
+            {
+                "empty": "",
+                "unresolved": "{optional}",
+                "disabled": False,
+                "zero": 0,
+                "missing": None,
+                "empty_list": [],
+            }
+        )
+        generic_params = search_plugin.get_collection_def_params("SENTINEL-2")
+        self.assertEqual(generic_params["_id_suffix"], "")
+        self.assertEqual(generic_params["empty"], "")
+        for key in ("unresolved", "disabled", "zero", "missing", "empty_list"):
+            self.assertNotIn(key, generic_params)
+
+        product_id = "S2B_MSIL1C_20250725T141709_N0511_R010_T21PWT_20250725T155458"
+        for collection, search_id in (
+            ("S2_MSI_L1C", product_id),
+            ("SENTINEL-2", product_id + ".SAFE"),
+        ):
+            with self.subTest(collection=collection):
+                prep = PreparedSearch(count=False)
+                with mock.patch.object(
+                    search_plugin, "collect_search_urls", side_effect=RuntimeError
+                ):
+                    with self.assertRaises(RuntimeError):
+                        search_plugin.query(
+                            prep=prep, collection=collection, id=search_id
+                        )
+                self.assertIn(
+                    f"Name eq '{product_id}.SAFE'", prep.query_params["$filter"][0]
+                )
+
+    def test_cop_dataspace_search_by_id_suffix(self):
+        for provider in ("cop_dataspace", "cop_dataspace_s3"):
+            search_plugin = self.get_search_plugin(provider=provider)
+            for collection, search_id, expected_id in (
+                ("S2_MSI_L1C", "product", "product.SAFE"),
+                ("S1_SAR_GRD_COG", "product_COG", "product_COG.SAFE"),
+                ("S1_AUX_POEORB", "product", "product.EOF"),
+                ("S1_AUX_GNSSRD", "product", "product"),
+                ("S1_SAR_L3_IW_MCM", "product", "product"),
+                ("S3_EFR", "product", "product.SEN3"),
+                ("S5P_L2_NO2", "product", "product.nc"),
+                ("SENTINEL-2", "product.SAFE", "product.SAFE"),
+            ):
+                with self.subTest(provider=provider, collection=collection):
+                    prep = PreparedSearch(count=False)
+                    with mock.patch.object(
+                        search_plugin, "collect_search_urls", side_effect=RuntimeError
+                    ):
+                        with self.assertRaises(RuntimeError):
+                            search_plugin.query(
+                                prep=prep, collection=collection, id=search_id
+                            )
+                    self.assertIn(
+                        f"Name eq '{expected_id}'", prep.query_params["$filter"][0]
+                    )
+
     def test_get_assets_from_mapping(self):
         search_plugin = self.get_search_plugin(provider="geodes")
         search_plugin.config.assets_mapping = {
@@ -1133,6 +1195,21 @@ class TestSearchPluginQueryStringSearch(BaseSearchPluginTest):
         with mock.patch.object(search_plugin, "_request", return_value=mock_response):
             result = search_plugin.count_hits("http://fake.url", result_type="xml")
             assert result == 4
+
+    def test_plugins_search_querystringsearch_count_hits_xml_jsonpath(self):
+        search_plugin = self.get_search_plugin(self.collection, "earth_search")
+        search_plugin.config.pagination = {"total_items_nb_key_path": parse("$.total")}
+        mock_response = mock.Mock()
+        mock_response.content = b"<root/>"
+
+        with mock.patch.object(search_plugin, "_request", return_value=mock_response):
+            with pytest.raises(PluginImplementationError) as error:
+                search_plugin.count_hits("http://fake.url", result_type="xml")
+        message = str(error.value)
+        assert "pagination.total_items_nb_key_path must be an XPath for XML" in message
+        assert (
+            str(search_plugin.config.pagination["total_items_nb_key_path"]) in message
+        )
 
     def test_plugins_search_querystringsearch_count_hits_json_dict_ok(self):
         """Test QueryStringSearch.count_hits() with JSON response and JSONPath key path"""
@@ -3147,6 +3224,24 @@ class TestSearchPluginGeodesSearch(BaseSearchPluginTest):
 
         self.assertIsInstance(self.search_plugin, GeodesSearch)
 
+    def test_plugins_search_geodes_download_link_mapping(self):
+        from eodag.api.product.metadata_mapping import properties_from_json
+
+        assets = [
+            {"roles": ["data"], "type": "application/xml", "href": "metadata.xml"},
+            {"roles": ["overview"], "type": "image/tiff", "href": "overview.tif"},
+            {"roles": ["data"], "type": "image/tiff", "href": "data.tif"},
+        ]
+        properties = properties_from_json(
+            {"assets": assets},
+            {
+                "eodag:download_link": self.search_plugin.config.metadata_mapping[
+                    "eodag:download_link"
+                ]
+            },
+        )
+        self.assertEqual(properties["eodag:download_link"], "data.tif")
+
     def _build_product(
         self, identifier, checksum, endpoint_url="https://geodes.example/data"
     ):
@@ -3646,6 +3741,67 @@ class TestSearchPluginECMWFSearch(unittest.TestCase):
             self.plugins_manager.get_search_plugins(
                 collection=collection, provider=provider
             )
+        )
+
+    def test_queryables_by_form_rejects_value_absent_from_form(self):
+        """A form-only choice must not keep a caller value outside its allowed values."""
+        form = [
+            {
+                "name": "download_format",
+                "type": "StringChoiceWidget",
+                "id": 1,
+                "required": False,
+                "details": {
+                    "values": ["unarchived", "zip"],
+                    "default": ["unarchived"],
+                },
+            }
+        ]
+        with self.assertRaises(ValidationError) as caught:
+            self.search_plugin.queryables_by_form(
+                form,
+                {},
+                {"download_format": "unarchivedddd"},
+            )
+        self.assertIn("unarchivedddd", caught.exception.message)
+        self.assertIn("download_format", caught.exception.message)
+
+        queryables = self.search_plugin.queryables_by_form(
+            form,
+            {},
+            {"download_format": "zip"},
+        )
+        self.assertEqual(
+            "zip", get_args(queryables["ecmwf_download_format"])[1].default
+        )
+
+    def test_queryables_by_form_rejects_invalid_multi_choice_values(self):
+        form = [
+            {
+                "name": "variable",
+                "type": "StringListWidget",
+                "id": 1,
+                "required": False,
+                "details": {"values": ["ozone", "nitrogen_dioxide"]},
+            }
+        ]
+        with self.assertRaises(ValidationError) as caught:
+            self.search_plugin.queryables_by_form(
+                form,
+                {},
+                {"variable": ["ozone", "invalid"]},
+            )
+        self.assertIn("invalid", caught.exception.message)
+        self.assertIn("variable", caught.exception.message)
+
+        queryables = self.search_plugin.queryables_by_form(
+            form,
+            {},
+            {"variable": ["ozone", "nitrogen_dioxide"]},
+        )
+        self.assertEqual(
+            ["ozone", "nitrogen_dioxide"],
+            get_args(queryables["ecmwf_variable"])[1].default,
         )
 
     def test_plugins_search_ecmwfsearch_exclude_end_date(self):
@@ -4506,14 +4662,15 @@ class TestSearchPluginECMWFSearch(unittest.TestCase):
         params[eodag_formatted_data_format] = ""
 
         # use a parameter among the ones of the form file but not among the ones of the constraints file
-        # and of provider default configuration to check if an error is raised, which is supposed to not happen
+        # and of provider default configuration. An allowed form value is accepted.
+        # An illegal value is covered by test_queryables_by_form_rejects_value_absent_from_form.
         eodag_formatted_download_format = "ecmwf:download_format"
         provider_download_format = eodag_formatted_download_format.replace("ecmwf:", "")
         self.assertNotIn(eodag_formatted_download_format, default_values)
         self.assertIn(provider_download_format, [param["name"] for param in form])
         for constraint in constraints:
             self.assertNotIn(provider_data_format, constraint)
-        params[eodag_formatted_download_format] = "foo"
+        params[eodag_formatted_download_format] = "zip"
         # create parameters matching the first constraint
         params["variable"] = "nitrogen_dioxide"
 
@@ -6269,6 +6426,22 @@ class TestSearchPluginWekeoSearch(BaseSearchPluginTest):
         self.assertIn("datetime", str(plugin.config.metadata_mapping["datetime"]))
         self.assertIn("updated", plugin.config.metadata_mapping)
 
+        from eodag.api.product.metadata_mapping import properties_from_json
+
+        for geometry, expected in (
+            (
+                {"type": "Point", "coordinates": [1, 2]},
+                {"type": "Point", "coordinates": [1, 2]},
+            ),
+            (None, "POLYGON((180 -90, 180 90, -180 90, -180 -90, 180 -90))"),
+        ):
+            with self.subTest(geometry=geometry):
+                properties = properties_from_json(
+                    {"geometry": geometry},
+                    {"geometry": plugin.config.metadata_mapping["geometry"][1]},
+                )
+                self.assertEqual(properties["geometry"], expected)
+
         self.assertIn(
             "matched", str(plugin.config.pagination["total_items_nb_key_path"])
         )
@@ -7066,8 +7239,8 @@ class TestSearchPluginCopGhslSearch(BaseSearchPluginTest):
         self.assertEqual("2030-12-31T00:00:00Z", properties["end_datetime"])
         self.assertEqual("EUROPE", properties["region"])
         self.assertEqual(
-            "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_REGION_GLOBE_R2024A"
-            "/GHS_UCDB_REGION_EUROPE_R2024A/V1-1/GHS_UCDB_REGION_EUROPE_R2024A_V1_1.zip",
+            "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GHSL/GHS_UCDB_GLOBE_R2024A/GHS_UCDB_REGION_R2024A"
+            "/GHS_UCDB_REGION_EUROPE_R2024A/V1-2/GHS_UCDB_REGION_EUROPE_R2024A_V1_2.zip",
             properties["eodag:download_link"],
         )
 
@@ -7183,7 +7356,7 @@ class TestSearchPluginEumetsatDsSearch(BaseSearchPluginTest):
 
         self.assertTrue(len(normalized) > 0)
         base_href = (
-            "https://api.eumetsat.int/data/download/1.0.0/collections/"
+            "https://api.eumetsat.int/data/download/2.0.0/collections/"
             "EO%3AEUM%3ADAT%3A0921/products/PREmm20201201000000120IMPGS01GL/"
             "entry?name="
         )
