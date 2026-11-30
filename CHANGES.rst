@@ -6,6 +6,15 @@ Release history
 v4.12.0 (2026-11-27)
 ====================
 
+Features
+--------
+
+* **core**: Accept python-style names in search sort_by (`#2463`_, `6ced4b9`_)
+
+* **providers**: PKCE authorization flow for eumetsat_ds (`#2474`_, `e5d931c`_)
+
+* **search**: Add retryable single-page fetching (`#2466`_, `1ca807f`_)
+
 Bug Fixes
 ---------
 
@@ -39,15 +48,6 @@ Continuous Integration
 * Fixed SonarQube PR eligibility and coverage setup (`#2473`_, `986401d`_)
 
 * Remove incompatible tox-gh-actions plugin (`#2458`_, `d1964ad`_)
-
-Features
---------
-
-* **core**: Accept python-style names in search sort_by (`#2463`_, `6ced4b9`_)
-
-* **providers**: PKCE authorization flow for eumetsat_ds (`#2474`_, `e5d931c`_)
-
-* **search**: Add retryable single-page fetching (`#2466`_, `1ca807f`_)
 
 Performance Improvements
 ------------------------
