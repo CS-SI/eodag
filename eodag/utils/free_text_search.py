@@ -38,7 +38,7 @@ def _tokenize(expr: str) -> list[str]:
     ['(', '"foo* bar?"', 'OR', 'BAZ', ')', 'AND', 'QUX']
     """
     # Match quoted phrases or unquoted tokens (including * and ?), or parentheses
-    pattern = r'"[^"]*"|AND|OR|NOT|\(|\)|[^\s()"]+'
+    pattern = r'"[^"]*"|\(|\)|[^\s()"]+'
     raw_tokens = re.findall(pattern, expr)
 
     tokens = []
