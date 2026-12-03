@@ -2512,10 +2512,7 @@ class TestCore(TestCoreBase):
         with mock.patch.object(
             self.dag,
             "list_collections",
-            return_value=[
-                self.dag.collections_config["S1_SAR_GRD"],
-                self.dag.collections_config["S2_MSI_L1C"],
-            ],
+            return_value=self.dag.list_collections(ids=["S1_SAR_GRD", "S2_MSI_L1C"]),
         ):
             queryables_cop_dataspace_none = self.dag.list_queryables(
                 provider="cop_dataspace"
@@ -2676,10 +2673,12 @@ class TestCore(TestCoreBase):
         with mock.patch.object(
             self.dag,
             "list_collections",
-            return_value=[
-                self.dag.collections_config["MO_INSITU_GLO_PHY_TS_OA_NRT_013_002"],
-                self.dag.collections_config["MO_GLOBAL_ANALYSISFORECAST_PHY_001_024"],
-            ],
+            return_value=self.dag.list_collections(
+                ids=[
+                    "MO_INSITU_GLO_PHY_TS_OA_NRT_013_002",
+                    "MO_GLOBAL_ANALYSISFORECAST_PHY_001_024",
+                ]
+            ),
         ):
             cop_marine_queryables = self.dag.list_queryables(provider="cop_marine")
         self.assertFalse(cop_marine_queryables.additional_properties)
@@ -2698,10 +2697,7 @@ class TestCore(TestCoreBase):
         with mock.patch.object(
             self.dag,
             "list_collections",
-            return_value=[
-                self.dag.collections_config["S2_MSI_L1C"],
-                self.dag.collections_config["S1_SAR_GRD"],
-            ],
+            return_value=self.dag.list_collections(ids=["S2_MSI_L1C", "S1_SAR_GRD"]),
         ):
             sara_queryables = self.dag.list_queryables(provider="sara")
         self.assertTrue(sara_queryables.additional_properties)
@@ -2723,10 +2719,7 @@ class TestCore(TestCoreBase):
         with mock.patch.object(
             self.dag,
             "list_collections",
-            return_value=[
-                self.dag.collections_config["ERA5_SL"],
-                self.dag.collections_config["ERA5_PL"],
-            ],
+            return_value=self.dag.list_collections(ids=["ERA5_SL", "ERA5_PL"]),
         ):
             cop_cds_queryables = self.dag.list_queryables(provider="cop_cds")
         self.assertFalse(cop_cds_queryables.additional_properties)

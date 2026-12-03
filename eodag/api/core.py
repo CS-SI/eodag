@@ -1154,7 +1154,7 @@ class EODataAccessGateway:
             if raise_errors:
                 raise
             logger.exception("Error while preparing search (ignored):")
-            if not provider and self._providers:
+            if not provider and self.providers:
                 provider = self.get_preferred_provider()[0]
             return SearchResult([], 0 if count else None, [(provider or "", e)])
         if search_kwargs.get("id"):
