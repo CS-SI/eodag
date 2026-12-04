@@ -60,6 +60,7 @@ STAC_SCHEMA_MAP = _build_stac_schema_map()
 
 
 class TestCoreSearchResults(EODagTestCase):
+    # This setup is included in search benchmark timings.
     def setUp(self):
         super(TestCoreSearchResults, self).setUp()
         # Mock home and eodag conf directory to tmp dir
@@ -599,6 +600,7 @@ class TestCoreSearchResults(EODagTestCase):
             self.assertIsInstance(search_result.downloader, PluginTopic)
             self.assertIsInstance(search_result.downloader_auth, PluginTopic)
 
+    # Benchmarked by tests/test_benchmark.py.
     @mock.patch(
         "eodag.plugins.search.qssearch.QueryStringSearch._request",
         autospec=True,
@@ -621,6 +623,7 @@ class TestCoreSearchResults(EODagTestCase):
         # use given provider and not preferred provider
         self.assertEqual("cop_dataspace", search_results[0].provider)
 
+    # Benchmarked by tests/test_benchmark.py.
     @mock.patch("eodag.plugins.search.qssearch.urlopen", autospec=True)
     def test_core_search_with_count(self, mock_urlopen):
         """The core search must use the count parameter"""

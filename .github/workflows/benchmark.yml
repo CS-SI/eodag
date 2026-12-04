@@ -9,8 +9,12 @@ permissions:
 
 jobs:
   benchmark:
-    name: Performance regression check
+    name: Performance regression check (${{ matrix.scenario }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [benchmark, benchmark-cube]
     steps:
     - name: Checkout the repo
       uses: actions/checkout@v4
@@ -29,6 +33,7 @@ jobs:
       shell: bash
       env:
         TARGET_BRANCH: ${{ github.event.pull_request.base.ref }}
+        SCENARIO: ${{ matrix.scenario }}
       run: |
         set -euo pipefail
 
@@ -37,13 +42,16 @@ jobs:
 
         CURRENT_SHA="$(git rev-parse HEAD)"
 
-        echo "Running benchmark on ${TARGET_BRANCH}"
+        echo "Running ${SCENARIO} on ${TARGET_BRANCH}"
         git checkout --detach "origin/${TARGET_BRANCH}"
-        uvx --python 3.14 --with tox-uv tox -e benchmark -- --benchmark-json baseline.json
+        # Target branch may not define this scenario yet
+        git show "${CURRENT_SHA}:tox.ini" > tox.ini
+        uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json baseline.json
+        git checkout -- tox.ini
 
-        echo "Running benchmark on current ref"
+        echo "Running ${SCENARIO} on current ref"
         git checkout --detach "${CURRENT_SHA}"
-        uvx --python 3.14 --with tox-uv tox -e benchmark -- --benchmark-json candidate.json
+        uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json candidate.json
 
         echo "Comparing benchmark results"
         uvx --python 3.14 --with "pytest-benchmark>=5.3.1" \
@@ -52,7 +60,7 @@ jobs:
           | tee benchmark-compare.txt
 
         {
-          echo "## Benchmark comparison"
+          echo "## Benchmark comparison (${SCENARIO})"
           echo
           echo "Compared baseline: \`origin/${TARGET_BRANCH}\`"
           echo "Compared candidate: ${CURRENT_SHA}"
@@ -66,5 +74,5 @@ jobs:
       if: github.event.pull_request.head.repo.full_name == github.repository
       uses: marocchino/sticky-pull-request-comment@v2
       with:
-        header: benchmark-comparison
+        header: benchmark-comparison-${{ matrix.scenario }}
         path: benchmark-comment.md
