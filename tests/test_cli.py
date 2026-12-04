@@ -1629,7 +1629,7 @@ class TestEodagCli(unittest.TestCase):
         self.assertEqual(exit_code, 1)
         self.assertIsInstance(error, SystemExit)
         self.assertIn(
-            "Error: The following credentials are missing for provider cop_dataspace",
+            "Error: The following credentials are missing for provider cop_dataspace: username, password",
             output,
         )
 

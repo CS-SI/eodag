@@ -337,7 +337,7 @@ class TestPluginManager(unittest.TestCase):
 
     def test_get_auth_plugin_with_preview_and_blob_assets(self):
         """Test get_auth_plugin with preview and blob assets."""
-        providers = ProvidersDict.from_configs(
+        providers = build_provider_configs(
             {
                 "planetary_computer": {
                     "products": {"S2_MSI_L2A": {"_collection": "sentinel-2-l2a"}},
@@ -351,7 +351,7 @@ class TestPluginManager(unittest.TestCase):
                 }
             }
         )
-        manager = PluginManager(providers)
+        manager = make_plugins_manager(providers)
         preview = {
             "href": "https://planetarycomputer.microsoft.com/api/data/v1/item/preview.png"
         }

@@ -31,7 +31,13 @@ from eodag.plugins.base import PluginTopic
 from eodag.plugins.crunch.base import Crunch
 from eodag.plugins.download.base import Download
 from eodag.plugins.search.base import Search
-from eodag.utils import AUTH_TOPIC_KEYS, GENERIC_COLLECTION, ONLINE_STATUS, PLUGINS_TOPIC_KEYS, dict_md5sum
+from eodag.utils import (
+    AUTH_TOPIC_KEYS,
+    GENERIC_COLLECTION,
+    ONLINE_STATUS,
+    PLUGINS_TOPIC_KEYS,
+    dict_md5sum,
+)
 from eodag.utils.exceptions import (
     AuthenticationError,
     MisconfiguredError,
@@ -73,7 +79,7 @@ class PluginManager:
     skipped_plugins: dict[str, str]
     external_providers_config: dict[str, ProviderConfig]
     _db: Database
-    _creds_store: Optional[dict[str, dict[str, Any]]] = None
+    _creds_store: dict[str, dict[str, Any]] | None = None
 
     def __init__(self, db: Database) -> None:
         self.skipped_plugins: dict[str, str] = {}
@@ -278,7 +284,7 @@ class PluginManager:
             p_c = self._db.get_fb_config(p_name, collections)
 
             # add configuration for another collection if needed to have a mapping for metadata from it
-            other_product_for_mapping: Optional[str] = (
+            other_product_for_mapping: str | None = (
                 p_c["products"]
                 .get(collection, {})
                 .get("metadata_mapping_from_product", None)
@@ -382,14 +388,16 @@ class PluginManager:
         if auth_plugin and product is not None and product.collection:
             bind_collection = getattr(auth_plugin, "bind_collection", None)
             if bind_collection:
-                provider_config = self.providers.get_config(product.provider)
+                provider_config = self._db.get_fb_config(
+                    product.provider, {product.collection}
+                )
                 collection_def_config = (
-                    provider_config.products.get(product.collection, {})
+                    provider_config["products"].get(product.collection, {})
                     if provider_config
                     else {}
                 )
                 if not collection_def_config and provider_config:
-                    collection_def_config = provider_config.products.get(
+                    collection_def_config = provider_config["products"].get(
                         GENERIC_COLLECTION, {}
                     )
                 provider_collection = collection_def_config.get(
@@ -415,7 +423,9 @@ class PluginManager:
                     f"No auth plugin configured for provider {product.provider}."
                 )
 
-            plugin_conf = provider_conf["auth"] | {"priority": provider_conf["priority"]}
+            plugin_conf = provider_conf["auth"] | {
+                "priority": provider_conf["priority"]
+            }
             auth_plugin = Authentication.get_plugin_by_class_name(plugin_conf["type"])(
                 product.provider, PluginConfig.from_mapping(plugin_conf)
             )

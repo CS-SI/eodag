@@ -300,7 +300,7 @@ class TestCollectionModel(unittest.TestCase):
         and not be converted to a list, unlike fields with list[str] or Optional[list[str]] annotation.
         """
         # verify sci_doi is an optional string field in the model
-        self.assertEqual(Collection.model_fields["sci_doi"].annotation, Optional[str])
+        self.assertEqual(Collection.model_fields["sci_doi"].annotation, str | None)
 
         # a string value set via alias must remain a plain string, not be split into a list
         collection = Collection(**{"id": "foo", "sci:doi": "10.1234/test-doi"})
