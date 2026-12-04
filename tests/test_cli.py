@@ -68,6 +68,7 @@ class TestEodagCli(unittest.TestCase):
                 )
             yield conf_file_path
 
+    # This setup is included in CLI benchmark timings.
     def setUp(self):
         super(TestEodagCli, self).setUp()
         self.runner = CliRunner()
@@ -142,6 +143,7 @@ class TestEodagCli(unittest.TestCase):
         self.assertNotEqual(exit_code, 0)
         self.assertIsInstance(error, SystemExit)
 
+    # Benchmarked by tests/test_benchmark.py.
     def test_eodag_cli_version(self):
         """Calling eodag version should return the version"""
         _, output, error = self.eodag_command(["version"])
@@ -777,6 +779,7 @@ class TestEodagCli(unittest.TestCase):
                 locations_conf_path=locs_file,
             )
 
+    # Benchmarked by tests/test_benchmark.py.
     def test_eodag_list_collection_ok(self):
         """Calling eodag list without provider should return all supported collections"""
         all_supported_collections = [

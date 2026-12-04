@@ -24,6 +24,7 @@ from tests.context import STACOpenerError, _TextOpener, fetch_stac_items
 
 
 class TestStacReader(unittest.TestCase):
+    # This setup is included in the STAC benchmark timing.
     def setUp(self):
         super(TestStacReader, self).setUp()
 
@@ -56,6 +57,7 @@ class TestStacReader(unittest.TestCase):
         items = fetch_stac_items(self.root_cat, recursive=False)
         self.assertListEqual(items, [])
 
+    # Benchmarked by tests/test_benchmark.py.
     def test_stac_reader_fetch_root_recursive(self):
         """fetch_stac_items from root must provide items when recursive"""
         items = fetch_stac_items(self.root_cat, recursive=True)

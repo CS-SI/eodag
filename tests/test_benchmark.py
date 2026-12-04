@@ -210,7 +210,6 @@ def test_benchmark_core_search_warm_gateway(benchmark):
         response = Response()
         response.status_code = 200
         response._content = json.dumps(payload).encode("utf-8")
-        test_case.dag.set_preferred_provider("creodias")
         with mock.patch(
             "eodag.plugins.search.qssearch.QueryStringSearch._request",
             autospec=True,
