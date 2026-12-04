@@ -788,22 +788,29 @@ class TestCollection(unittest.TestCase):
             str(context.exception),
         )
 
-    def test_collection_serialize_reuses_default_stac_metadata_model(self):
+    def test_collection_model_dump_reuses_default_stac_metadata_model(self):
         """Collection serialization should reuse the default STAC metadata model."""
+        summaries = {"processing:level": ["L1"]}
+        first_collection = Collection(id="foo", summaries=summaries)
+        second_collection = Collection(id="bar", summaries=summaries)
         stac_metadata.get_default_stac_metadata_model.cache_clear()
         try:
             with mock.patch(
                 "eodag.types.stac_metadata.create_stac_metadata_model",
                 wraps=stac_metadata.create_stac_metadata_model,
             ) as create_model:
-                first_serialization = self.collection.serialize()
-                second_serialization = Collection(id="bar").serialize()
+                first_serialization = first_collection.model_dump(
+                    display_extensions=True
+                )
+                second_serialization = second_collection.model_dump(
+                    display_extensions=True
+                )
 
             self.assertEqual(create_model.call_count, 1)
         finally:
             stac_metadata.get_default_stac_metadata_model.cache_clear()
 
-        self.assertIn("stac_extensions", first_serialization)
+        self.assertTrue(first_serialization["stac_extensions"])
         self.assertEqual(
             first_serialization["stac_extensions"],
             second_serialization["stac_extensions"],
