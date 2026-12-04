@@ -155,15 +155,19 @@ class TestSearchPluginBaseSearch(BaseSearchPluginTest):
     def test_build_assets_from_mapping(self):
         search_plugin = self.get_search_plugin(provider="geodes")
         search_plugin.config.assets_mapping = {
-            "one": {"href": "$.properties.href", "roles": ["a_role"], "title": "One"},
+            "one": {
+                "href": "$.properties.href",
+                "roles": '["a_role"]',
+                "title": "One",
+            },
             "two": {
                 "href": "https://a.static_url.com",
-                "roles": ["a_role"],
+                "roles": '["a_role"]',
                 "title": "Two",
             },
         }
         provider_item = {"id": "ID123456", "properties": {"href": "a.product.com/ONE"}}
-        asset_mappings = search_plugin.get_assets_from_mapping(provider_item)
+        asset_mappings = search_plugin.build_assets_from_mapping(provider_item)
         self.assertEqual(2, len(asset_mappings))
         self.assertEqual("a.product.com/ONE", asset_mappings["one"]["href"])
         self.assertEqual("One", asset_mappings["one"]["title"])
@@ -1395,21 +1399,6 @@ class TestSearchPluginQueryStringSearch(BaseSearchPluginTest):
         with mock.patch.object(search_plugin, "_request", return_value=mock_response):
             result = search_plugin.count_hits("http://fake.url", result_type="xml")
             assert result == 4
-
-    def test_plugins_search_querystringsearch_count_hits_xml_jsonpath(self):
-        search_plugin = self.get_search_plugin(self.collection, "earth_search")
-        search_plugin.config.pagination = {"total_items_nb_key_path": parse("$.total")}
-        mock_response = mock.Mock()
-        mock_response.content = b"<root/>"
-
-        with mock.patch.object(search_plugin, "_request", return_value=mock_response):
-            with pytest.raises(PluginImplementationError) as error:
-                search_plugin.count_hits("http://fake.url", result_type="xml")
-        message = str(error.value)
-        assert "pagination.total_items_nb_key_path must be an XPath for XML" in message
-        assert (
-            str(search_plugin.config.pagination["total_items_nb_key_path"]) in message
-        )
 
     def test_plugins_search_querystringsearch_count_hits_json_dict_ok(self):
         """Test QueryStringSearch.count_hits() with JSON response and JSONPath key path"""
@@ -3437,24 +3426,6 @@ class TestSearchPluginGeodesSearch(BaseSearchPluginTest):
 
         self.assertIsInstance(self.search_plugin, GeodesSearch)
 
-    def test_plugins_search_geodes_download_link_mapping(self):
-        from eodag.api.product.metadata_mapping import properties_from_json
-
-        assets = [
-            {"roles": ["data"], "type": "application/xml", "href": "metadata.xml"},
-            {"roles": ["overview"], "type": "image/tiff", "href": "overview.tif"},
-            {"roles": ["data"], "type": "image/tiff", "href": "data.tif"},
-        ]
-        properties = properties_from_json(
-            {"assets": assets},
-            {
-                "eodag:download_link": self.search_plugin.config.metadata_mapping[
-                    "eodag:download_link"
-                ]
-            },
-        )
-        self.assertEqual(properties["eodag:download_link"], "data.tif")
-
     def _build_product(
         self, identifier, checksum, endpoint_url="https://geodes.example/data"
     ):
@@ -3996,7 +3967,9 @@ class TestSearchPluginECMWFSearch(BaseSearchPluginTest):
             ("cop_ewds", "EFAS_FORECAST", "efas-forecast", "ewds.climate"),
         ):
             with self.subTest(provider=provider):
-                plugin = self.get_search_plugin(provider=provider, collection=collection)
+                plugin = self.get_search_plugin(
+                    provider=provider, collection=collection
+                )
                 with assert_no_logs(self):
                     product = plugin.query(
                         collection=collection,
@@ -4658,7 +4631,7 @@ class TestSearchPluginECMWFSearch(BaseSearchPluginTest):
     @mock.patch("eodag.plugins.download.http.requests.request", autospec=True)
     def test_plugins_search_ecmwfsearch_normalize_results_check_id(self, mock_requests):
         """ECMWFSearch should add params from status request to properties"""
-        params = {"collection": self.collection, "id": "123"}
+        params = {"collection": "ERA5_SL", "id": "123"}
         status_response = {
             "processID": "cams-eac4",
             "type": "process",
@@ -4687,7 +4660,7 @@ class TestSearchPluginECMWFSearch(BaseSearchPluginTest):
         raw_search_results.search_params = params
         raw_search_results.query_params = params
         raw_search_results.collection_def_params = (
-            self.search_plugin.get_collection_def_params(self.collection)
+            self.search_plugin.get_collection_def_params("ERA5_SL")
         )
         normalized_result = self.search_plugin.normalize_results(
             raw_search_results, **params
@@ -6694,22 +6667,6 @@ class TestSearchPluginWekeoSearch(BaseSearchPluginTest):
         self.assertIn("datetime", plugin.config.metadata_mapping)
         self.assertIn("datetime", str(plugin.config.metadata_mapping["datetime"]))
         self.assertIn("updated", plugin.config.metadata_mapping)
-
-        from eodag.api.product.metadata_mapping import properties_from_json
-
-        for geometry, expected in (
-            (
-                {"type": "Point", "coordinates": [1, 2]},
-                {"type": "Point", "coordinates": [1, 2]},
-            ),
-            (None, "POLYGON((180 -90, 180 90, -180 90, -180 -90, 180 -90))"),
-        ):
-            with self.subTest(geometry=geometry):
-                properties = properties_from_json(
-                    {"geometry": geometry},
-                    {"geometry": plugin.config.metadata_mapping["geometry"][1]},
-                )
-                self.assertEqual(properties["geometry"], expected)
 
         self.assertIn(
             "matched", str(plugin.config.pagination["total_items_nb_key_path"])

@@ -621,7 +621,7 @@ def list_queryables(ctx: Context, **kwargs: Any) -> None:
     except UnsupportedProvider as e:
         # unknown provider, provider not supporting the collection...: keep the details
         click.echo(str(e))
-        if provider and provider not in dag.providers.names + dag.providers.groups:
+        if provider and provider not in dag.providers.names:
             click.echo("Available providers: {}".format(", ".join(dag.providers.names)))
         sys.exit(1)
 

@@ -1409,8 +1409,11 @@ def extract_credentials(
             if not auth_conf:
                 continue
 
-            if credentials_in_auth(auth_conf):
-                provider_creds[auth_key] = dict(auth_conf.credentials)
+            credentials = getattr(auth_conf, "credentials", None)
+            if credentials:
+                # Keep the declared credential keys, including unset values, so
+                # auth plugins can report which credentials are missing.
+                provider_creds[auth_key] = dict(credentials)
 
         if provider_creds:
             store[p.name] = provider_creds
@@ -1596,7 +1599,9 @@ def load_provider_configs(
         logger.debug("Loading provider configurations from file %s", providers_cfg_file)
         default_config = load_config(str(providers_cfg_file))
     else:
-        logger.debug("Loading provider configurations from directory %s", providers_cfg_dir)
+        logger.debug(
+            "Loading provider configurations from directory %s", providers_cfg_dir
+        )
         providers_configs: dict[str, ProviderConfig] = {}
 
         for config_file in providers_cfg_dir.glob("*.yml"):

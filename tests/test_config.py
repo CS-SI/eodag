@@ -514,8 +514,8 @@ class TestConfigFunctions(unittest.TestCase):
                 f"{provider_name} uses eodag:download_link in its products config",
             )
 
-        plugins_manager = PluginManager(ProvidersDict.from_configs(providers_config))
-        for provider_name in plugins_manager.providers:
+        plugins_manager = make_plugins_manager(providers_config)
+        for provider_name in plugins_manager._db.get_federation_backends():
             search_plugin = next(
                 plugins_manager.get_search_plugins(provider=provider_name)
             )
@@ -576,7 +576,7 @@ class TestConfigFunctions(unittest.TestCase):
                         credentials:
                             aws_access_key_id: access-key-id
                             aws_secret_access_key: secret-access-key
-                """)
+                """),
         )
 
         my_new_provider_conf = providers["my_new_provider"]
@@ -1096,7 +1096,7 @@ class TestDisableProviders(unittest.TestCase):
             sara_config_obj = ProviderConfig.from_mapping(sara_config)
 
             self.assertTrue(sara_config_obj.enabled)
-            self.assertTrue(getattr(sara_config_obj, "search"))
+            self.assertTrue(sara_config_obj.search)
             self.assertFalse(hasattr(sara_config_obj, "auth"))
 
             with self.assertLogs(level="INFO") as cm:
