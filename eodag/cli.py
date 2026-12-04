@@ -55,6 +55,8 @@ from eodag.utils import DEFAULT_LIMIT, DEFAULT_PAGE
 if TYPE_CHECKING:
     from click import Context
 
+    from eodag.api.search_result import SearchResult
+
 # A list of supported crunchers that the user can choose (see --cruncher option below)
 CRUNCHERS = [
     "FilterLatestByName",
@@ -145,6 +147,12 @@ class EodagGroup(click.Group):
             elif not isinstance(e, EodagError):
                 message = f"{type(e).__name__}: {message}"
             raise click.ClickException(message) from e
+
+
+def _raise_search_error(results: SearchResult) -> None:
+    """Raise a recorded error when the search returned no products."""
+    if not results and results.errors:
+        raise results.errors[0][1]
 
 
 @click.group(cls=EodagGroup, chain=True)
@@ -435,10 +443,9 @@ def search_crunch(ctx: Context, **kwargs: Any) -> None:
         # search should better take a value that is not None
         limit = DEFAULT_LIMIT if limit is None else limit
         results = gateway.search(count=count, page=page, limit=limit, **criteria)
-        if results.number_matched is not None:
-            click.echo(
-                "Found a total number of {} products".format(results.number_matched)
-            )
+    _raise_search_error(results)
+    if not get_all_products and results.number_matched is not None:
+        click.echo("Found a total number of {} products".format(results.number_matched))
     click.echo("Returned {} products".format(len(results)))
 
     # Crunch !
@@ -472,9 +479,6 @@ def search_crunch(ctx: Context, **kwargs: Any) -> None:
     "--sensor-type", help="List collections originating from this type of sensor"
 )
 @click.option(
-    "--no-fetch", is_flag=True, help="Do not fetch providers for new collections"
-)
-@click.option(
     "--json",
     is_flag=True,
     cls=MutuallyExclusiveOption,
@@ -499,48 +503,58 @@ def list_col(ctx: Context, **kwargs: Any) -> None:
     setup_logging(verbose=ctx.obj["verbosity"])
     dag = EODataAccessGateway()
     provider = kwargs.pop("provider")
-    fetch_providers = not kwargs.pop("no_fetch")
     json_output = kwargs.pop("json")
     yaml_output = kwargs.pop("yaml")
-    guessed_collections = CollectionsList([])
+
+    # Map the CLI's snake_case options to the STAC-style keys expected by
+    # _build_collections_filter (processing_level -> processing:level,
+    # sensor_type -> eodag:sensor_type).
+    properties = {
+        "instruments": kwargs.get("instruments"),
+        "platform": kwargs.get("platform"),
+        "constellation": kwargs.get("constellation"),
+        "processing:level": kwargs.get("processing_level"),
+        "eodag:sensor_type": kwargs.get("sensor_type"),
+    }
+
     try:
-        guessed_collections = dag.guess_collection(
-            **kwargs,
-        )
+        collections_filter = dag._build_collections_filter(properties)
+        matching_ids: list[str] = dag.list_collections(**collections_filter).ids
     except NoMatchingCollection:
-        if any(
-            kwargs[arg]
-            for arg in [
-                "instruments",
-                "constellation",
-                "platform",
-                "processing_level",
-                "sensor_type",
-            ]
-        ):
-            click.echo("No collection match the following criteria you provided:")
-            click.echo(
-                "\n".join(
-                    "-{param}={value}".format(**locals())
-                    for param, value in kwargs.items()
-                    if value is not None
-                )
+        matching_ids = []
+    if not matching_ids and any(
+        kwargs[arg]
+        for arg in [
+            "instruments",
+            "constellation",
+            "platform",
+            "processing_level",
+            "sensor_type",
+        ]
+    ):
+        click.echo("No collection match the following criteria you provided:")
+        click.echo(
+            "\n".join(
+                "-{param}={value}".format(**locals())
+                for param, value in kwargs.items()
+                if value is not None
             )
-            sys.exit(1)
+        )
+        sys.exit(1)
     try:
-        if guessed_collections:
+        if matching_ids:
             collections = CollectionsList(
                 [
                     col
                     for col in dag.list_collections(
-                        provider=provider, fetch_providers=fetch_providers
+                        providers=[provider] if provider else None
                     )
-                    if col.id in [guessed_col.id for guessed_col in guessed_collections]
+                    if col.id in matching_ids
                 ]
             )
         else:
             collections = dag.list_collections(
-                provider=provider, fetch_providers=fetch_providers
+                providers=[provider] if provider else None
             )
         formatted_collections = {
             collection.id: collection.model_dump(
@@ -607,7 +621,7 @@ def list_queryables(ctx: Context, **kwargs: Any) -> None:
     except UnsupportedProvider as e:
         # unknown provider, provider not supporting the collection...: keep the details
         click.echo(str(e))
-        if provider and provider not in dag.providers.names + dag.providers.groups:
+        if provider and provider not in dag.providers.names:
             click.echo("Available providers: {}".format(", ".join(dag.providers.names)))
         sys.exit(1)
 

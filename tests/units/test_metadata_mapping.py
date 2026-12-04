@@ -241,6 +241,84 @@ class TestMetadataFormatter(unittest.TestCase):
             {"startDate": "2021-01-01"},
         )
 
+    def test_format_query_params_free_text_search_operations(self):
+        """test formatting of query parameters using free-text operations"""
+        config = PluginConfig.from_mapping(
+            {
+                "type": "QueryStringSearch",
+                "products": {"TEST": {"_id_suffix": ".SAFE"}},
+                "metadata_mapping": mtd_cfg_as_conversion_and_querypath(
+                    {
+                        "start": ["startDate", "$.properties.start_datetime"],
+                        "id": [None, "{$.Name#remove_extension}"],
+                        "processing:level": [None, "$.properties.processingLevel"],
+                        "_id_suffix": [None, "$.null"],
+                    }
+                ),
+                "free_text_search_operations": {
+                    "$filter": {
+                        "union": " or ",
+                        "wrapper": "{}",
+                        "operations": {
+                            "and": [
+                                "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' "
+                                "and att/OData.CSC.StringAttribute/Value eq '{processing:level}')",
+                                "Name eq '{id}{_id_suffix}'",
+                            ]
+                        },
+                    }
+                },
+            }
+        )
+
+        # search by id
+        self.assertDictEqual(
+            format_query_params(
+                "TEST",
+                config,
+                {"processing:level": "L2", "id": "foo", "_id_suffix": ".SAFE"},
+            ),
+            {
+                "$filter": [
+                    "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and "
+                    "att/OData.CSC.StringAttribute/Value eq 'L2') and Name eq 'foo.SAFE'"
+                ]
+            },
+        )
+
+        # search with date and processing:level
+        self.assertDictEqual(
+            format_query_params(
+                "TEST",
+                config,
+                {
+                    "start": "2021-01-01",
+                    "processing:level": "L2",
+                    "_id_suffix": ".SAFE",
+                },
+            ),
+            {
+                "startDate": "2021-01-01",
+                "$filter": [
+                    "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and "
+                    "att/OData.CSC.StringAttribute/Value eq 'L2')"
+                ],
+            },
+        )
+
+        for suffix_args, expected in (
+            ({"_id_suffix": ""}, {"$filter": ["Name eq 'foo_None_bar'"]}),
+            ({}, {}),
+            ({"_id_suffix": None}, {}),
+        ):
+            with self.subTest(suffix_args=suffix_args):
+                self.assertDictEqual(
+                    format_query_params(
+                        "TEST", config, {"id": "foo_None_bar", **suffix_args}
+                    ),
+                    expected,
+                )
+
     def test_converter_chain_ingestion(self):
         expression = r'{$.platform#to_lower#replace_str(r"^([a-c])$", r"sentinel-1\1")}'
         mapping = mtd_cfg_as_conversion_and_querypath({"platform": expression})
@@ -481,6 +559,14 @@ class TestMetadataFormatter(unittest.TestCase):
                 to_format, fieldname="geography'SRID=3857;POINT (321976 5390999)'"
             ),
         )
+        geom_3d = wkt.loads(
+            format_metadata(
+                to_format, fieldname="SRID=3857;POINT Z (321976 5390999 42)"
+            )
+        )
+        self.assertEqual(round(geom_3d.x, 1), 2.9)
+        self.assertEqual(round(geom_3d.y, 1), 43.5)
+        self.assertEqual(geom_3d.z, 42)
 
     def test_convert_to_ewkt(self):
         to_format = "{fieldname#to_ewkt}"
@@ -993,6 +1079,35 @@ class TestMetadataFormatter(unittest.TestCase):
                 "provider:c": NOT_AVAILABLE,
             },
         )
+
+    def test_properties_from_json_invalid_discovery_paths(self):
+        discovery_config = {
+            "metadata_pattern": ".*",
+            "metadata_path": "$.items[*]",
+            "metadata_path_id": "id",
+            "metadata_path_value": "$[",
+        }
+        with self.assertRaises(ValueError) as invalid_value_path:
+            properties_from_json(
+                json={"items": [{"id": "test"}]},
+                mapping={},
+                discovery_config=discovery_config,
+            )
+        self.assertIn(
+            "Invalid JSONPath for metadata_path_value: '$['",
+            str(invalid_value_path.exception),
+        )
+
+        del discovery_config["metadata_path_id"]
+        with self.assertRaises(ValueError) as missing_id_path:
+            properties_from_json(
+                json={"items": [{"id": "test"}]},
+                mapping={},
+                discovery_config=discovery_config,
+            )
+        message = str(missing_id_path.exception)
+        self.assertIn("metadata_path '$.items[*]' must select object fields", message)
+        self.assertIn("unless metadata_path_id is set", message)
 
     def test_convert_split_id_into_s3_params(self):
         to_format = "{id#split_id_into_s3_params}"

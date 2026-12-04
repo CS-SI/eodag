@@ -25,6 +25,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Programming Language :: Python :: Implementation :: CPython",
     "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
     "Topic :: Scientific/Engineering :: GIS",
@@ -39,6 +40,7 @@ dependencies = [
     # Enforce a secure CA bundle for requests and pyproj (GHSA-6q48-6c7w-9gw2).
     "certifi >= 2026.10.19",
     "click >= 8.1.8",
+    "cql2 < 0.6.0",
     "geojson >= 2.5.0",
     "jsonpath-ng != 1.8.0, >= 1.6.0",
     "lxml >= 4.6.5",

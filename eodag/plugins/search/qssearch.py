@@ -61,7 +61,7 @@ from eodag.api.product.metadata_mapping import (
     properties_from_xml,
 )
 from eodag.api.search_result import RawSearchResult, SearchResult
-from eodag.config import load_stac_provider_config
+from eodag.config import load_stac_provider_config, parse_discovery_config_jsonpath
 from eodag.plugins.search import PreparedSearch
 from eodag.plugins.search.base import Search
 from eodag.types import json_field_definition_to_python, model_fields_to_annotated
@@ -328,54 +328,10 @@ class QueryStringSearch(Search):
             )
 
         # parse jsonpath on init: collections discovery
-        if (
-            getattr(self.config, "discover_collections", {}).get("results_entry")
-            and getattr(self.config, "discover_collections", {}).get("result_type")
-            == "json"
-        ):
-            self.config.discover_collections["results_entry"] = string_to_jsonpath(
-                self.config.discover_collections["results_entry"], force=True
+        if hasattr(self.config, "discover_collections"):
+            self.config.discover_collections = parse_discovery_config_jsonpath(
+                self.config.discover_collections
             )
-            self.config.discover_collections["generic_collection_id"] = (
-                mtd_cfg_as_conversion_and_querypath(
-                    {"foo": self.config.discover_collections["generic_collection_id"]}
-                )["foo"]
-            )
-            self.config.discover_collections[
-                "generic_collection_parsable_properties"
-            ] = mtd_cfg_as_conversion_and_querypath(
-                self.config.discover_collections[
-                    "generic_collection_parsable_properties"
-                ]
-            )
-            self.config.discover_collections["generic_collection_parsable_metadata"] = (
-                mtd_cfg_as_conversion_and_querypath(
-                    self.config.discover_collections[
-                        "generic_collection_parsable_metadata"
-                    ]
-                )
-            )
-            if (
-                "single_collection_parsable_metadata"
-                in self.config.discover_collections
-            ):
-                self.config.discover_collections[
-                    "single_collection_parsable_metadata"
-                ] = mtd_cfg_as_conversion_and_querypath(
-                    self.config.discover_collections[
-                        "single_collection_parsable_metadata"
-                    ]
-                )
-            if "metadata_mapping" in self.config.discover_collections.get(
-                "generic_collection_unparsable_properties", {}
-            ):
-                self.config.discover_collections[
-                    "generic_collection_unparsable_properties"
-                ]["metadata_mapping"] = mtd_cfg_as_conversion_and_querypath(
-                    self.config.discover_collections[
-                        "generic_collection_unparsable_properties"
-                    ]["metadata_mapping"]
-                )
 
         # parse jsonpath on init: queryables discovery
         if (
@@ -388,7 +344,7 @@ class QueryStringSearch(Search):
             )
 
         # parse jsonpath on init: collection specific metadata-mapping
-        for collection in getattr(self.config, "products", {}).keys():
+        for collection in getattr(self.config, "products", {}):
             collection_metadata_mapping = {}
             # collection specific metadata-mapping
             if any(
@@ -1352,8 +1308,15 @@ class QueryStringSearch(Search):
         )
         if result_type == "xml":
             root_node = etree.fromstring(response.content)
+            xpath = self.config.pagination["total_items_nb_key_path"]
+            if not isinstance(xpath, str):
+                msg = (
+                    "pagination.total_items_nb_key_path must be an XPath for XML; "
+                    f"got JSONPath {str(xpath)!r}"
+                )
+                raise PluginImplementationError(msg)
             total_nb_results = root_node.xpath(
-                self.config.pagination["total_items_nb_key_path"],
+                xpath,
                 namespaces={k or "ns": v for k, v in root_node.nsmap.items()},
             )[0]
             total_results = int(total_nb_results)
