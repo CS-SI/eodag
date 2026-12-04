@@ -16,10 +16,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import json
 import os
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from unittest import mock
+
+import pytest
+from requests import Response
 
 from tests import EODagTestBase, test_cli
 from tests.context import EOProduct
@@ -162,19 +167,67 @@ def test_benchmark_eoproduct_instantiation(benchmark):
         test_case.tearDown()
 
 
-def test_benchmark_eoproduct_assets_population(benchmark):
+@pytest.mark.parametrize("asset_count", [1, 20, 100])
+@pytest.mark.parametrize("populated", [False, True], ids=["fresh", "repeated"])
+def test_benchmark_eoproduct_assets_update(benchmark, asset_count, populated):
     test_case = EODagTestBase()
     test_case.setUp()
     try:
-        product = test_case._dummy_product()
-        assets = {
-            f"band{i}": {"href": f"http://example.com/band{i}.tif"} for i in range(20)
-        }
 
-        def _populate_assets():
+        def setup():
+            product = test_case._dummy_product()
+            product.assets.clear()
+            assets = {
+                f"band{index}": {"href": f"http://example.com/band{index}.tif"}
+                for index in range(asset_count)
+            }
+            if populated:
+                product.assets.update(assets)
+            return (product, assets), {}
+
+        def update(product, assets):
             product.assets.update(assets)
             return len(product.assets)
 
-        benchmark(_populate_assets)
+        result = benchmark.pedantic(update, setup=setup, rounds=50, iterations=1)
+        assert result == asset_count
+    finally:
+        test_case.tearDown()
+
+
+def test_benchmark_core_search_warm_gateway(benchmark):
+    test_case = test_core_search_results.TestCoreSearchResults(
+        methodName="test_core_search_with_provider"
+    )
+    test_case.setUp()
+    try:
+        search_results_file = os.path.join(
+            test_core_search_results.TEST_RESOURCES_PATH,
+            "provider_responses/cop_dataspace_search.json",
+        )
+        with open(search_results_file, encoding="utf-8") as source:
+            payload = json.load(source)
+        response = Response()
+        response.status_code = 200
+        response._content = json.dumps(payload).encode("utf-8")
+        test_case.dag.set_preferred_provider("creodias")
+        with mock.patch(
+            "eodag.plugins.search.qssearch.QueryStringSearch._request",
+            autospec=True,
+            return_value=response,
+        ) as request:
+
+            def setup():
+                request.reset_mock()
+                return (), {"collection": "S2_MSI_L1C", "provider": "cop_dataspace"}
+
+            results = benchmark.pedantic(
+                test_case.dag.search,
+                setup=setup,
+                rounds=20,
+                iterations=1,
+            )
+        assert results
+        assert results[0].provider == "cop_dataspace"
     finally:
         test_case.tearDown()
