@@ -3,6 +3,26 @@ Release history
 ===============
 
 
+v4.12.1 (2026-12-04)
+====================
+
+Bug Fixes
+---------
+
+* **utils**: Avoid splitting operator-prefixed words in free-text search (`#2487`_, `fdf525d`_)
+
+Continuous Integration
+----------------------
+
+* **benchmarks**: Add core/cube scenarios and finer-grained asset and search benchmarks (`#2489`_,
+  `0e10e06`_)
+
+.. _#2487: https://github.com/CS-SI/eodag/pull/2487
+.. _#2489: https://github.com/CS-SI/eodag/pull/2489
+.. _0e10e06: https://github.com/CS-SI/eodag/commit/0e10e0636c2d8303299dcb8719f66fa8c6ee7034
+.. _fdf525d: https://github.com/CS-SI/eodag/commit/fdf525d7cce7851f5906753812b03914d9990566
+
+
 v4.12.0 (2026-11-30)
 ====================
 
