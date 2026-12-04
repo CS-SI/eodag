@@ -37,111 +37,42 @@ jobs:
       run: |
         set -euo pipefail
 
-        CURRENT_SHA="$(git rev-parse HEAD)"
-        BASELINE_SHA="$(git rev-parse "origin/${TARGET_BRANCH}^{commit}")"
-        CANDIDATE_DIR="$PWD"
-        BASELINE_DIR="${RUNNER_TEMP}/benchmark-baseline"
-        RESULTS_DIR="${CANDIDATE_DIR}/benchmark-results/${SCENARIO}"
-        mkdir -p "${RESULTS_DIR}"
-        git worktree add --detach "${BASELINE_DIR}" "${BASELINE_SHA}"
-        cp "${CANDIDATE_DIR}/tox.ini" "${BASELINE_DIR}/tox.ini"
-        cp "${CANDIDATE_DIR}/tests/test_benchmark.py" "${BASELINE_DIR}/tests/test_benchmark.py"
-        cp "${CANDIDATE_DIR}/tests/resources/provider_responses/cop_dataspace_search.json" \
-          "${BASELINE_DIR}/tests/resources/provider_responses/cop_dataspace_search.json"
-
         echo "pytest<9.2.0" > "${RUNNER_TEMP}/pytest-constraints.txt"
         export UV_CONSTRAINT="${RUNNER_TEMP}/pytest-constraints.txt"
 
-        echo "Running ${SCENARIO} on ${CURRENT_SHA}"
-        uvx --python 3.14 --with tox-uv tox -r -e "${SCENARIO}" -- \
-          --benchmark-json "${RESULTS_DIR}/candidate.json"
+        CURRENT_SHA="$(git rev-parse HEAD)"
 
-        uv pip freeze --python "${CANDIDATE_DIR}/.tox/${SCENARIO}/bin/python" \
-          > "${RESULTS_DIR}/candidate-dependencies.txt"
-        uv pip check --python "${CANDIDATE_DIR}/.tox/${SCENARIO}/bin/python"
-        grep -viE '^eodag(==| @|===)' "${RESULTS_DIR}/candidate-dependencies.txt" \
-          | sort > "${RESULTS_DIR}/constraints.txt"
-        export UV_CONSTRAINT="${RESULTS_DIR}/constraints.txt"
+        echo "Running ${SCENARIO} on ${TARGET_BRANCH}"
+        git checkout --detach "origin/${TARGET_BRANCH}"
+        # Target branch may not define this scenario yet
+        git show "${CURRENT_SHA}:tox.ini" > tox.ini
+        uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json baseline.json
+        git checkout -- tox.ini
 
-        echo "Running ${SCENARIO} on ${BASELINE_SHA}"
-        cd "${BASELINE_DIR}"
-        uvx --python 3.14 --with tox-uv tox -r -e "${SCENARIO}" -- \
-          --benchmark-json "${RESULTS_DIR}/baseline.json"
-        uv pip freeze --python "${BASELINE_DIR}/.tox/${SCENARIO}/bin/python" \
-          > "${RESULTS_DIR}/baseline-dependencies.txt"
-        uv pip check --python "${BASELINE_DIR}/.tox/${SCENARIO}/bin/python"
-        grep -viE '^eodag(==| @|===)' "${RESULTS_DIR}/baseline-dependencies.txt" \
-          | sort > "${RESULTS_DIR}/baseline-constraints.txt"
+        echo "Running ${SCENARIO} on current ref"
+        git checkout --detach "${CURRENT_SHA}"
+        uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json candidate.json
 
-        for revision in baseline candidate; do
-          if [[ "${revision}" == baseline ]]; then
-            tree="${BASELINE_DIR}"
-            sha="${BASELINE_SHA}"
-          else
-            tree="${CANDIDATE_DIR}"
-            sha="${CURRENT_SHA}"
-          fi
-          cd "${tree}"
-          "${tree}/.tox/${SCENARIO}/bin/python" -c '
-        import sys
-        from importlib.metadata import PackageNotFoundError, version
-        import eodag
-        from eodag.api.product import EOProduct
-
-        product = EOProduct("benchmark", {"id": "benchmark", "geometry": "POINT (0 0)"})
-        product.assets.clear()
-        product.assets["sample"] = {"href": "https://example.com/sample.tif"}
-        def qualified(value):
-            cls = type(value)
-            return f"{cls.__module__}.{cls.__qualname__}"
-        print("Python:", sys.version)
-        print("EODAG path:", eodag.__file__)
-        print("Product class:", qualified(product))
-        print("Assets class:", qualified(product.assets))
-        print("Asset class:", qualified(product.assets["sample"]))
-        try:
-            print("eodag-cube version:", version("eodag-cube"))
-        except PackageNotFoundError:
-            print("eodag-cube version: not installed")
-        ' > "${RESULTS_DIR}/${revision}-environment.txt"
-          printf 'Revision: %s\nScenario: %s\n' "${sha}" "${SCENARIO}" \
-            >> "${RESULTS_DIR}/${revision}-environment.txt"
-        done
-
-        cd "${CANDIDATE_DIR}"
-        if diff -u "${RESULTS_DIR}/constraints.txt" "${RESULTS_DIR}/baseline-constraints.txt" \
-          > "${RESULTS_DIR}/dependency-diff.txt"; then
-          "${CANDIDATE_DIR}/.tox/${SCENARIO}/bin/pytest-benchmark" compare --between=median \
-            "${RESULTS_DIR}/baseline.json" "${RESULTS_DIR}/candidate.json" \
-            | tee "${RESULTS_DIR}/comparison.txt"
-        else
-          printf '%s\n' 'Comparison invalid: resolved dependencies differ. See dependency-diff.txt in the artifacts.' \
-            | tee "${RESULTS_DIR}/comparison.txt"
-        fi
+        echo "Comparing benchmark results"
+        uvx --python 3.14 --with "pytest-benchmark>=5.3.1" \
+          pytest-benchmark compare --between=median \
+          baseline.json candidate.json \
+          | tee benchmark-compare.txt
 
         {
           echo "## Benchmark comparison (${SCENARIO})"
           echo
-          echo "Compared baseline: \`origin/${TARGET_BRANCH}\` (${BASELINE_SHA})"
+          echo "Compared baseline: \`origin/${TARGET_BRANCH}\`"
           echo "Compared candidate: ${CURRENT_SHA}"
           echo
           echo '```text'
-          cat "${RESULTS_DIR}/comparison.txt"
+          cat benchmark-compare.txt
           echo '```'
-          echo
-          echo 'Environment details and dependency snapshots are available in the workflow artifacts.'
-        } > "${RESULTS_DIR}/comment.md"
-
-    - name: Upload benchmark results
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: benchmark-${{ matrix.scenario }}
-        path: benchmark-results/${{ matrix.scenario }}/
+        } > benchmark-comment.md
 
     - name: Publish benchmark comparison comment
       if: github.event.pull_request.head.repo.full_name == github.repository
       uses: marocchino/sticky-pull-request-comment@v2
       with:
         header: benchmark-comparison-${{ matrix.scenario }}
-        path: benchmark-results/${{ matrix.scenario }}/comment.md
+        path: benchmark-comment.md
