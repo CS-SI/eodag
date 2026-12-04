@@ -28,7 +28,7 @@ from itertools import chain
 from json import JSONDecodeError
 from pathlib import Path
 from time import sleep
-from typing import TYPE_CHECKING, Any, Iterator, Literal, Optional, cast
+from typing import TYPE_CHECKING, Any, Iterator, Literal, cast
 from urllib.parse import parse_qs, urlparse
 
 import geojson

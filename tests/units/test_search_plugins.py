@@ -146,6 +146,7 @@ class BaseSearchPluginTest(unittest.TestCase):
     def get_auth_plugin(self, search_plugin):
         return self.plugins_manager.get_auth_plugin(search_plugin)
 
+
 class TestSearchPluginBaseSearch(BaseSearchPluginTest):
     def test_creodias_generic_collection_empty_id_suffix(self):
         search_plugin = self.get_search_plugin(provider="creodias")
@@ -3483,22 +3484,13 @@ class TestSearchPluginGeodesSearch(BaseSearchPluginTest):
         self.assertIsInstance(self.search_plugin, GeodesSearch)
 
     def test_plugins_search_geodes_download_link_mapping(self):
-        from eodag.api.product.metadata_mapping import properties_from_json
-
         assets = [
             {"roles": ["data"], "type": "application/xml", "href": "metadata.xml"},
-            {"roles": ["overview"], "type": "image/tiff", "href": "overview.tif"},
-            {"roles": ["data"], "type": "image/tiff", "href": "data.tif"},
+            {"roles": ["overview"], "type": "application/zip", "href": "overview.zip"},
+            {"roles": ["data"], "type": "application/zip", "href": "data.zip"},
         ]
-        properties = properties_from_json(
-            {"assets": assets},
-            {
-                "eodag:download_link": self.search_plugin.config.metadata_mapping[
-                    "eodag:download_link"
-                ]
-            },
-        )
-        self.assertEqual(properties["eodag:download_link"], "data.tif")
+        mapped_assets = self.search_plugin.build_assets_from_mapping({"assets": assets})
+        self.assertEqual(mapped_assets["download_link"]["href"], "data.zip")
 
     def _build_product(
         self, identifier, checksum, endpoint_url="https://geodes.example/data"
@@ -7769,7 +7761,7 @@ class TestSearchPluginEumetsatDsSearch(BaseSearchPluginTest):
             dict(normalized[0].assets),
             {
                 "download_link": {
-                    "href": "https://api.eumetsat.int/data/download/1.0.0/collections/"
+                    "href": "https://api.eumetsat.int/data/download/2.0.0/collections/"
                     "EO%3AEUM%3ADAT%3A0921/products/PREmm20201201000000120IMPGS01GL",
                     "title": "downloadlink",
                     "roles": ["archive", "data"],
