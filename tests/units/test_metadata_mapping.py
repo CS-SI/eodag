@@ -1164,6 +1164,21 @@ class TestMetadataFormatter(unittest.TestCase):
         for k in expected_result.keys():
             self.assertCountEqual(formated_dict[k], expected_result[k])
 
+    def test_convert_interval_to_datetime_dict_end_time_before_start_time(self):
+        """Last day must be kept when end time of day is earlier than start time of day"""
+        to_format = "{date#interval_to_datetime_dict}"
+        formated = format_metadata(
+            to_format, date="2021-04-30T12:00:00Z/2021-05-01T11:00:00Z"
+        )
+        expected_result = {
+            "year": ["2021"],
+            "month": ["04", "05"],
+            "day": ["30", "01"],
+        }
+        formated_dict = orjson.loads(formated.replace("'", '"'))
+        for k in expected_result.keys():
+            self.assertCountEqual(formated_dict[k], expected_result[k])
+
     def test_convert_interval_to_datetime_dict_without_separator_in_date(self):
         """Test converting interval to datetime dict when input date does not contain a '/' separator"""
         to_format = "{date#interval_to_datetime_dict}"
