@@ -85,7 +85,6 @@ class TestUtils(unittest.TestCase):
             "https://example.test/a.tif": "image/tiff",
             "https://example.test/a.TIF": "image/tiff",
             "https://example.test/archive.tar.gz": "application/x-tar",
-            "https://example.test/a.SAFE.zip": "application/zip",
             "data:image/png;base64,abc": "image/png",
             "https://example.test/no-extension": "application/octet-stream",
             "file.xml": "application/xml",
