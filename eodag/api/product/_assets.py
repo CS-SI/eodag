@@ -51,6 +51,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger("eodag.api.product.assets")
 
 TECHNICAL_ASSET_KEYS: tuple[str, ...] = ("download_link", "quicklook", "thumbnail")
+_INVALID_LINKS = (None, "", NOT_AVAILABLE)
 
 
 class AssetsDict(UserDict):
@@ -106,19 +107,52 @@ class AssetsDict(UserDict):
     @override
     def update(self, *args: Any, **kwargs: Any) -> None:
         """Used to self update with external value"""
-        incoming = {k: v for k, v in dict(*args, **kwargs).items() if self._check(k, v)}
-
+        incoming = dict(*args, **kwargs)
         if not incoming:
             return
 
-        if type(self).__setitem__ is not AssetsDict.__setitem__:
-            # Preserve custom __setitem__ behavior implemented by subclasses.
-            super().update(incoming)
-        else:
-            # Avoid sorting after every insertion in the base implementation.
+        # Preserve subclass validation and insertion hooks.
+        if (
+            type(self).__setitem__ is not AssetsDict.__setitem__
+            or type(self)._check is not AssetsDict._check
+        ):
+            updated = False
             for key, value in incoming.items():
-                self.data[key] = self._make_asset(key, value)
-        self.sort()
+                if self._check(key, value):
+                    self[key] = value
+                    updated = True
+        else:
+            # Technical assets can share a URL, so track occurrences rather than membership.
+            used_urls = {}
+            for asset in self.data.values():
+                existing_url = asset.get("href") or asset.get("eodag:order_link")
+                used_urls[existing_url] = used_urls.get(existing_url, 0) + 1
+            updated = False
+            for key, value in incoming.items():
+                if not self._normalize(key, value):
+                    continue
+                url = value.get("href") or value.get("eodag:order_link")
+                previous = self.data.get(key)
+                old_url = (
+                    previous.get("href") or previous.get("eodag:order_link")
+                    if previous is not None
+                    else None
+                )
+                # A replacement may reuse its own URL, but not another asset's.
+                if key not in TECHNICAL_ASSET_KEYS and used_urls.get(url, 0) > (
+                    1 if previous is not None and old_url == url else 0
+                ):
+                    continue
+                if previous is not None:
+                    used_urls[old_url] = used_urls.get(old_url, 0) - 1
+                asset = self._make_asset(key, value)
+                self.data[key] = asset
+                # Factory overrides may change the URL that is actually stored.
+                stored_url = asset.get("href") or asset.get("eodag:order_link")
+                used_urls[stored_url] = used_urls.get(stored_url, 0) + 1
+                updated = True
+        if updated:
+            self.sort()
 
     def order(
         self,
@@ -136,49 +170,33 @@ class AssetsDict(UserDict):
         for asset in self.get_values(asset_filter):
             asset.order(wait=wait, timeout=timeout)
 
-    def _check(self, asset_key: str, asset_value: dict[str, Any]) -> bool:
-        """Validate an asset before insertion.
-
-        Checks that the asset has a valid ``href`` or ``eodag:order_link`` and that its
-        URL is not already used by another (non-technical) asset.  Mutates
-        *asset_value* in place by stripping empty/unavailable href/eodag:order_link entries.
-
-        :param asset_key: Key under which the asset will be stored
-        :param asset_value: Mutable asset dictionary (modified in place)
-        :returns: ``True`` if the asset is valid and can be inserted, ``False`` otherwise
-        """
-        # Asset must have href or eodag:order_link
+    @staticmethod
+    def _normalize(asset_key: str, asset_value: dict[str, Any]) -> bool:
         href = asset_value.pop("href", None)
-        if href not in [None, "", NOT_AVAILABLE]:
+        if href not in _INVALID_LINKS:
             asset_value["href"] = href
         order_link = asset_value.pop("eodag:order_link", None)
-        if order_link not in [None, "", NOT_AVAILABLE]:
+        if order_link not in _INVALID_LINKS:
             asset_value["eodag:order_link"] = order_link
 
         if "href" not in asset_value and "eodag:order_link" not in asset_value:
-            logger.warning(
-                "asset '{}' skipped ignored because neither href nor eodag:order_link is available".format(
-                    asset_key
-                ),
+            logger.debug(
+                "asset '%s' skipped because neither href nor eodag:order_link is available",
+                asset_key,
             )
             return False
-
-        def target_url(asset: dict[str, Any]) -> str | None:
-            return asset.get("href") or asset.get("eodag:order_link")
-
-        assets = self.as_dict()
-        used_urls = [
-            target_url(asset) for key, asset in assets.items() if key != asset_key
-        ]
-
-        # Prevent asset key / asset target url replication (out from technical ones)
-        # thumbnail and quicklook can share same url
-        url = target_url(asset_value)
-        if asset_key not in TECHNICAL_ASSET_KEYS and (url in used_urls):
-            # Duplicated url
-            return False
-
         return True
+
+    def _check(self, asset_key: str, asset_value: dict[str, Any]) -> bool:
+        """Validate and normalize an asset before insertion."""
+        if not self._normalize(asset_key, asset_value):
+            return False
+        url = asset_value.get("href") or asset_value.get("eodag:order_link")
+        return asset_key in TECHNICAL_ASSET_KEYS or not any(
+            key != asset_key
+            and url == (asset.get("href") or asset.get("eodag:order_link"))
+            for key, asset in self.data.items()
+        )
 
     @staticmethod
     def _remove_private_fields(asset: Asset) -> None:
@@ -399,26 +417,27 @@ class Asset(UserDict):
         when missing.
         """
 
-        title = self.get("title")
+        data = self.data
+        title = data.get("title")
         if title is None:
-            super().__setitem__("title", self.key)
+            data["title"] = self.key
 
         # Order link behaviour require order:status state
-        orderlink = self.get("eodag:order_link")
-        orderstatus = self.get("order:status")
+        orderlink = data.get("eodag:order_link")
+        orderstatus = data.get("order:status")
         if orderlink is not None and orderstatus is None:
-            super().__setitem__("order:status", OFFLINE_STATUS)
+            data["order:status"] = OFFLINE_STATUS
 
-        href = self.get("href")
+        href = data.get("href")
         if href is None:
-            super().__setitem__("href", "")
+            data["href"] = ""
             href = ""
 
         if href != "":
             # With order behaviour, href can be fill later
-            content_type = self.get("type")
+            content_type = data.get("type")
             if content_type is None:
-                super().__setitem__("type", guess_file_type(href))
+                data["type"] = guess_file_type(href)
 
     def as_dict(self) -> dict[str, Any]:
         """Builds a representation of Asset to enable its serialization

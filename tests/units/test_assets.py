@@ -20,6 +20,7 @@ import tempfile
 import unittest
 import warnings
 
+from eodag.api.product.metadata_mapping import NOT_AVAILABLE
 from tests.context import (
     OFFLINE_STATUS,
     ONLINE_STATUS,
@@ -50,7 +51,117 @@ class HookedAssetsDict(AssetsDict):
         super().__setitem__(key, value)
 
 
+class CheckedAssetsDict(AssetsDict):
+    def _check(self, key, value):
+        return key != "blocked" and super()._check(key, value)
+
+
+class RewritingAssetsDict(AssetsDict):
+    def _make_asset(self, key, value):
+        return Asset(self.product, key, {**value, "href": "rewritten"})
+
+
 class TestAssetsDict(unittest.TestCase):
+    def test_update_rejects_duplicate_urls_in_batch(self):
+        """Keep the first asset when a batch contains duplicate URLs."""
+        for assets_class in (AssetsDict, HookedAssetsDict):
+            with self.subTest(assets_class=assets_class):
+                assets = assets_class(object())
+                assets.update(
+                    {
+                        "first": {"href": "shared"},
+                        "second": {"eodag:order_link": "shared"},
+                    }
+                )
+                self.assertEqual(list(assets), ["first"])
+
+    def test_update_replacement_conflicts(self):
+        """Retain existing URLs when replacements conflict."""
+        for assets_class in (AssetsDict, HookedAssetsDict):
+            with self.subTest(assets_class=assets_class):
+                assets = assets_class(object())
+                assets.update({"a": {"href": "one"}, "b": {"href": "two"}})
+                assets.update(
+                    {
+                        "a": {"href": "two"},
+                        "c": {"href": "one"},
+                        "b": {"href": "two"},
+                    }
+                )
+                self.assertEqual(list(assets), ["a", "b"])
+                self.assertEqual(assets["a"]["href"], "one")
+                self.assertEqual(assets["b"]["href"], "two")
+
+    def test_update_releases_replaced_urls_in_order(self):
+        """Allow later assets to reuse URLs released by replacements."""
+        for assets_class in (AssetsDict, HookedAssetsDict):
+            with self.subTest(assets_class=assets_class):
+                assets = assets_class(object())
+                assets.update({"a": {"href": "one"}})
+                assets.update({"a": {"href": "two"}, "b": {"href": "one"}})
+                self.assertEqual(assets["a"]["href"], "two")
+                self.assertEqual(assets["b"]["href"], "one")
+
+    def test_shared_technical_url_stays_used_when_one_is_replaced(self):
+        """Keep shared URLs reserved while another technical asset uses them."""
+        assets = AssetsDict(object())
+        assets.update(
+            {"quicklook": {"href": "shared"}, "thumbnail": {"href": "shared"}}
+        )
+        assets.update({"quicklook": {"href": "new"}, "band": {"href": "shared"}})
+        self.assertNotIn("band", assets)
+        assets["band"] = {"href": "shared"}
+        self.assertNotIn("band", assets)
+
+    def test_update_preserves_overridden_check(self):
+        """Honor subclass validation during updates."""
+        assets = CheckedAssetsDict(object())
+        assets.update({"blocked": {"href": "one"}, "allowed": {"href": "two"}})
+        self.assertEqual(list(assets), ["allowed"])
+
+    def test_update_tracks_url_from_overridden_factory(self):
+        """Track the URL produced by an overridden asset factory."""
+        assets = RewritingAssetsDict(object())
+        assets.update({"first": {"href": "one"}, "second": {"href": "rewritten"}})
+        self.assertEqual(list(assets), ["first"])
+
+    def test_update_replaces_asset_mutated_by_factory(self):
+        """Allow replacement when a factory changes another asset's URL."""
+
+        class MutatingAssetsDict(AssetsDict):
+            def _make_asset(self, key, value):
+                if key == "trigger":
+                    self.data["first"]["href"] = "mutated"
+                return super()._make_asset(key, value)
+
+        assets = MutatingAssetsDict(object())
+        assets.update({"first": {"href": "one"}})
+        assets.update({"trigger": {"href": "two"}, "first": {"href": "three"}})
+        self.assertEqual(assets["first"]["href"], "three")
+        self.assertEqual(assets["trigger"]["href"], "two")
+
+    def test_technical_urls_and_invalid_replacements(self):
+        """Allow shared technical URLs and log invalid replacements at debug level."""
+        assets = AssetsDict(object())
+        assets.update(
+            {
+                "download_link": {"href": "shared"},
+                "quicklook": {"href": "shared"},
+                "thumbnail": {"href": "shared"},
+                "band": {"href": "band"},
+            }
+        )
+        invalid = {"href": NOT_AVAILABLE, "eodag:order_link": ""}
+        with self.assertLogs("eodag.api.product.assets", level="DEBUG") as logs:
+            assets.update({"band": invalid, "other": {"href": "shared"}})
+        self.assertEqual(
+            list(assets), ["download_link", "quicklook", "thumbnail", "band"]
+        )
+        self.assertEqual(assets["band"]["href"], "band")
+        self.assertEqual(invalid, {})
+        self.assertEqual(len(logs.records), 1)
+        self.assertEqual(logs.records[0].levelname, "DEBUG")
+
     @mock.patch.object(AssetsDict, "sort")
     def test_update_and_setitem_use_asset_factory_override(self, mock_sort):
         """Use the overridden asset factory and sort assets after updates."""
@@ -121,6 +232,63 @@ class TestAssetLocationAndOrder(unittest.TestCase):
         self.product = EOProduct("foo", {"id": "bar", "geometry": "POINT (0 0)"})
         self.product.downloader = mock.Mock()
         self.product.downloader_auth = mock.Mock()
+
+    def test_asset_default_title_and_type(self):
+        """Infer titles and MIME types for supported asset URLs."""
+        cases = {
+            "band.tif": "image/tiff",
+            "archive.tar.gz": "application/x-tar",
+            "forecast.grib": "application/x-grib",
+        }
+        for filename, expected_type in cases.items():
+            with self.subTest(filename=filename):
+                asset = Asset(self.product, "asset", {"href": filename})
+                self.assertEqual(asset["title"], "asset")
+                self.assertEqual(asset["type"], expected_type)
+
+    def test_asset_normalization_defaults_and_none_values(self):
+        """Normalize missing and None fields while preserving order-only assets."""
+        asset = Asset(
+            self.product,
+            "band",
+            {
+                "title": None,
+                "href": None,
+                "eodag:order_link": "order",
+                "order:status": None,
+            },
+        )
+        self.assertEqual(asset["title"], "band")
+        self.assertEqual(asset["href"], "")
+        self.assertEqual(asset["order:status"], OFFLINE_STATUS)
+        self.assertNotIn("type", asset)
+
+        asset["href"] = "https://example.test/band.tif"
+        self.assertEqual(asset["type"], "image/tiff")
+        asset["title"] = None
+        self.assertEqual(asset["title"], "band")
+        asset["type"] = None
+        self.assertEqual(asset["type"], "image/tiff")
+
+    def test_asset_normalization_preserves_explicit_values(self):
+        """Keep explicit values and do not infer a type for an empty href."""
+        asset = Asset(
+            self.product,
+            "band",
+            {
+                "title": "",
+                "href": "https://example.test/band.tif",
+                "type": "application/custom",
+                "eodag:order_link": "order",
+                "order:status": ONLINE_STATUS,
+            },
+        )
+        self.assertEqual(asset["title"], "")
+        self.assertEqual(asset["type"], "application/custom")
+        self.assertEqual(asset["order:status"], ONLINE_STATUS)
+        asset["href"] = None
+        self.assertEqual(asset["href"], "")
+        self.assertEqual(asset["type"], "application/custom")
 
     def test_asset_locations_from_stac_fields(self):
         """Asset locations must be read from and written to href and file:local_path"""
