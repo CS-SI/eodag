@@ -6303,7 +6303,7 @@
     extract: true
     ignore_assets: True
     ssl_verify: true
-  auth:
+  auth: !plugin
     type: OIDCAuthorizationCodeFlowAuth
     matching_url: https://api.eumetsat.int
     oidc_config_url: https://user.eumetsat.int/cas/oidc/.well-known/openid-configuration
