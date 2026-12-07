@@ -26,6 +26,7 @@ from unittest import mock
 import pytest
 from requests import Response
 
+from eodag import EODataAccessGateway
 from tests import EODagTestBase, test_cli
 from tests.context import EOProduct
 from tests.integration import test_core_search_results
@@ -109,6 +110,23 @@ def test_benchmark_eodag_instantiation_subprocess(benchmark):
             rounds=10,
             iterations=1,
         )
+
+
+def test_benchmark_gateway_init_warm(benchmark):
+    with TemporaryDirectory() as tmp_home_dir:
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.upper().startswith("EODAG_")
+        }
+        env["HOME"] = tmp_home_dir
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch("os.path.expanduser", return_value=tmp_home_dir),
+        ):
+            EODataAccessGateway()
+            gateway = benchmark.pedantic(EODataAccessGateway, rounds=10, iterations=1)
+            assert isinstance(gateway, EODataAccessGateway)
 
 
 def test_benchmark_cli_list_collections(benchmark):
