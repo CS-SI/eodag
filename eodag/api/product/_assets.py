@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import logging
 import re
-from collections import Counter, UserDict
+from collections import UserDict
 from typing import TYPE_CHECKING, Any
 
 from typing_extensions import override
@@ -123,10 +123,10 @@ class AssetsDict(UserDict):
                     updated = True
         else:
             # Technical assets can share a URL, so track occurrences rather than membership.
-            used_urls = Counter(
-                asset.get("href") or asset.get("eodag:order_link")
-                for asset in self.data.values()
-            )
+            used_urls = {}
+            for asset in self.data.values():
+                existing_url = asset.get("href") or asset.get("eodag:order_link")
+                used_urls[existing_url] = used_urls.get(existing_url, 0) + 1
             updated = False
             for key, value in incoming.items():
                 if not self._normalize(key, value):
@@ -139,16 +139,17 @@ class AssetsDict(UserDict):
                     else None
                 )
                 # A replacement may reuse its own URL, but not another asset's.
-                if key not in TECHNICAL_ASSET_KEYS and used_urls[url] > (
+                if key not in TECHNICAL_ASSET_KEYS and used_urls.get(url, 0) > (
                     1 if previous is not None and old_url == url else 0
                 ):
                     continue
                 if previous is not None:
-                    used_urls[old_url] -= 1
+                    used_urls[old_url] = used_urls.get(old_url, 0) - 1
                 asset = self._make_asset(key, value)
                 self.data[key] = asset
                 # Factory overrides may change the URL that is actually stored.
-                used_urls[asset.get("href") or asset.get("eodag:order_link")] += 1
+                stored_url = asset.get("href") or asset.get("eodag:order_link")
+                used_urls[stored_url] = used_urls.get(stored_url, 0) + 1
                 updated = True
         if updated:
             self.sort()

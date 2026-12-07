@@ -125,6 +125,21 @@ class TestAssetsDict(unittest.TestCase):
         assets.update({"first": {"href": "one"}, "second": {"href": "rewritten"}})
         self.assertEqual(list(assets), ["first"])
 
+    def test_update_replaces_asset_mutated_by_factory(self):
+        """Allow replacement when a factory changes another asset's URL."""
+
+        class MutatingAssetsDict(AssetsDict):
+            def _make_asset(self, key, value):
+                if key == "trigger":
+                    self.data["first"]["href"] = "mutated"
+                return super()._make_asset(key, value)
+
+        assets = MutatingAssetsDict(object())
+        assets.update({"first": {"href": "one"}})
+        assets.update({"trigger": {"href": "two"}, "first": {"href": "three"}})
+        self.assertEqual(assets["first"]["href"], "three")
+        self.assertEqual(assets["trigger"]["href"], "two")
+
     def test_technical_urls_and_invalid_replacements(self):
         """Allow shared technical URLs and log invalid replacements at debug level."""
         assets = AssetsDict(object())
