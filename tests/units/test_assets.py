@@ -218,6 +218,19 @@ class TestAssetLocationAndOrder(unittest.TestCase):
         self.product.downloader = mock.Mock()
         self.product.downloader_auth = mock.Mock()
 
+    def test_asset_default_title_and_type(self):
+        """Infer titles and MIME types for supported asset URLs."""
+        cases = {
+            "band.tif": "image/tiff",
+            "archive.tar.gz": "application/x-tar",
+            "forecast.grib": "application/x-grib",
+        }
+        for filename, expected_type in cases.items():
+            with self.subTest(filename=filename):
+                asset = Asset(self.product, "asset", {"href": filename})
+                self.assertEqual(asset["title"], "asset")
+                self.assertEqual(asset["type"], expected_type)
+
     def test_asset_normalization_defaults_and_none_values(self):
         """Normalize missing and None fields while preserving order-only assets."""
         asset = Asset(

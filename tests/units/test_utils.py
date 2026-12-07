@@ -79,6 +79,32 @@ from tests.context import (
 class TestUtils(unittest.TestCase):
     """Unit tests for utility functions in eodag.utils."""
 
+    def test_guess_file_type_urls_and_paths(self):
+        """Preserve MIME guessing for URLs, paths and compound extensions."""
+        cases = {
+            "https://example.test/a.tif": "image/tiff",
+            "https://example.test/a.TIF": "image/tiff",
+            "https://example.test/archive.tar.gz": "application/x-tar",
+            "https://example.test/a.SAFE.zip": "application/zip",
+            "data:image/png;base64,abc": "image/png",
+            "https://example.test/no-extension": "application/octet-stream",
+            "file.xml": "application/xml",
+            "file.grib": "application/x-grib",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value=value):
+                self.assertEqual(utils.guess_file_type(value), expected)
+
+    def test_guess_file_type_respects_runtime_mime_registration(self):
+        """Observe MIME types registered or replaced at runtime."""
+        database = utils.mimetypes.MimeTypes()
+        with mock.patch.object(utils.mimetypes, "_db", database):
+            utils.mimetypes.add_type("application/x-first", ".eodagtest", strict=False)
+            url = "https://example.test/asset.eodagtest"
+            self.assertEqual(utils.guess_file_type(url), "application/x-first")
+            utils.mimetypes.add_type("application/x-second", ".eodagtest", strict=False)
+            self.assertEqual(utils.guess_file_type(url), "application/x-second")
+
     def test_string_to_jsonpath_wildcards(self):
         from jsonpath_ng import jsonpath
 
