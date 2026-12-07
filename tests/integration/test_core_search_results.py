@@ -625,26 +625,46 @@ class TestCoreSearchResults(EODagTestCase):
 
     # Benchmarked by tests/test_benchmark.py.
     @mock.patch("eodag.plugins.search.qssearch.urlopen", autospec=True)
-    def test_core_search_with_count(self, mock_urlopen):
+    @mock.patch("requests.adapters.HTTPAdapter.build_response", autospec=True)
+    def test_core_search_with_count(self, mock_build_response, mock_urlopen):
         """The core search must use the count parameter"""
+        search_results_file = os.path.join(
+            TEST_RESOURCES_PATH, "provider_responses/cop_dataspace_search.json"
+        )
+        with open(search_results_file, encoding="utf-8") as source:
+            payload = json.load(source)
+        # The response contains two products from 42 total matches.
+        payload["@odata.count"] = 42
+
+        def build_response(*args, **kwargs):
+            response = Response()
+            response.status_code = 200
+            response._content = json.dumps(payload).encode("utf-8")
+            return response
+
+        mock_build_response.side_effect = build_response
 
         # count disabled by default
-        search_results = self.dag.search(collection="S2_MSI_L1C", provider="creodias")
+        search_results = self.dag.search(
+            collection="S2_MSI_L1C", provider="creodias", raise_errors=True
+        )
         self.assertNotIn(
             self.dag._providers["creodias"].search_config.pagination["count_tpl"],
             mock_urlopen.call_args_list[-1][0][0].full_url,
         )
+        self.assertEqual(len(search_results), 2)
         self.assertIsNone(search_results.number_matched)
 
         # count enabled
         search_results = self.dag.search(
-            collection="S2_MSI_L1C", provider="creodias", count=True
+            collection="S2_MSI_L1C", provider="creodias", count=True, raise_errors=True
         )
         self.assertIn(
             self.dag._providers["creodias"].search_config.pagination["count_tpl"],
             mock_urlopen.call_args_list[-1][0][0].full_url,
         )
-        self.assertIsNotNone(search_results.number_matched)
+        self.assertEqual(len(search_results), 2)
+        self.assertEqual(search_results.number_matched, 42)
 
     @mock.patch(
         "eodag.utils.stac_reader.fetch_stac_items",
