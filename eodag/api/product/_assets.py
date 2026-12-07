@@ -416,26 +416,27 @@ class Asset(UserDict):
         when missing.
         """
 
-        title = self.get("title")
+        data = self.data
+        title = data.get("title")
         if title is None:
-            super().__setitem__("title", self.key)
+            data["title"] = self.key
 
         # Order link behaviour require order:status state
-        orderlink = self.get("eodag:order_link")
-        orderstatus = self.get("order:status")
+        orderlink = data.get("eodag:order_link")
+        orderstatus = data.get("order:status")
         if orderlink is not None and orderstatus is None:
-            super().__setitem__("order:status", OFFLINE_STATUS)
+            data["order:status"] = OFFLINE_STATUS
 
-        href = self.get("href")
+        href = data.get("href")
         if href is None:
-            super().__setitem__("href", "")
+            data["href"] = ""
             href = ""
 
         if href != "":
             # With order behaviour, href can be fill later
-            content_type = self.get("type")
+            content_type = data.get("type")
             if content_type is None:
-                super().__setitem__("type", guess_file_type(href))
+                data["type"] = guess_file_type(href)
 
     def as_dict(self) -> dict[str, Any]:
         """Builds a representation of Asset to enable its serialization

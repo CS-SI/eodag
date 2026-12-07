@@ -218,6 +218,50 @@ class TestAssetLocationAndOrder(unittest.TestCase):
         self.product.downloader = mock.Mock()
         self.product.downloader_auth = mock.Mock()
 
+    def test_asset_normalization_defaults_and_none_values(self):
+        """Normalize missing and None fields while preserving order-only assets."""
+        asset = Asset(
+            self.product,
+            "band",
+            {
+                "title": None,
+                "href": None,
+                "eodag:order_link": "order",
+                "order:status": None,
+            },
+        )
+        self.assertEqual(asset["title"], "band")
+        self.assertEqual(asset["href"], "")
+        self.assertEqual(asset["order:status"], OFFLINE_STATUS)
+        self.assertNotIn("type", asset)
+
+        asset["href"] = "https://example.test/band.tif"
+        self.assertEqual(asset["type"], "image/tiff")
+        asset["title"] = None
+        self.assertEqual(asset["title"], "band")
+        asset["type"] = None
+        self.assertEqual(asset["type"], "image/tiff")
+
+    def test_asset_normalization_preserves_explicit_values(self):
+        """Keep explicit values and do not infer a type for an empty href."""
+        asset = Asset(
+            self.product,
+            "band",
+            {
+                "title": "",
+                "href": "https://example.test/band.tif",
+                "type": "application/custom",
+                "eodag:order_link": "order",
+                "order:status": ONLINE_STATUS,
+            },
+        )
+        self.assertEqual(asset["title"], "")
+        self.assertEqual(asset["type"], "application/custom")
+        self.assertEqual(asset["order:status"], ONLINE_STATUS)
+        asset["href"] = None
+        self.assertEqual(asset["href"], "")
+        self.assertEqual(asset["type"], "application/custom")
+
     def test_asset_locations_from_stac_fields(self):
         """Asset locations must be read from and written to href and file:local_path"""
         temp_dir = tempfile.TemporaryDirectory()
