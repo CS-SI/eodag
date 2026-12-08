@@ -244,8 +244,8 @@ jobs:
         cache-suffix: docs
     - name: Install pandoc
       run: |
-        curl -s https://api.github.com/repos/jgm/pandoc/releases/latest | grep -o "https.*amd64.deb" | wget -O pandoc.deb -qi -
-        sudo dpkg -i pandoc.deb && rm pandoc.deb
+        sudo apt-get update
+        sudo apt-get install -y pandoc
     - name: Testing with tox
       run: uvx --with tox-uv tox -e docs
 
