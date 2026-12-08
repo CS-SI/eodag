@@ -452,6 +452,28 @@ class TestPluginCrunch(unittest.TestCase):
         )
         self.assertEqual(len(filter_products), 1)
 
+    def test_crunch_lastestbyname_most_recent(self):
+        """FilterLatestByName must keep the most recent product of each tile id"""
+        for date_key in ("start_datetime", "datetime"):
+            search_results = self.__fake_search_result(
+                [
+                    {date_key: "2025-01-18", "title": "000002"},
+                    {date_key: "2025-01-17", "title": "000001"},
+                    {date_key: "2025-01-19", "title": "000002"},
+                    {date_key: "2025-01-16", "title": "000002"},
+                ]
+            )
+            filter_products = search_results.crunch(
+                FilterLatestByName({"name_pattern": "(?P<tileid>\\d{6})"})
+            )
+            self.assertEqual(
+                [
+                    (p.properties["title"], p.properties[date_key])
+                    for p in filter_products
+                ],
+                [("000002", "2025-01-19"), ("000001", "2025-01-17")],
+            )
+
     def test_crunch_overlap(self):
         """Crunch FilterOverlap test"""
 
