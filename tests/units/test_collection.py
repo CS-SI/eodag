@@ -25,6 +25,7 @@ from unittest import mock
 
 import orjson
 from lxml import html
+from pydantic import Field
 
 import eodag.types.stac_metadata as stac_metadata
 from eodag.types.stac_metadata import CommonStacMetadata, create_stac_metadata_model
@@ -38,6 +39,57 @@ from tests.context import (
 
 
 class TestCollectionModel(unittest.TestCase):
+    def test_collection_alias_maps_are_class_specific(self):
+        """Alias mappings respect each collection subclass."""
+
+        class CustomCollection(Collection):
+            custom_field: str | None = Field(default=None, alias="custom:field")
+
+        self.assertEqual(
+            Collection.get_collection_field_from_alias("custom:field"), "custom:field"
+        )
+        self.assertEqual(
+            CustomCollection.get_collection_field_from_alias("custom:field"),
+            "custom_field",
+        )
+        self.assertEqual(
+            CustomCollection.get_collection_alias_from_field("custom_field"),
+            "custom:field",
+        )
+        self.assertEqual(
+            CustomCollection.get_collection_alias_from_field("unknown"), "unknown"
+        )
+        self.assertEqual(
+            Collection.get_collection_alias_from_field("processing_level"),
+            "processing:level",
+        )
+
+    def test_collection_validation_constructs_once(self):
+        """Valid collections are constructed once."""
+        constructed = []
+
+        class CountingCollection(Collection):
+            def model_post_init(self, context):
+                super().model_post_init(context)
+                constructed.append(self)
+
+        collection = CountingCollection(id="example", platform=["S2A"])
+        self.assertEqual(constructed, [collection])
+        self.assertEqual(collection.summaries, {"platform": ["S2A"]})
+
+    def test_collection_validation_recovers_nested_summaries(self):
+        """Invalid summary values are removed and reported."""
+        with self.assertLogs("eodag.api.collection", level="WARNING") as logs:
+            collection = Collection.create(
+                validate_collections=True,
+                id="example",
+                summaries={"platform": ["S2A", 1]},
+            )
+
+        self.assertEqual(collection.platform, ["S2A"])
+        self.assertEqual(collection.summaries, {"platform": ["S2A"]})
+        self.assertIn("platform", " ".join(logs.output))
+
     def test_collection_set_ids_and_alias(self):
         """Collection ids and alias must be correctly set"""
         collection = Collection(id="foo", alias="bar")

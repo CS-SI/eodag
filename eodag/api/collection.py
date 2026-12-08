@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import re
 from collections import UserDict, UserList
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, ClassVar, Literal, cast
 
 from pydantic import (
@@ -177,17 +178,28 @@ class Collection(StacCollection):
         return instance
 
     @classmethod
+    @lru_cache(maxsize=128)
+    def _field_alias_maps(cls) -> tuple[dict[str, str], dict[str, str]]:
+        alias_map = {
+            field_info.alias: name
+            for name, field_info in cls.model_fields.items()
+            if field_info.alias
+        }
+        field_map = {
+            name: field_info.alias
+            for name, field_info in cls.model_fields.items()
+            if field_info.alias
+        }
+        return alias_map, field_map
+
+    @classmethod
     def get_collection_field_from_alias(cls, value: str) -> str:
         """Get name of a collection field from its alias
 
         >>> Collection.get_collection_field_from_alias('processing:level')
         'processing_level'
         """
-        alias_map = {
-            field_info.alias: name
-            for name, field_info in cls.model_fields.items()
-            if field_info.alias
-        }
+        alias_map, _ = cls._field_alias_maps()
         return alias_map.get(value, value)
 
     @classmethod
@@ -197,11 +209,7 @@ class Collection(StacCollection):
         >>> Collection.get_collection_alias_from_field('processing_level')
         'processing:level'
         """
-        field_map = {
-            name: field_info.alias
-            for name, field_info in cls.model_fields.items()
-            if field_info.alias
-        }
+        _, field_map = cls._field_alias_maps()
         return field_map.get(value, value)
 
     @model_validator(mode="before")
@@ -422,7 +430,7 @@ class Collection(StacCollection):
         # iterate over each step of validation where error(s) raise(s)
         while continue_validation:
             try:
-                handler(values)
+                result = handler(values)
             except PydanticValidationError as e:
                 tmp_errors = e.errors()
                 # raise an error if the id is invalid
@@ -517,8 +525,7 @@ class Collection(StacCollection):
             )
             logger.warning(pydantic_error)
 
-        # Create a fresh instance with the cleaned values
-        return handler(values)
+        return result
 
     def model_dump(  # type: ignore[override]
         self,
