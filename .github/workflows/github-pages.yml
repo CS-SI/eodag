@@ -5,11 +5,7 @@ on:
   push:
     branches: [develop]
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 # Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 # However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
@@ -18,10 +14,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  upload:
+    permissions:
+      contents: read
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,6 +29,25 @@ jobs:
         with:
           # Upload entire repository
           path: '.'
+
+  deploy:
+    needs: upload
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.retry.outputs.page_url || steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retrying deployment
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        run: sleep 60
+      - name: Retry deployment to GitHub Pages
+        if: ${{ steps.deployment.outcome == 'failure' }}
+        id: retry
         uses: actions/deploy-pages@v4
