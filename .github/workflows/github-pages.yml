@@ -7,6 +7,7 @@ on:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -29,10 +30,35 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
+        id: upload
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload entire repository
           path: '.'
+      - name: Wait for Pages artifact to be visible
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
+            echo '::error::Pages upload did not return a valid artifact ID.'
+            exit 1
+          fi
+
+          for attempt in {1..6}; do
+            if gh api --hostname github.com \
+              "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID" |
+              jq -e '.name == "github-pages" and .expired == false' > /dev/null; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 6 ]]; then
+              sleep 5
+            fi
+          done
+
+          echo "::error::Pages artifact $ARTIFACT_ID is not visible after 6 checks."
+          exit 1
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
