@@ -913,91 +913,65 @@ class TestDisableProviders(unittest.TestCase):
             os.environ["EODAG__USGS__API__NEED_AUTH"] = "false"
             dag = EODataAccessGateway()
 
-            # case with a provider with a search and an auth plugin (sara)
-            sara_config = dag.db.get_fb_config("sara")
-            sara_config_obj = ProviderConfig.from_mapping(sara_config)
-            self.assertTrue(sara_config_obj.enabled)
-            self.assertTrue(hasattr(sara_config_obj, "auth"))
+            # cases of provider with all auth configurations: search plugin and auth plugin (sara),
+            # search plugin and search auth plugin (aws_eos), and api plugin (usgs)
+            configs = {}
+            for provider in ("sara", "aws_eos", "usgs"):
+                config = dag.db.get_fb_config(provider, {"S2_MSI_L1C"})
+                configs[provider] = ProviderConfig.from_mapping(config)
+                self.assertTrue(configs[provider].enabled)
 
-            # case with a provider with a search plugin and a search auth plugin (aws_eos)
-            aws_eos_config = dag.db.get_fb_config("aws_eos")
-            aws_eos_config_obj = ProviderConfig.from_mapping(aws_eos_config)
-            self.assertTrue(aws_eos_config_obj.enabled)
-            self.assertTrue(hasattr(aws_eos_config_obj, "search_auth"))
+            self.assertTrue(hasattr(configs["sara"], "auth"))
+            self.assertTrue(hasattr(configs["aws_eos"], "search_auth"))
+            self.assertTrue(hasattr(configs["usgs"], "api"))
 
-            # case with a provider with an api plugin (usgs)
-            usgs_config = dag.db.get_fb_config("usgs")
-            usgs_config_obj = ProviderConfig.from_mapping(usgs_config)
-            self.assertTrue(usgs_config_obj.enabled)
-            self.assertTrue(hasattr(usgs_config_obj, "api"))
-
-            disable_providers(
-                {
-                    "sara": sara_config_obj,
-                    "aws_eos": aws_eos_config_obj,
-                    "usgs": usgs_config_obj,
-                },
-                dag._plugins_manager,
-            )
-            # check that providers have not been disabled
-            self.assertTrue(sara_config_obj.enabled)
-            self.assertTrue(aws_eos_config_obj.enabled)
-            self.assertTrue(usgs_config_obj.enabled)
+            # check that none of the providers have been disabled
+            disable_providers(configs, dag._plugins_manager)
+            for provider in configs:
+                self.assertTrue(configs[provider].enabled)
 
             # auth needed for search with need_auth and credentials
-            os.environ["EODAG__SARA__SEARCH__NEED_AUTH"] = "true"
-            os.environ["EODAG__SARA__AUTH__CREDENTIALS__USERNAME"] = "foo"
-            os.environ["EODAG__AWS_EOS__SEARCH__NEED_AUTH"] = "true"
-            os.environ["EODAG__AWS_EOS__SEARCH_AUTH__CREDENTIALS__APIKEY"] = "bar"
-            os.environ["EODAG__USGS__API__NEED_AUTH"] = "true"
-            os.environ["EODAG__USGS__API__CREDENTIALS__USERNAME"] = "baz"
+            credential_env = {
+                "EODAG__SARA__SEARCH__NEED_AUTH": "true",
+                "EODAG__SARA__AUTH__CREDENTIALS__USERNAME": "foo",
+                "EODAG__AWS_EOS__SEARCH__NEED_AUTH": "true",
+                "EODAG__AWS_EOS__SEARCH_AUTH__CREDENTIALS__APIKEY": "bar",
+                "EODAG__USGS__API__NEED_AUTH": "true",
+                "EODAG__USGS__API__CREDENTIALS__USERNAME": "baz",
+            }
+            for key, value in credential_env.items():
+                os.environ[key] = value
+
             dag = EODataAccessGateway()
+            configs = {}
+            for provider in ("sara", "aws_eos", "usgs"):
+                config = dag.db.get_fb_config(provider, {"S2_MSI_L1C"})
 
-            # in each case, restore credentials in configs, as they are not stored in DB for security reason
+                # Restore credentials, as they are not stored in DB for security reasons.
+                if provider == "sara":
+                    config["auth"].update({"credentials": dag._creds_store[provider]})
+                elif provider == "aws_eos":
+                    config["search_auth"].update(
+                        {"credentials": dag._creds_store[provider]}
+                    )
+                else:
+                    config["api"].update({"credentials": dag._creds_store[provider]})
 
-            # case with a provider with a search and an auth plugin (sara)
-            sara_config = dag.db.get_fb_config("sara")
-            sara_config["auth"].update({"credentials": dag._creds_store["sara"]})
-            sara_config_obj = ProviderConfig.from_mapping(sara_config)
-            self.assertTrue(sara_config_obj.enabled)
-            self.assertTrue(hasattr(sara_config_obj.auth, "credentials"))
+                configs[provider] = ProviderConfig.from_mapping(config)
+                self.assertTrue(configs[provider].enabled)
 
-            # case with a provider with a search plugin and a search auth plugin (aws_eos)
-            aws_eos_config = dag.db.get_fb_config("aws_eos")
-            aws_eos_config["search_auth"].update(
-                {"credentials": dag._creds_store["aws_eos"]}
-            )
-            aws_eos_config_obj = ProviderConfig.from_mapping(aws_eos_config)
-            self.assertTrue(aws_eos_config_obj.enabled)
-            self.assertTrue(hasattr(aws_eos_config_obj.search_auth, "credentials"))
+            self.assertTrue(hasattr(configs["sara"].auth, "credentials"))
+            self.assertTrue(hasattr(configs["aws_eos"].search_auth, "credentials"))
+            self.assertTrue(hasattr(configs["usgs"].api, "credentials"))
 
-            # case with a provider with an api plugin (usgs)
-            usgs_config = dag.db.get_fb_config("usgs")
-            usgs_config["api"].update({"credentials": dag._creds_store["usgs"]})
-            usgs_config_obj = ProviderConfig.from_mapping(usgs_config)
-            self.assertTrue(usgs_config_obj.enabled)
-            self.assertTrue(hasattr(usgs_config_obj.api, "credentials"))
+            disable_providers(configs, dag._plugins_manager)
+            for provider in configs:
+                self.assertTrue(configs[provider].enabled)
 
-            disable_providers(
-                {
-                    "sara": sara_config_obj,
-                    "aws_eos": aws_eos_config_obj,
-                    "usgs": usgs_config_obj,
-                },
-                dag._plugins_manager,
-            )
-            # check that providers have not been disabled
-            self.assertTrue(sara_config_obj.enabled)
-            self.assertTrue(aws_eos_config_obj.enabled)
-            self.assertTrue(usgs_config_obj.enabled)
         # Teardown
         finally:
-            os.environ.pop("EODAG__SARA__SEARCH__NEED_AUTH", None)
-            os.environ.pop("EODAG__SARA__AUTH__CREDENTIALS__USERNAME", None)
-            os.environ.pop("EODAG__AWS_EOS__SEARCH__NEED_AUTH", None)
-            os.environ.pop("EODAG__AWS_EOS__SEARCH_AUTH__CREDENTIALS__APIKEY", None)
-            os.environ.pop("EODAG__USGS__API__NEED_AUTH", None)
-            os.environ.pop("EODAG__USGS__API__CREDENTIALS__USERNAME", None)
+            for key in credential_env:
+                os.environ.pop(key, None)
 
     @mock.patch("eodag.plugins.manager.metadata.entry_points", autospec=True)
     def test_disable_providers_skipped_plugin(self, mock_iter_ep):
@@ -1026,63 +1000,72 @@ class TestDisableProviders(unittest.TestCase):
             list(dag._plugins_manager.get_search_plugins(provider="usgs"))
         dag._plugins_manager.skipped_plugins = {}
 
-    def test_disable_providers_without_credentials(self):
-        """Providers needing auth for search but without credentials must be disabled"""
+    def test_disable_providers_no_product_configured(self):
+        """Providers with no product configured must be disabled"""
         try:
-            # auth needed for search with need_auth but without credentials
+            # auth needed for search with need_auth but without products configured
             os.environ["EODAG__SARA__SEARCH__NEED_AUTH"] = "true"
-            os.environ["EODAG__AWS_EOS__SEARCH__NEED_AUTH"] = "true"
-            os.environ["EODAG__USGS__API__NEED_AUTH"] = "true"
             dag = EODataAccessGateway()
 
-            # case with a provider with a search and an auth plugin (sara)
+            # take the sara configuration from the database without products configuration
             sara_config = dag.db.get_fb_config("sara")
             sara_config_obj = ProviderConfig.from_mapping(sara_config)
+
             self.assertTrue(sara_config_obj.enabled)
-            self.assertFalse(hasattr(sara_config_obj.auth, "credentials"))
-
-            # case with a provider with a search plugin and a search auth plugin (aws_eos)
-            aws_eos_config = dag.db.get_fb_config("aws_eos")
-            aws_eos_config_obj = ProviderConfig.from_mapping(aws_eos_config)
-            self.assertTrue(aws_eos_config_obj.enabled)
-            self.assertFalse(hasattr(aws_eos_config_obj.search_auth, "credentials"))
-
-            # case with a provider with an api plugin (usgs)
-            usgs_config = dag.db.get_fb_config("usgs")
-            usgs_config_obj = ProviderConfig.from_mapping(usgs_config)
-            self.assertTrue(usgs_config_obj.enabled)
-            self.assertFalse(hasattr(usgs_config_obj.api, "credentials"))
+            self.assertTrue(sara_config_obj.search)
+            self.assertTrue(hasattr(sara_config_obj, "auth"))
 
             with self.assertLogs(level="INFO") as cm:
-                disable_providers(
-                    {
-                        "sara": sara_config_obj,
-                        "aws_eos": aws_eos_config_obj,
-                        "usgs": usgs_config_obj,
-                    },
-                    dag._plugins_manager,
-                )
+                disable_providers({"sara": sara_config_obj}, dag._plugins_manager)
                 self.assertIn(
-                    "sara: provider needing auth for search has been disabled because no credentials could be found",
+                    "sara: provider has no product configured",
                     str(cm.output),
                 )
-                self.assertIn(
-                    "aws_eos: provider needing auth for search has been disabled because no credentials could be found",
-                    str(cm.output),
-                )
-                self.assertIn(
-                    "usgs: provider needing auth for search has been disabled because no credentials could be found",
-                    str(cm.output),
-                )
-                # check that providers have been disabled
+                # check that the provider has been disabled
                 self.assertFalse(sara_config_obj.enabled)
-                self.assertFalse(aws_eos_config_obj.enabled)
-                self.assertFalse(usgs_config_obj.enabled)
         # Teardown
         finally:
             os.environ.pop("EODAG__SARA__SEARCH__NEED_AUTH", None)
-            os.environ.pop("EODAG__AWS_EOS__SEARCH__NEED_AUTH", None)
-            os.environ.pop("EODAG__USGS__API__NEED_AUTH", None)
+
+    def test_disable_providers_without_credentials(self):
+        """Providers needing auth for search but without credentials must be disabled"""
+        credential_env = {
+            "EODAG__SARA__SEARCH__NEED_AUTH": "true",
+            "EODAG__AWS_EOS__SEARCH__NEED_AUTH": "true",
+            "EODAG__USGS__API__NEED_AUTH": "true",
+        }
+        try:
+            # auth needed for search with need_auth but without credentials
+            for key, value in credential_env.items():
+                os.environ[key] = value
+            dag = EODataAccessGateway()
+
+            # cases of provider with all auth configurations: search plugin and auth plugin (sara),
+            # search plugin and search auth plugin (aws_eos), and api plugin (usgs)
+            providers = ("sara", "aws_eos", "usgs")
+            configs = {}
+            for provider in providers:
+                config = dag.db.get_fb_config(provider, {"S2_MSI_L1C"})
+                configs[provider] = ProviderConfig.from_mapping(config)
+                self.assertTrue(configs[provider].enabled)
+
+            self.assertFalse(hasattr(configs["sara"].auth, "credentials"))
+            self.assertFalse(hasattr(configs["aws_eos"].search_auth, "credentials"))
+            self.assertFalse(hasattr(configs["usgs"].api, "credentials"))
+
+            with self.assertLogs(level="INFO") as cm:
+                disable_providers(configs, dag._plugins_manager)
+                for provider in providers:
+                    self.assertIn(
+                        f"{provider}: provider needing auth for search has been "
+                        "disabled because no credentials could be found",
+                        str(cm.output),
+                    )
+                    self.assertFalse(configs[provider].enabled)
+        # Teardown
+        finally:
+            for key in credential_env:
+                os.environ.pop(key, None)
 
     def test_disable_providers_without_auth(self):
         """Providers needing auth for search but without auth plugin must be disabled"""
@@ -1091,7 +1074,7 @@ class TestDisableProviders(unittest.TestCase):
             os.environ["EODAG__SARA__SEARCH__NEED_AUTH"] = "true"
             dag = EODataAccessGateway()
 
-            sara_config = dag.db.get_fb_config("sara")
+            sara_config = dag.db.get_fb_config("sara", {"S2_MSI_L1C"})
             sara_config.pop("auth", None)
             sara_config_obj = ProviderConfig.from_mapping(sara_config)
 
@@ -1116,7 +1099,7 @@ class TestDisableProviders(unittest.TestCase):
         dag = EODataAccessGateway()
 
         # get sara config and remove its search plugin to simulate a provider without api or search plugin
-        sara_config = dag.db.get_fb_config("sara")
+        sara_config = dag.db.get_fb_config("sara", {"S2_MSI_L1C"})
         sara_config.pop("search", None)
         sara_config_obj = ProviderConfig.from_mapping(sara_config)
 
@@ -1152,18 +1135,18 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
         cls.plugins_manager = make_plugins_manager()
 
     @staticmethod
-    def _provider(name, mapping):
+    def _provider(name, mapping) -> ProviderConfig:
         return ProviderConfig.from_mapping({"name": name, **mapping})
 
     @classmethod
-    def _credentialed_auth_provider(
+    def _credentialed_auth_enabled_provider(
         cls,
         name="extauth",
         matching_url=None,
         matching_conf=None,
         with_credentials=True,
-    ):
-        """Build a provider exposing a search + an auth plugin matching by url/conf."""
+    ) -> ProviderConfig:
+        """Build an enabled provider exposing a search + an auth plugin matching by url/conf."""
         auth = {
             "type": "GenericAuth",
             "credentials": (
@@ -1174,7 +1157,7 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
             auth["matching_url"] = matching_url
         if matching_conf is not None:
             auth["matching_conf"] = matching_conf
-        return cls._provider(
+        provider = cls._provider(
             name,
             {
                 "search": {
@@ -1182,8 +1165,16 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "api_endpoint": "https://ext.example.com/search",
                 },
                 "auth": auth,
+                "products": {"foo": {"bar": "baz"}},
             },
         )
+
+        # Ensure the provider is enabled before returning it.
+        disable_providers({name: provider}, cls.plugins_manager)
+        assert provider.enabled, (
+            "Provider should be enabled when matching external auth is available"
+        )
+        return provider
 
     # --- api plugin branch ------------------------------------------------------
 
@@ -1197,7 +1188,8 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "need_auth": True,
                     "api_endpoint": "https://api.example.com",
                     "credentials": {"username": "x"},
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
         disable_providers({"myapi": provider}, self.plugins_manager)
@@ -1214,7 +1206,8 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "need_auth": True,
                     "api_endpoint": "https://api.example.com",
                     "credentials": {},
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
         disable_providers({"myapi": provider}, self.plugins_manager)
@@ -1231,13 +1224,21 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "need_auth": True,
                     "api_endpoint": "https://api.example.com/v1",
                     "credentials": {},
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(matching_url="https://api.example.com")
-        disable_providers({"myapi": provider, "extauth": ext}, self.plugins_manager)
+        ext = self._credentialed_auth_enabled_provider(
+            matching_url="https://api.example.com"
+        )
+        disable_providers(
+            {
+                "myapi": provider,
+                "extauth": ext,
+            },
+            self.plugins_manager,
+        )
         self.assertTrue(provider.enabled)
-        self.assertTrue(ext.enabled)
 
     def test_api_need_auth_external_auth_conf_match_stays_enabled(self):
         """Same as above but the external auth matches by ``matching_conf``."""
@@ -1250,10 +1251,13 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "api_endpoint": "https://api.example.com",
                     "result_type": "json",
                     "credentials": {},
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(matching_conf={"result_type": "json"})
+        ext = self._credentialed_auth_enabled_provider(
+            matching_conf={"result_type": "json"}
+        )
         disable_providers({"myapi": provider, "extauth": ext}, self.plugins_manager)
         self.assertTrue(provider.enabled)
 
@@ -1267,10 +1271,11 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "need_auth": True,
                     "api_endpoint": "https://api.example.com",
                     "credentials": {},
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(
+        ext = self._credentialed_auth_enabled_provider(
             matching_url="https://api.example.com", with_credentials=False
         )
         disable_providers({"myapi": provider, "extauth": ext}, self.plugins_manager)
@@ -1288,10 +1293,11 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "type": "QueryStringSearch",
                     "need_auth": True,
                     "api_endpoint": "https://search.example.com/api",
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(
+        ext = self._credentialed_auth_enabled_provider(
             matching_url="https://search.example.com"
         )
         disable_providers({"mysearch": provider, "extauth": ext}, self.plugins_manager)
@@ -1307,10 +1313,13 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "need_auth": True,
                     "api_endpoint": "https://search.example.com/api",
                     "result_type": "json",
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(matching_conf={"result_type": "json"})
+        ext = self._credentialed_auth_enabled_provider(
+            matching_conf={"result_type": "json"}
+        )
         disable_providers({"mysearch": provider, "extauth": ext}, self.plugins_manager)
         self.assertTrue(provider.enabled)
 
@@ -1324,7 +1333,8 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "type": "QueryStringSearch",
                     "need_auth": True,
                     "api_endpoint": "https://search.example.com/api",
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
         disable_providers({"mysearch": provider}, self.plugins_manager)
@@ -1347,6 +1357,7 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "matching_url": "https://search.example.com",
                     "credentials": {"username": "foo"},
                 },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
         self.assertFalse(
@@ -1362,10 +1373,11 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
                     "type": "QueryStringSearch",
                     "need_auth": True,
                     "api_endpoint": "https://search.example.com/api",
-                }
+                },
+                "products": {"foo": {"bar": "baz"}},
             },
         )
-        ext = self._credentialed_auth_provider(
+        ext = self._credentialed_auth_enabled_provider(
             matching_url="https://search.example.com"
         )
         ext.enabled = False
@@ -1377,8 +1389,11 @@ class TestDisableProvidersExternalAuth(unittest.TestCase):
 
     def test_has_matching_external_auth_no_search_or_api_returns_false(self):
         """A provider with neither search nor api config has nothing to match."""
-        provider = self._provider("dlonly", {"download": {"type": "HTTPDownload"}})
-        ext = self._credentialed_auth_provider(
+        provider = self._provider(
+            "dlonly",
+            {"download": {"type": "HTTPDownload"}, "products": {"foo": {"bar": "baz"}}},
+        )
+        ext = self._credentialed_auth_enabled_provider(
             matching_url="https://anything.example.com"
         )
         self.assertFalse(

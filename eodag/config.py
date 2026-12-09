@@ -1731,6 +1731,21 @@ def disable_providers(
             )
             continue
 
+        # Disable providers that do not have product configured
+        if not getattr(conf, "products", None):
+            conf.enabled = False
+            reason = "provider has no product configured"
+            plugins_manager.disabled_providers_reasons[name] = {
+                "reason": reason,
+                "reason_type": "missing_products",
+            }
+            logger.info(
+                "%s: %s",
+                name,
+                reason,
+            )
+            continue
+
         # Disable providers that need auth but have no usable credentials
 
         # Api plugin with need_auth: credentials are usually embedded in the api

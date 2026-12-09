@@ -3506,7 +3506,7 @@ class TestCoreConfWithEnvVar(TestCoreBase):
             # only foo_provider in conf
             self.assertEqual(self.dag.providers.names, ["foo_provider"])
             self.assertEqual(
-                self.dag.providers["foo_provider"].search_config.api_endpoint,
+                self.dag.db.get_fb_config("foo_provider")["search"]["api_endpoint"],
                 "https://foo.bar/search",
             )
         finally:

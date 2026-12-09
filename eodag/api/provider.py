@@ -19,13 +19,10 @@ from __future__ import annotations
 import logging
 from collections import UserDict
 from textwrap import shorten
-from typing import TYPE_CHECKING, Any, Literal, TypedDict
+from typing import Any, Literal, TypedDict
 
 from eodag.utils.exceptions import UnsupportedProvider
 from eodag.utils.repr import dict_to_html_table, str_as_href
-
-if TYPE_CHECKING:
-    from eodag.config import ProviderConfig
 
 logger = logging.getLogger("eodag.provider")
 
@@ -36,6 +33,7 @@ class DisabledProviderReason(TypedDict):
     reason: str
     reason_type: Literal[
         "skipped_plugin",
+        "missing_products",
         "missing_credentials",
         "missing_auth_plugin",
         "missing_search_plugin",
@@ -217,7 +215,11 @@ class ProvidersDict(UserDict[str, Provider]):
                         if (title := v.metadata.get("description", None))
                         else ""
                     }
-                        {"'url': '" + str_as_href(url) + "'" if (url := v.metadata.get("url", None)) else ""}
+                        {
+                        "'url': '" + str_as_href(url) + "'"
+                        if (url := v.metadata.get("url", None))
+                        else ""
+                    }
                     )
                 </summary>
                     {v._repr_html_(embedded=True)}
