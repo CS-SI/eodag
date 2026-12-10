@@ -32,8 +32,6 @@ from typing import (
     Generator,
     Literal,
     Mapping,
-    Optional,
-    Union,
     cast,
     get_type_hints,
 )
@@ -1469,9 +1467,9 @@ def get_ext_collections_conf(
 
 
 def _get_whitelisted_configs(
-    configs: Mapping[str, Union[ProviderConfig, dict[str, Any]]],
-    whitelist: Optional[list[str]] = None,
-) -> Mapping[str, Union[ProviderConfig, dict[str, Any]]]:
+    configs: Mapping[str, ProviderConfig | dict[str, Any]],
+    whitelist: list[str] | None = None,
+) -> Mapping[str, ProviderConfig | dict[str, Any]]:
     """Filter configs according to the ``EODAG_PROVIDERS_WHITELIST`` env var.
 
     :param configs: A mapping of provider names to their configurations.
@@ -1516,8 +1514,8 @@ def _share_credentials(configs: dict[str, ProviderConfig]) -> None:
 
 def merge_provider_configs(
     configs: dict[str, ProviderConfig],
-    new_configs: Mapping[str, Union[ProviderConfig, dict[str, Any]]],
-    whitelist: Optional[list[str]] = None,
+    new_configs: Mapping[str, ProviderConfig | dict[str, Any]],
+    whitelist: list[str] | None = None,
 ) -> None:
     """Merge *new_configs* into *configs* in-place.
 
@@ -1566,8 +1564,8 @@ def merge_provider_configs(
 
 
 def build_provider_configs(
-    configs: Mapping[str, Union[ProviderConfig, dict[str, Any]]],
-    whitelist: Optional[list[str]] = None,
+    configs: Mapping[str, ProviderConfig | dict[str, Any]],
+    whitelist: list[str] | None = None,
 ) -> dict[str, ProviderConfig]:
     """Build a ``dict[str, ProviderConfig]`` from a configuration mapping.
 

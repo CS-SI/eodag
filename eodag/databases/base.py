@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any
 
 import shapely
 
@@ -168,11 +168,11 @@ def stac_sortby_to_order_by(sortby: list[dict[str, str]]) -> list[str]:
 
 def stac_search_to_where(
     cql2_json_to_sql: Callable[[dict[str, Any]], str],
-    geometry: Optional[Union[str, dict[str, float], BaseGeometry]] = None,
-    datetime: Optional[str] = None,
-    ids: Optional[list[str]] = None,
-    federation_backends: Optional[list[str]] = None,
-    cql2_json: Optional[dict[str, Any]] = None,
+    geometry: str | dict[str, float] | BaseGeometry | None = None,
+    datetime: str | None = None,
+    ids: list[str] | None = None,
+    federation_backends: list[str] | None = None,
+    cql2_json: dict[str, Any] | None = None,
 ) -> str:
     """Build the WHERE clause for a collections search query.
 
@@ -310,15 +310,15 @@ class Database(ABC):
     @abstractmethod
     def collections_search(
         self,
-        geometry: Optional[Union[str, dict[str, float], BaseGeometry]] = None,
-        datetime: Optional[str] = None,
-        limit: Optional[int] = None,
-        q: Optional[str] = None,
-        ids: Optional[list[str]] = None,
-        federation_backends: Optional[list[str]] = None,
-        cql2_text: Optional[str] = None,
-        cql2_json: Optional[dict[str, Any]] = None,
-        sortby: Optional[list[dict[str, str]]] = None,
+        geometry: str | dict[str, float] | BaseGeometry | None = None,
+        datetime: str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        ids: list[str] | None = None,
+        federation_backends: list[str] | None = None,
+        cql2_text: str | None = None,
+        cql2_json: dict[str, Any] | None = None,
+        sortby: list[dict[str, str]] | None = None,
         with_fbs_only: bool = True,
     ) -> tuple[list[dict[str, Any]], int]:
         """Search collections matching the given parameters.
@@ -333,11 +333,11 @@ class Database(ABC):
     @abstractmethod
     def get_federation_backends(
         self,
-        names: Optional[set[str]] = None,
-        collection: Optional[str] = None,
-        enabled: Optional[bool] = None,
-        fetchable: Optional[bool] = None,
-        limit: Optional[int] = None,
+        names: set[str] | None = None,
+        collection: str | None = None,
+        enabled: bool | None = None,
+        fetchable: bool | None = None,
+        limit: int | None = None,
     ) -> dict[str, dict[str, Any]]:
         """
         Get federation backends from the database
@@ -356,7 +356,7 @@ class Database(ABC):
         pass
 
     @abstractmethod
-    def restore_fbs(self, names: Optional[set[str]] = None) -> None:
+    def restore_fbs(self, names: set[str] | None = None) -> None:
         """Restore federation backends which have been disabled.
 
         This method will re-enable federation backends that have been previously disabled.

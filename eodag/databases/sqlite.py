@@ -20,10 +20,9 @@ from __future__ import annotations
 import logging
 import sqlite3
 import unicodedata
-from collections import defaultdict
 from collections.abc import Callable
 from sqlite3 import Connection
-from typing import TYPE_CHECKING, Any, Optional, Union, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import cql2
 import orjson
@@ -98,7 +97,7 @@ class SQLiteDatabase(Database):
         if self._con:
             self._con.close()
 
-    def _execute(self, sql: str, parameters: Optional[_Parameters] = None) -> Cursor:
+    def _execute(self, sql: str, parameters: _Parameters | None = None) -> Cursor:
         """Return the cursor from a SQLite query ``execute()`` and rollback the connection if the query failed
 
         :param sql: A single SQL statement
@@ -391,9 +390,7 @@ class SQLiteDatabase(Database):
                 ):
                     topics_cfg["download"] = products_download_cfg
             # check
-            tmp: dict[str, dict[str, Any]] = defaultdict(
-                lambda: {topic: None for topic in topics_cfg}
-            )
+            tmp: dict[str, dict[str, Any]] = {}
 
             for topic, products_cfg in topics_cfg.items():
                 for coll_id, cfg in products_cfg.items():
@@ -409,7 +406,9 @@ class SQLiteDatabase(Database):
                             )
                         )
 
-                    tmp[coll_id][topic] = cfg
+                    tmp.setdefault(coll_id, {topic: None for topic in topics_cfg})[
+                        topic
+                    ] = cfg
 
             for coll_id, cfg in tmp.items():
                 coll_fb_configs.append((coll_id, config.name, cfg))
@@ -429,7 +428,7 @@ class SQLiteDatabase(Database):
             self._upsert_collections_federation_backends(coll_fb_configs)
             self._refresh_collections_denorm(sorted(changed_fbs))
 
-    def restore_fbs(self, names: Optional[set[str]] = None) -> None:
+    def restore_fbs(self, names: set[str] | None = None) -> None:
         """Restore federation backends which have been disabled.
 
         This method will re-enable federation backends that have been previously disabled.
@@ -474,15 +473,15 @@ class SQLiteDatabase(Database):
 
     def collections_search(
         self,
-        geometry: Optional[Union[str, dict[str, float], BaseGeometry]] = None,
-        datetime: Optional[str] = None,
-        limit: Optional[int] = None,
-        q: Optional[str] = None,
-        ids: Optional[list[str]] = None,
-        federation_backends: Optional[list[str]] = None,
-        cql2_text: Optional[str] = None,
-        cql2_json: Optional[dict[str, Any]] = None,
-        sortby: Optional[list[dict[str, str]]] = None,
+        geometry: str | dict[str, float] | BaseGeometry | None = None,
+        datetime: str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        ids: list[str] | None = None,
+        federation_backends: list[str] | None = None,
+        cql2_text: str | None = None,
+        cql2_json: dict[str, Any] | None = None,
+        sortby: list[dict[str, str]] | None = None,
         with_fbs_only: bool = True,
     ) -> tuple[list[dict[str, Any]], int]:
         """Search collections matching the given parameters.
@@ -567,11 +566,11 @@ class SQLiteDatabase(Database):
 
     def get_federation_backends(
         self,
-        names: Optional[set[str]] = None,
-        collection: Optional[str] = None,
-        enabled: Optional[bool] = None,
-        fetchable: Optional[bool] = None,
-        limit: Optional[int] = None,
+        names: set[str] | None = None,
+        collection: str | None = None,
+        enabled: bool | None = None,
+        fetchable: bool | None = None,
+        limit: int | None = None,
     ) -> dict[str, dict[str, Any]]:
         """Return federation backends according to filters.
 

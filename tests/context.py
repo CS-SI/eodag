@@ -23,7 +23,6 @@ isort:skip_file
 # ruff: noqa
 import os
 import sys
-from typing import Optional, Union
 from unittest import mock
 
 from eodag import EODataAccessGateway, api, config, setup_logging
@@ -159,7 +158,7 @@ from usgs.api import TMPFILE as USGS_TMPFILE
 from usgs.api import USGSAuthExpiredError, USGSError
 
 
-def make_plugins_manager(providers: Optional[dict[str, ProviderConfig]] = None):
+def make_plugins_manager(providers: dict[str, ProviderConfig] | None = None):
     """Test helper: build a :class:`PluginManager` backed by an in-memory
     SQLite database, optionally pre-populated with the given providers.
 

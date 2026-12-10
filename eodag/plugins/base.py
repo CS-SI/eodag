@@ -53,7 +53,9 @@ class EODAGPluginMount(type):
         try:
             return cls._plugins_registry[name]
         except KeyError:
-            raise PluginNotFoundError(f"{name!r} not found in {cls.__name__} plugins")
+            raise PluginNotFoundError(
+                f"{name!r} not found in {cls.__name__} plugins"
+            ) from None
 
 
 class PluginTopic(metaclass=EODAGPluginMount):

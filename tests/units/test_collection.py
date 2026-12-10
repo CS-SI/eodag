@@ -296,8 +296,9 @@ class TestCollectionModel(unittest.TestCase):
         # TODO: when some fields of the model will allow it, add tests of fields whose annotation is "list[str]"
 
     def test_collection_string_fields_stay_string(self):
-        """Fields with str or Optional[str] annotation must keep their string value
-        and not be converted to a list, unlike fields with list[str] or Optional[list[str]] annotation.
+        """Fields with a string (str) or an optional string (str | None) annotation must keep
+        their string valueand not be converted to a list, unlike fields with a list of strings
+        (list[str]) or an optional list of strings (list[str] | None) annotation.
         """
         # verify sci_doi is an optional string field in the model
         self.assertEqual(Collection.model_fields["sci_doi"].annotation, str | None)
@@ -718,6 +719,7 @@ class TestCollectionModel(unittest.TestCase):
             first_serialization["stac_extensions"],
             second_serialization["stac_extensions"],
         )
+
 
 class TestCollection(unittest.TestCase):
     @classmethod

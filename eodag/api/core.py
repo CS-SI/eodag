@@ -139,7 +139,7 @@ class EODataAccessGateway:
         user_conf_file_path: str | None = None,
         locations_conf_path: str | None = None,
         settings: EODAGSettings | None = None,
-        db: Optional[Database] = None,
+        db: Database | None = None,
     ) -> None:
         if user_conf_file_path is not None:
             warnings.warn(
@@ -222,11 +222,11 @@ class EODataAccessGateway:
 
     def get_providers(
         self,
-        names: Optional[list[str]] = None,
-        collection: Optional[str] = None,
-        enabled: Optional[bool] = None,
-        fetchable: Optional[bool] = None,
-        limit: Optional[int] = None,
+        names: list[str] | None = None,
+        collection: str | None = None,
+        enabled: bool | None = None,
+        fetchable: bool | None = None,
+        limit: int | None = None,
     ) -> ProvidersDict:
         """List providers from the database, with optional filters, in a
         :class:`~eodag.api.provider.ProvidersDict` instance.
@@ -449,15 +449,15 @@ class EODataAccessGateway:
 
     def list_collections(
         self,
-        geometry: Optional[Union[BaseGeometry, dict[str, Any], str]] = None,
-        datetime: Optional[Union[dt.datetime, str]] = None,
-        limit: Optional[int] = None,
-        q: Optional[str] = None,
-        ids: Optional[list[str]] = None,
-        providers: Optional[list[str]] = None,
-        cql2_text: Optional[str] = None,
-        cql2_json: Optional[dict[str, Any]] = None,
-        sortby: Optional[list[dict[str, str]]] = None,
+        geometry: BaseGeometry | dict[str, Any] | str | None = None,
+        datetime: dt.datetime | str | None = None,
+        limit: int | None = None,
+        q: str | None = None,
+        ids: list[str] | None = None,
+        providers: list[str] | None = None,
+        cql2_text: str | None = None,
+        cql2_json: dict[str, Any] | None = None,
+        sortby: list[dict[str, str]] | None = None,
     ) -> CollectionsList:
         """Search and list collections matching the given filters.
 
@@ -501,7 +501,7 @@ class EODataAccessGateway:
                 sortby=sortby,
             )
         except ValueError as e:
-            raise ValidationError(f"Invalid input for listing collections: {e}")
+            raise ValidationError(f"Invalid input for listing collections: {e}") from e
 
         return CollectionsList(
             [Collection.create_with_dag(dag=self, **c) for c in collections],
@@ -987,7 +987,7 @@ class EODataAccessGateway:
     def _build_collections_filter(
         self,
         properties: dict[str, Any],
-        free_text: Optional[str] = None,
+        free_text: str | None = None,
         intersect: bool = False,
     ) -> dict[str, Any]:
         """Build the keyword arguments to pass to :meth:`list_collections` from a
@@ -1035,7 +1035,7 @@ class EODataAccessGateway:
             q_terms.append(value)
 
         # Build datetime string from start_date / end_date
-        datetime: Optional[str] = None
+        datetime: str | None = None
         start_date = properties.get("start_date")
         end_date = properties.get("end_date")
         if start_date and end_date:

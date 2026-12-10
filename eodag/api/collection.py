@@ -74,11 +74,11 @@ class Link(StacBaseModel):
 
     href: str = Field(..., alias="href", min_length=1)
     rel: str = Field(..., alias="rel", min_length=1)
-    type: Optional[str] = None
-    title: Optional[str] = None
+    type: str | None = None
+    title: str | None = None
 
     # Label extension
-    label: Optional[str] = Field(default=None, alias="label:assets")
+    label: str | None = Field(default=None, alias="label:assets")
     model_config = ConfigDict(use_enum_values=True, extra="allow")
 
     def resolve(self, base_url: str) -> None:
@@ -140,7 +140,7 @@ class Collection(StacCollection):
     # but which can be used at the root of a STAC collection instance
     # They must be explicitly added to the class attribute ``__stac_fields__``
     # to be kept at the root of the collection instance
-    federation_backends: Optional[list[str]] = Field(
+    federation_backends: list[str] | None = Field(
         default=None, alias="federation:backends"
     )
     sci_doi: str | None = Field(default=None, alias="sci:doi")
@@ -771,7 +771,7 @@ class CollectionsList(UserList[Collection]):
     """
 
     def __init__(
-        self, collections: list[Collection], number_matched: Optional[int] = None
+        self, collections: list[Collection], number_matched: int | None = None
     ) -> None:
         super().__init__(collections)
         self.number_matched = number_matched
@@ -820,7 +820,7 @@ class CollectionsList(UserList[Collection]):
         """Get the list of collection IDs."""
         return [col.id for col in self]
 
-    def get(self, collection: str) -> Optional[Collection]:
+    def get(self, collection: str) -> Collection | None:
         """
         Get an instance of :class:`~eodag.api.collection.Collection`.
 
