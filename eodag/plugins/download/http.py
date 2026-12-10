@@ -1458,7 +1458,7 @@ class HTTPDownload(Download):
             and e.response.status_code == 404
             and is_single_asset
         ):
-            raise NotAvailableError("Asset {asset['href'] not found.}")
+            raise NotAvailableError(f"Asset {asset['href']} not found.")
         raise DownloadError(e)
 
     def _get_asset_sizes(
