@@ -1236,13 +1236,45 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         self.product.assets.clear()
         self.product.assets.update({"foo": {"href": "http://somewhere/something"}})
         self.product.assets.update({"bar": {"href": "http://somewhere/anotherthing"}})
-        res = MockResponse({"a": "a"}, 429)
-        mock_requests_get.side_effect = res
+        mock_requests_get.return_value = MockResponse({"a": "a"}, 429, headers={})
         mock_requests_head.return_value.headers = CaseInsensitiveDict(
             {"Content-Disposition": ""}
         )
-        with self.assertRaises(QuotaExceededError):
-            plugin.download(self.product, output_dir=self.output_dir)
+        with mock.patch("eodag.plugins.download.http.sleep"):
+            with self.assertRaises(QuotaExceededError):
+                plugin.download(self.product, output_dir=self.output_dir)
+
+    @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
+    @responses.activate
+    def test_plugins_download_http_assets_retries_too_many_requests(
+        self, mock_asset_size
+    ):
+        """HTTPDownload.download() must retry an asset download after a 429."""
+        plugin = self.get_download_plugin(self.product)
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.properties["id"] = "someproduct"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": "http://somewhere/something"}})
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            status=429,
+            headers={"Retry-After": "2"},
+        )
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            body=b"some content",
+            status=200,
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            path = plugin.download(self.product, output_dir=self.output_dir)
+
+        self.assertEqual(len(responses.calls), 2)
+        sleep_mock.assert_called_once_with(2)
+        with open(os.path.join(path, "something"), "rb") as fh:
+            self.assertEqual(fh.read(), b"some content")
 
     def test_plugins_download_http_stream_dict_misconfigured(self):
         """HTTPDownload.stream_download() must raise an error if misconfigured."""
