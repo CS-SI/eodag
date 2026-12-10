@@ -163,3 +163,13 @@ class TestSearchStacStatic(unittest.TestCase):
         )
         self.assertEqual(len(search_result), 1)
         self.assertEqual(search_result.number_matched, 1)
+
+        # the requested value is a maximum: it is included
+        search_result = self.dag.search(
+            provider=self.static_stac_provider,
+            count=True,
+            validate=False,
+            **{"eo:cloud_cover": 0},
+        )
+        self.assertEqual(len(search_result), 1)
+        self.assertEqual(search_result[0].properties["eo:cloud_cover"], 0)
