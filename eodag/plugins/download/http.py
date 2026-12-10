@@ -188,21 +188,6 @@ class HTTPDownload(Download):
                 self._order_request
             )(asset, auth)
 
-        :param product: The EO product
-        :param assets: The assets to order
-        :param auth: (optional) authenticated object
-        :param wait: Wait time in minutes between two order status check
-        :param timeout: Maximum time in minutes before stop checking order status
-        """
-        for asset in assets:
-            if asset.get("order:status", ONLINE_STATUS) == ONLINE_STATUS or not (
-                "eodag:order_link" in asset or asset.get("eodag:status_link")
-            ):
-                continue
-            self._order_download_retry(product, wait, timeout, asset)(
-                self._order_request
-            )(asset, auth)
-
     def _order(
         self,
         asset: Asset,

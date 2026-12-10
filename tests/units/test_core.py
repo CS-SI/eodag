@@ -3012,8 +3012,12 @@ class TestCore(TestCoreBase):
                 self.assertIn("collection", queryables)
 
         # Distinct S3 endpoints must not share credentials with each other
-        creodias_s3_auth = self.dag._providers["creodias_s3"].config.auth
-        cop_dataspace_s3_auth = self.dag._providers["cop_dataspace_s3"].config.auth
+        creodias_s3_auth = ProviderConfig.from_mapping(
+            self.dag.db.get_fb_config("creodias_s3")
+        ).auth
+        cop_dataspace_s3_auth = ProviderConfig.from_mapping(
+            self.dag.db.get_fb_config("cop_dataspace_s3")
+        ).auth
         self.assertFalse(creodias_s3_auth.matches_target_auth(cop_dataspace_s3_auth))
         self.assertFalse(cop_dataspace_s3_auth.matches_target_auth(creodias_s3_auth))
 

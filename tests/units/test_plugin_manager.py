@@ -50,7 +50,6 @@ class TestPluginManager(unittest.TestCase):
         )
         cls.manager = make_plugins_manager(cls.providers)
 
-
     def test_s3_provider_credentials_are_not_shared_across_endpoints(self):
         """S3 credentials are only shared by providers with the same endpoint."""
         endpoints = {
@@ -80,13 +79,13 @@ class TestPluginManager(unittest.TestCase):
                 }
                 configs[source_provider]["auth"]["credentials"] = credentials
 
-                providers = ProvidersDict.from_configs(configs)
+                providers = build_provider_configs(configs)
 
                 self.assertEqual(
-                    providers[source_provider].config.auth.credentials, credentials
+                    providers[source_provider].auth.credentials, credentials
                 )
                 self.assertFalse(
-                    getattr(providers[target_provider].config.auth, "credentials", {})
+                    getattr(providers[target_provider].auth, "credentials", {})
                 )
 
     def test_get_skipped_plugin_messages(self):
