@@ -40,6 +40,7 @@ dependencies = [
     # Enforce a secure CA bundle for requests and pyproj (GHSA-6q48-6c7w-9gw2).
     "certifi >= 2026.10.19",
     "click >= 8.1.8",
+    "cql2 < 0.6.0",
     "geojson >= 2.5.0",
     "jsonpath-ng != 1.8.0, >= 1.6.0",
     "lxml >= 4.6.5",
