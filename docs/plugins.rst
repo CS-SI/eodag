@@ -135,7 +135,7 @@ packages or modules, with eodag's specific entry points that will be looked at b
 runtime. These entry points are: ``eodag.plugins.{topic}``, with possible values for ``topic`` being ``api``, ``search``,
 ``crunch``, ``auth`` and ``download``.
 
-All you have to do to create eodag plugins is start a new Python project, add eodag as a dependancy to your project,
+All you have to do to create eodag plugins is start a new Python project, add eodag as a dependency to your project,
 and then create the plugin type you want in Python module(s) by importing its base class from ``eodag.plugins.{topic}.base``
 and subclassing it. Here is an example for an :class:`~eodag.plugins.apis.base.Api` plugin class located in a module
 named ``your_package.your_module``:
