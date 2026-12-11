@@ -2861,6 +2861,56 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                     self.assertTrue(zipfile.is_zipfile(result))
                     self.assertFalse(os.path.exists(product_path))
 
+    def test_plugins_download_aws_chunk_local_paths(self):
+        """Chunk keys must map to local paths, without common prefix if flattened."""
+        plugin = self.get_download_plugin(self.product)
+        auth_plugin = self.get_auth_plugin(plugin, self.product)
+        self.product.downloader_auth = auth_plugin
+        keys = ["path/to/some/product/file1.tif", "path/to/some/product/sub/file2.tif"]
+
+        def download_file(key, dest, **kwargs):
+            Path(dest).touch()
+
+        for flatten_top_dirs, expected_rel_paths in (
+            (True, [["file1.tif"], ["sub", "file2.tif"]]),
+            (False, [key.split("/") for key in keys]),
+        ):
+            chunks = set()
+            for key in keys:
+                chunk = mock.Mock(key=key, bucket_name="somebucket", size=1)
+                chunk.Bucket.return_value.download_file.side_effect = download_file
+                chunks.add(chunk)
+            with (
+                self.subTest(flatten_top_dirs=flatten_top_dirs),
+                TemporaryDirectory(dir=self.output_dir) as output_dir,
+                mock.patch.dict(
+                    plugin.config.products,
+                    {
+                        self.product.collection: {
+                            "build_safe": False,
+                            "flatten_top_dirs": flatten_top_dirs,
+                        }
+                    },
+                ),
+                mock.patch.object(auth_plugin, "authenticate_objects", return_value={}),
+                mock.patch.object(plugin, "_get_unique_products", return_value=chunks),
+            ):
+                product_path = plugin.download(self.product, output_dir=output_dir)
+
+                expected_paths = [
+                    os.path.join(product_path, *rel_path)
+                    for rel_path in expected_rel_paths
+                ]
+                self.assertCountEqual(
+                    [
+                        c.Bucket.return_value.download_file.call_args.args[1]
+                        for c in chunks
+                    ],
+                    expected_paths,
+                )
+                for path in expected_paths:
+                    self.assertTrue(os.path.isfile(path))
+
     def test_plugins_download_aws_extract_multiple_archives(self):
         """Multiple archives must keep separate extraction directories."""
         plugin = self.get_download_plugin(self.product)
@@ -3654,3 +3704,48 @@ class TestDownloadPluginCreodiasS3(BaseDownloadPluginTest):
         self.assertEqual(mock_finalize_s2_safe_product.call_count, 0)
         self.assertEqual(mock_check_manifest_file_list.call_count, 0)
         self.assertEqual(mock_flatten_top_directories.call_count, 1)
+
+    def test_plugins_download_creodias_s3_without_key_prefix_dirs(self):
+        """Chunks must be written in the product directory without their key prefix.
+
+        Sentinel-3 keys end with the product title, which also names the product
+        directory. Recreating whole keys below it before flattening made paths longer
+        than Windows MAX_PATH, and ``os.makedirs`` raised ``WinError 3`` (#1407).
+        """
+        title = (
+            "S3B_OL_2_LFR____20230101T074319_20230101T074619_20230101T094239_"
+            "0179_074_263_2700_PS2_O_NR_002.SEN3"
+        )
+        prefix = f"Sentinel-3/OLCI/OL_2_LFR/2023/01/01/{title}"
+        product = EOProduct(
+            "creodias_s3",
+            dict(geometry="POINT (0 0)", title=title, id=title),
+            collection="S3_OLCI_L2LFR",
+        )
+        product.location = product.remote_location = f"s3://eodata/{prefix}"
+        plugin = self.get_download_plugin(product)
+        auth_plugin = self.get_auth_plugin(associated_plugin=plugin, product=product)
+        product.downloader_auth = auth_plugin
+
+        def download_file(key, dest, **kwargs):
+            Path(dest).touch()
+
+        filenames = ["Oa01_reflectance.nc", "xfdumanifest.xml"]
+        chunks = set()
+        for filename in filenames:
+            chunk = mock.Mock(key=f"{prefix}/{filename}", bucket_name="eodata", size=1)
+            chunk.Bucket.return_value.download_file.side_effect = download_file
+            chunks.add(chunk)
+
+        with (
+            mock.patch.object(auth_plugin, "authenticate_objects", return_value={}),
+            mock.patch.object(plugin, "_get_unique_products", return_value=chunks),
+        ):
+            product_path = plugin.download(product, output_dir=self.output_dir)
+
+        self.assertEqual(product_path, os.path.join(self.output_dir, title))
+        self.assertCountEqual(
+            [c.Bucket.return_value.download_file.call_args.args[1] for c in chunks],
+            [os.path.join(product_path, filename) for filename in filenames],
+        )
+        self.assertCountEqual(os.listdir(product_path), filenames)

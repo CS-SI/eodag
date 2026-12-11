@@ -372,6 +372,17 @@ class AwsDownload(Download):
             if archive_ext:
                 single_archive_path = product_local_path + archive_ext
 
+        # Directories of the S3 key prefix shared by all chunks would be flattened
+        # afterwards. Do not create them: whole keys below product_local_path may
+        # exceed Windows MAX_PATH (#1407).
+        common_key_prefix = ""
+        if not build_safe and flatten_top_dirs:
+            common_key_prefix = os.path.commonprefix(
+                [chunk.key for chunk in unique_product_chunks]
+            )
+            # keep whole directories only
+            common_key_prefix = common_key_prefix[: common_key_prefix.rfind("/") + 1]
+
         total_size = sum([p.size for p in unique_product_chunks]) or None
 
         # download
@@ -391,8 +402,10 @@ class AwsDownload(Download):
                     logger.warning(e)
                     return
 
+                # chunk_rel_path uses "/" separators whatever the OS
                 chunk_abs_path = single_archive_path or os.path.join(
-                    product_local_path, chunk_rel_path
+                    product_local_path,
+                    *chunk_rel_path.removeprefix(common_key_prefix).split("/"),
                 )
                 chunk_abs_path_dir = os.path.dirname(chunk_abs_path)
                 os.makedirs(chunk_abs_path_dir, exist_ok=True)
