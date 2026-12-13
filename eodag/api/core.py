@@ -1012,7 +1012,7 @@ class EODataAccessGateway:
 
         # free-text query is used as-is
         if free_text:
-            q_terms.append(str(free_text))
+            q_terms.append(free_text)
 
         # values feeding the free-text query (STAC-style keys)
         for key in (
@@ -2028,7 +2028,9 @@ class EODataAccessGateway:
         # write collection(s)
         if search_result._dag is None:
             return filename
-        collections = set(p.collection for p in search_result)
+        collections = set(
+            p.collection for p in search_result if p.collection is not None
+        )
         existing_collections = search_result._dag.list_collections(
             ids=list(collections)
         )

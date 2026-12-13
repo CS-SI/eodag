@@ -128,7 +128,7 @@ def _make_evaluator(postfix_expr: list[str]) -> Callable[[dict[str, str]], bool]
 
     def evaluate(entry: dict[str, str]) -> bool:
         stack: list[bool] = []
-        text = " ".join(str(v) for v in entry.values()).lower()
+        text = " ".join(v for v in entry.values()).lower()
 
         for token in postfix_expr:
             if token == "AND":

@@ -351,6 +351,7 @@ class Collection(StacCollection):
                         type=PydanticCustomError("extra_forbidden", msg),
                         loc=("summaries", prop),
                         input=data["summaries"][prop],
+                        ctx={},
                     )
                     errors.append(error)
                     continue
@@ -412,11 +413,14 @@ class Collection(StacCollection):
 
             # raise an error if its value is nor null nor the default value
             if v != default:
-                msg = f"Input is fixed to its default value: {default}"
+                msg_template = "Input is fixed to its default value: {default}"
                 error = InitErrorDetails(
-                    type=PydanticCustomError("value_error", msg),
+                    type=PydanticCustomError(
+                        "value_error", msg_template, {"default": default}
+                    ),
                     loc=(field,),
                     input=data[field],
+                    ctx={},
                 )
                 errors.append(error)
 

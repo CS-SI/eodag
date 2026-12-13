@@ -721,7 +721,7 @@ def _convert_collection(coll_bytes: bytes) -> dict[str, Any]:
     return data
 
 
-def _adapt_dict(data: dict[str, Any]) -> str:
+def _adapt_dict(data: dict[str, Any]) -> bytes | str:
     """An adapter to automatically convert from a dictionary to an
     SQLite-compatible type (here a string) when injected to queries
     """
@@ -742,9 +742,7 @@ def _strip_accents(text: str | None) -> str | None:
     if text is None:
         return None
     return "".join(
-        c
-        for c in unicodedata.normalize("NFD", str(text))
-        if unicodedata.category(c) != "Mn"
+        c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn"
     )
 
 
