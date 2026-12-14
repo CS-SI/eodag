@@ -269,12 +269,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
         """stac_search_to_where filters by public and internal ids."""
         db = _make_memory_db(COLLECTIONS)
         try:
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 ids=["ONE", "THREE"],
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE", "THREE"])
@@ -285,12 +286,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
         """stac_search_to_where filters collections matching an instant."""
         db = _make_memory_db(COLLECTIONS)
         try:
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 datetime="2021-06-01T00:00:00Z",
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE", "TWO"])
@@ -301,12 +303,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
         """stac_search_to_where filters collections overlapping an interval."""
         db = _make_memory_db(COLLECTIONS)
         try:
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 datetime="2021-06-01T00:00:00Z/2022-06-01T00:00:00Z",
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE", "THREE", "TWO"])
@@ -317,12 +320,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
         """stac_search_to_where filters collections intersecting a geometry."""
         db = _make_memory_db(COLLECTIONS)
         try:
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 geometry=box(5.0, 5.0, 25.0, 25.0),
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE", "TWO"])
@@ -342,12 +346,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
                 ],
             )
 
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 federation_backends=["backend_a"],
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE"])
@@ -358,12 +363,13 @@ class TestDatabaseBaseMethods(unittest.TestCase):
         """stac_search_to_where includes caller-provided CQL2 JSON."""
         db = _make_memory_db(COLLECTIONS)
         try:
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 cql2_json=_cmp("=", "id", "TWO"),
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["TWO"])
@@ -383,7 +389,7 @@ class TestDatabaseBaseMethods(unittest.TestCase):
                 ],
             )
 
-            where = stac_search_to_where(
+            where, params = stac_search_to_where(
                 cql2_json_to_sql,
                 geometry=box(-5.0, -5.0, 35.0, 35.0),
                 datetime="2020-01-01T00:00:00Z/2021-12-31T23:59:59Z",
@@ -392,7 +398,8 @@ class TestDatabaseBaseMethods(unittest.TestCase):
                 cql2_json=_cmp("<>", "id", "THREE"),
             )
             rows = db._execute(
-                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id"
+                f"SELECT c.id FROM collections c WHERE {where} ORDER BY c.id",
+                params,
             ).fetchall()
 
             self.assertEqual([r["id"] for r in rows], ["ONE", "TWO"])

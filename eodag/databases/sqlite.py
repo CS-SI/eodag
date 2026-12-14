@@ -497,7 +497,7 @@ class SQLiteDatabase(Database):
         if cql2_text:
             cql2_json = cql2.parse_text(cql2_text).to_json()
 
-        where = stac_search_to_where(
+        where_result = stac_search_to_where(
             cql2_json_to_sql,
             geometry,
             datetime,
@@ -505,6 +505,10 @@ class SQLiteDatabase(Database):
             federation_backends,
             cql2_json,
         )
+        if isinstance(where_result, tuple):
+            where, where_params = where_result
+        else:
+            where, where_params = where_result, []
 
         from_clause = "FROM collections c"
         where_parts = (
@@ -516,7 +520,7 @@ class SQLiteDatabase(Database):
             if with_fbs_only
             else [where]
         )
-        params: list[Any] = []
+        params: list[Any] = list(where_params)
         order_terms: list[str] = []
         select_score = ""
 

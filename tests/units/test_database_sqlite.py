@@ -44,7 +44,7 @@ from eodag.databases.sqlite import (
     create_federation_backends_table,
     register_custom_functions,
 )
-from eodag.databases.sqlite_cql2 import cql2_json_to_sql
+from eodag.databases.sqlite_cql2 import compile_node, cql2_json_to_sql
 from eodag.databases.sqlite_fts import stac_q_to_fts5
 
 
@@ -270,13 +270,32 @@ class TestCQL2JsonToSql(unittest.TestCase):
         expected_where: str | None = None,
     ) -> str:
         """Assert the WHERE clause and query results."""
-        where_sql = cql2_json_to_sql(cql2_json)
+        where_sql, params = cql2_json_to_sql(cql2_json)
 
         if expected_where is not None:
-            self.assertEqual(_norm(where_sql), _norm(expected_where))
+            rendered_parts = where_sql.split("?")
+            self.assertEqual(len(rendered_parts) - 1, len(params))
+            rendered = rendered_parts[0]
+            for part, param in zip(rendered_parts[1:], params, strict=True):
+                if isinstance(param, str):
+                    rendered_param = "'" + param.replace("'", "''") + "'"
+                elif param is None:
+                    rendered_param = "NULL"
+                elif param is True:
+                    rendered_param = "1"
+                elif param is False:
+                    rendered_param = "0"
+                else:
+                    rendered_param = str(param)
+                rendered += rendered_param + part
+            self.assertEqual(
+                _norm(rendered.replace("(", "").replace(")", "")),
+                _norm(expected_where.replace("(", "").replace(")", "")),
+            )
 
         rows = self.conn.execute(
-            f"SELECT id FROM collections WHERE {where_sql} ORDER BY id"
+            f"SELECT id FROM collections WHERE {where_sql} ORDER BY id",
+            params,
         ).fetchall()
         self.assertSetEqual({r[0] for r in rows}, set(expected_ids))
 
@@ -331,8 +350,41 @@ class TestCQL2JsonToSql(unittest.TestCase):
         self.assert_filter(
             {"op": "isNull", "args": [{"property": "license"}]},
             ["FOUR"],
-            "json_extract(content, '$.license') IS NULL",
+            "json_extract(content, '$.\"license\"') IS NULL",
         )
+
+    def test_compiler_binds_literals_and_matches_exact_unknown_property_keys(self):
+        """Literals and arbitrary JSON property names are bound, not interpolated."""
+        property_name = "a:b"
+        literal = "x' OR 1 = 1 --"
+        sql, params = cql2_json_to_sql(_cmp("=", property_name, literal))
+
+        self.assertIn("(json_extract(content, ?)", sql)
+        self.assertNotIn(property_name, sql)
+        self.assertNotIn(literal, sql)
+        self.assertEqual(params, [f'$."{property_name}"', literal])
+
+        con = sqlite3.connect(":memory:")
+        try:
+            con.execute("CREATE TABLE collections (content TEXT)")
+            con.execute(
+                "INSERT INTO collections VALUES (?)",
+                (orjson.dumps({property_name: literal, "a": {"b": literal}}).decode(),),
+            )
+            matching = con.execute(
+                f"SELECT 1 FROM collections WHERE {sql}",
+                params,
+            ).fetchall()
+            self.assertEqual(matching, [(1,)])
+        finally:
+            con.close()
+
+    def test_compiler_rejects_invalid_property_names(self):
+        """Property nodes must have a nonempty name without NUL characters."""
+        for property_name in ("", "bad\x00name"):
+            with self.subTest(property_name=property_name):
+                with self.assertRaises(ValueError):
+                    compile_node({"property": property_name})
 
     def test_a1_basic_logical(self):
         """A.1 - and, or, not."""
@@ -456,28 +508,28 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "eq_no_accents",
                 _accenti_cmp("=", "description", "Region de Chisinau"),
                 ["THREE"],
-                "strip_accents(json_extract(content, '$.description'))"
+                "strip_accents((json_extract(content, '$.\"description\")')"
                 " = strip_accents('Region de Chisinau')",
             ),
             (
                 "eq_with_accents",
                 _accenti_cmp("=", "description", "Région de Chișinău"),
                 ["THREE"],
-                "strip_accents(json_extract(content, '$.description'))"
+                "strip_accents((json_extract(content, '$.\"description\")')"
                 " = strip_accents('Région de Chișinău')",
             ),
             (
                 "like_no_accents",
                 _accenti_cmp("like", "description", "Region%"),
                 ["THREE"],
-                "strip_accents(json_extract(content, '$.description'))"
+                "strip_accents((json_extract(content, '$.\"description\")')"
                 " LIKE strip_accents('Region%')",
             ),
             (
                 "like_with_accents",
                 _accenti_cmp("like", "description", "Région%"),
                 ["THREE"],
-                "strip_accents(json_extract(content, '$.description'))"
+                "strip_accents((json_extract(content, '$.\"description\")')"
                 " LIKE strip_accents('Région%')",
             ),
         ]
@@ -600,7 +652,7 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "vs_json",
                 _prop_prop("<>", "id", "license"),
                 ["ONE", "THREE", "TWO"],
-                "id <> json_extract(content, '$.license')",
+                "id <> json_extract(content, '$.\"license\"')",
             ),
         ]
         for name, cql2_json, ids, where in cases:
