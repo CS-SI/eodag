@@ -3763,6 +3763,19 @@ class TestCoreSearch(TestCoreBase):
         finally:
             self.dag.set_preferred_provider(prev_fav_provider)
 
+    def test__prepare_search_meteoblue_generic_collection_with_prefixed_queries(self):
+        queries = [{"domain": "NEMSGLOBAL"}]
+        for param in ("queries", "meteoblue:queries", "meteoblue_queries"):
+            with self.subTest(param=param):
+                search_plugins, prepared_search = self.dag._prepare_search(
+                    provider="meteoblue", **{param: queries}
+                )
+                self.assertEqual(prepared_search[param], queries)
+                self.assertEqual(
+                    search_plugins[0].config.collection_config["collection"],
+                    "NEMSGLOBAL",
+                )
+
     def test__prepare_search_cop_dataspace_plugins_product_available(self):
         """_prepare_search must return the search plugins when collection is defined"""
         prev_fav_provider = self.dag.get_preferred_provider()[0]
