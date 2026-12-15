@@ -1788,8 +1788,15 @@ class EODataAccessGateway:
         # Add collections_config to plugin config. This dict contains product
         # type metadata that will also be stored in each product's properties.
         for search_plugin in search_plugins:
-            if collection is not None:
-                self._attach_collection_config(search_plugin, collection)
+            collection_for_config = collection
+            if collection_for_config is None:
+                collection_for_config = search_plugin.get_generic_provider_collection(
+                    kwargs
+                )
+                if not collection_for_config:
+                    continue
+
+            self._attach_collection_config(search_plugin, collection_for_config)
 
         return search_plugins, kwargs
 

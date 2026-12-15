@@ -595,7 +595,7 @@ class ECMWFSearch(PostJsonSearch):
         """
         collection = kwargs.pop("collection")
 
-        col_config = self.get_collection_def_params(collection)
+        col_config = self.get_collection_def_params(collection, kwargs)
 
         default_values = deepcopy(col_config)
         default_values.pop("metadata_mapping", None)

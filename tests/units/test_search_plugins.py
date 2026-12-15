@@ -122,6 +122,25 @@ class BaseSearchPluginTest(unittest.TestCase):
     def get_auth_plugin(self, search_plugin):
         return self.plugins_manager.get_auth_plugin(search_plugin)
 
+    def test_get_generic_provider_collection(self):
+        search_plugin = self.get_search_plugin(provider="creodias")
+        for config, expected in (
+            ({"_collection": "provider-{dataset}"}, "provider-example"),
+            ({"_collection": ""}, ""),
+            ({"_collection": 42}, None),
+            ({}, None),
+        ):
+            with self.subTest(config=config):
+                with mock.patch.object(
+                    search_plugin.config, "products", {GENERIC_COLLECTION: config}
+                ):
+                    self.assertEqual(
+                        search_plugin.get_generic_provider_collection(
+                            {"dataset": "example"}
+                        ),
+                        expected,
+                    )
+
     def test_creodias_generic_collection_empty_id_suffix(self):
         search_plugin = self.get_search_plugin(provider="creodias")
         search_plugin.config.products[GENERIC_COLLECTION].update(
