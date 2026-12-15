@@ -3763,6 +3763,55 @@ class TestCoreSearch(TestCoreBase):
         finally:
             self.dag.set_preferred_provider(prev_fav_provider)
 
+    def test__prepare_search_meteoblue_generic_collection_with_prefixed_queries(self):
+        """Resolve Meteoblue collection metadata from prefixed query parameters."""
+        queries = [{"domain": "NEMSGLOBAL"}]
+        for param in ("queries", "meteoblue:queries", "meteoblue_queries"):
+            with self.subTest(param=param):
+                search_plugins, prepared_search = self.dag._prepare_search(
+                    provider="meteoblue", **{param: queries}
+                )
+                self.assertEqual(prepared_search[param], queries)
+                self.assertEqual(
+                    search_plugins[0].config.collection_config["collection"],
+                    "NEMSGLOBAL",
+                )
+
+    def test_prepare_search_meteoblue_rejects_missing_query_domain(self):
+        """Reject malformed raw Meteoblue queries before sending a request."""
+        for queries in (None, [], {}, [{}], [{"domain": ""}], [{"domain": 42}]):
+            with self.subTest(queries=queries):
+                with self.assertRaisesRegex(ValidationError, r"queries\[0\]"):
+                    self.dag.search(
+                        provider="meteoblue", raise_errors=True, queries=queries
+                    )
+
+    def test_search_falls_back_when_preferred_meteoblue_has_no_query(self):
+        """Try other providers when preferred Meteoblue cannot resolve a query."""
+        previous_provider = self.dag.get_preferred_provider()[0]
+        try:
+            self.dag.set_preferred_provider("meteoblue")
+            with (
+                mock.patch.object(self.dag, "fetch_collections_list"),
+                mock.patch.object(
+                    self.dag, "_do_search", return_value=SearchResult([])
+                ) as do_search,
+            ):
+                self.dag.search(geom=[-1, 40, 1, 42])
+
+            providers = [call.args[0].provider for call in do_search.call_args_list]
+            self.assertEqual(providers[0], "meteoblue")
+            self.assertGreater(len(providers), 1)
+        finally:
+            self.dag.set_preferred_provider(previous_provider)
+
+    def test_list_queryables_meteoblue_provider_collection_without_queries(self):
+        """List queryables for a provider collection without search parameters."""
+        queryables = self.dag.list_queryables(
+            provider="meteoblue", collection="NEMSGLOBAL"
+        )
+        self.assertIn("collection", queryables)
+
     def test__prepare_search_cop_dataspace_plugins_product_available(self):
         """_prepare_search must return the search plugins when collection is defined"""
         prev_fav_provider = self.dag.get_preferred_provider()[0]

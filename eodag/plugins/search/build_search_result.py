@@ -81,6 +81,8 @@ from eodag.utils.exceptions import (
 from eodag.utils.requests import fetch_json
 
 if TYPE_CHECKING:
+    from mypy_boto3_s3 import S3ServiceResource
+
     from eodag.config import PluginConfig
 
 logger = logging.getLogger("eodag.search.build_search_result")
@@ -1394,6 +1396,38 @@ class MeteoblueSearch(ECMWFSearch):
             the result. This must be a json dict formatted like ``{{"foo":"bar"}}`` because it
             will be passed to a :meth:`str.format` method before being loaded as json.
     """
+
+    def get_generic_provider_collection(
+        self, search_params: dict[str, Any]
+    ) -> str | None:
+        """Return the domain of the first Meteoblue query when present."""
+        queries = search_params.get("queries")
+        if isinstance(queries, list) and queries and isinstance(queries[0], dict):
+            domain = queries[0].get("domain")
+            if isinstance(domain, str) and domain.strip():
+                return domain
+        return None
+
+    def _require_query_domain(self, search_params: dict[str, Any]) -> str:
+        if domain := self.get_generic_provider_collection(search_params):
+            return domain
+        raise ValidationError("Expected a non-empty domain in queries[0]", {"queries"})
+
+    def validate(
+        self,
+        search_params: dict[str, Any],
+        auth: AuthBase | S3ServiceResource | None,
+    ) -> None:
+        """Validate Meteoblue searches with a domain when no collection is given."""
+        if not search_params.get("collection"):
+            self._require_query_domain(search_params)
+        super().validate(search_params, auth)
+
+    def query(self, prep: PreparedSearch | None = None, **kwargs: Any) -> SearchResult:
+        """Build a search result for a named collection or a raw Meteoblue query."""
+        if not kwargs.get("collection") and kwargs.get("_dc_qs") is None:
+            kwargs["_collection"] = self._require_query_domain(kwargs)
+        return super().query(prep, **kwargs)
 
     def collect_search_urls(
         self,
