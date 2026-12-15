@@ -61,7 +61,7 @@ meteoblue:
       timeIntervalsAlignment:
       geometry: {"type": "Polygon", "coordinates": [[[180, -90], [180, 90], [-180, 90], [-180, -90], [180, -90]]]}
     GENERIC_COLLECTION:
-      _collection: '{queries[0][domain]}'
+      _collection: '{collection}'
       geometry: {"type": "Polygon", "coordinates": [[[180, -90], [180, 90], [-180, 90], [-180, -90], [180, -90]]]}
   download:
     type: HTTPDownload
