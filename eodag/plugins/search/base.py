@@ -156,6 +156,14 @@ class Search(PluginTopic):
             "_collection", GENERIC_COLLECTION
         )
 
+    def get_generic_provider_collection(
+        self, search_params: dict[str, Any]
+    ) -> str | None:
+        """Resolve the provider collection from the generic configuration."""
+        config = self.config.products.get(GENERIC_COLLECTION, {})
+        collection = format_dict_items(config, **search_params).get("_collection")
+        return collection if isinstance(collection, str) else None
+
     def get_collection_def_params(
         self, collection: str, format_variables: dict[str, Any] | None = None
     ) -> dict[str, Any]:
@@ -448,6 +456,8 @@ class Search(PluginTopic):
             self.auth = auth
         try:
             collection = search_params.get("collection")
+            if not collection:
+                collection = self.get_generic_provider_collection(search_params)
             if not collection:
                 raise ValidationError("Field required: collection")
             self.list_queryables(

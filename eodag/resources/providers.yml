@@ -2158,7 +2158,6 @@
         - '{{"geometry": {geometry#to_geojson} }}'
         - '$.geometry'
       eodag:default_geometry: 'POLYGON((180 -90, 180 90, -180 90, -180 -90, 180 -90))'
-      collection: '$.queries[0].domain'
       order:status: '{$.requiresJobQueue#get_group_name((?P<succeeded>False)|(?P<orderable>True))}'
       qs: $.qs
       eodag:download_link: https://my.meteoblue.com/dataset/query?{qs#to_geojson}
