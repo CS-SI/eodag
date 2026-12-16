@@ -59,7 +59,7 @@ def _replace_properties(sql: str, properties: set[str]) -> str:
 # cql2 emits PostgreSQL array syntax, which we translate using SQLite's JSON1
 # functions. This also works when the stored JSON is SQLite JSONB; no
 # JSONB-specific operators are needed in the generated SQL.
-_SQL_ARRAY_LHS = r'(?:(?:\w+\.)?\w+|"[^"]+"|\w+\([^)]*\))'
+_SQL_ARRAY_LHS = r'(?:\w+\([^)]*\)|(?:\w+\.)?\w+|"[^"]+")'
 _SQL_ARRAY_SCALAR = r"'(?:[^']|'')*'"  # SQL string literal, including doubled quotes
 
 _RE_CAST_TIMESTAMP = re.compile(
@@ -82,6 +82,11 @@ _RE_ARRAY_OPS = {
     ),
 }
 _RE_ARRAY_EQUALS = re.compile(rf"({_SQL_ARRAY_LHS})\s*=\s*ARRAY\[([^\]]*)\]")
+_RE_ARRAY_LITERAL_CONTAINS = re.compile(
+    rf"ARRAY\[([^\]]*)\]\s*@>\s*({_SQL_ARRAY_LHS})"
+    rf"(?=\s*(?:\)|AND\b|OR\b|$))",
+    re.IGNORECASE,
+)
 
 # Spatial function patterns for R-tree pre-filtering.
 # Excludes st_disjoint (bbox overlap doesn't imply geometry non-disjointness).
@@ -147,6 +152,19 @@ def _sqlite_compat(sql: str) -> str:
     # JSONB operators. Rewrite them to JSON1 membership queries.
     if any(tok in result for tok in ("@>", "<@", "@@", "ARRAY[")):
 
+        def _sub_array_literal_contains(m: re.Match[str]) -> str:
+            values, lhs = m.group(1), m.group(2)
+            # ARRAY[...] @> A  ->  every element of A is in the literal set.
+            return (
+                f"({lhs} IS NOT NULL AND "
+                f"NOT EXISTS (SELECT 1 FROM json_each({lhs}) je "
+                f"WHERE je.value NOT IN ({values})))"
+            )
+
+        # cql2 0.6.0 renders a_equals as symmetric set containment. Convert the
+        # literal-left half before handling property-left array operators.
+        result = _RE_ARRAY_LITERAL_CONTAINS.sub(_sub_array_literal_contains, result)
+
         def _sub_overlaps(m: re.Match[str]) -> str:
             lhs, rhs_arr, rhs_scalar = m.group(1), m.group(2), m.group(3)
             if rhs_scalar is not None:
@@ -184,7 +202,7 @@ def _sqlite_compat(sql: str) -> str:
         result = _RE_ARRAY_OPS["@>"].sub(_sub_contains, result)
         result = _RE_ARRAY_OPS["<@"].sub(_sub_containedby, result)
 
-        # Keep your a_equals rewrite as-is, but only if ARRAY[...] is present.
+        # Retain support for older cql2 SQL that emits a_equals using `=`.
         if "ARRAY[" in result:
             result = _RE_ARRAY_EQUALS.sub(
                 r"(\1 IS NOT NULL"

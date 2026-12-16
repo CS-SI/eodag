@@ -20,7 +20,7 @@ import os
 import unittest
 from collections import UserDict, UserList
 from tempfile import TemporaryDirectory
-from typing import cast
+from typing import cast, get_args, get_origin
 from unittest import mock
 
 import orjson
@@ -275,22 +275,25 @@ class TestCollectionModel(unittest.TestCase):
             id="foo", keywords="MSI,SENTINEL2,S2", platform="S2A,S2B,S2C"
         )
 
-        # strings values of fields with list or optional list type in the model are converted to lists of strings
+        # String values of optional list-of-string fields are converted to lists.
+        for field in ("platform", "keywords"):
+            with self.subTest(field=field):
+                annotation = Collection.model_fields[field].annotation
+                annotation_args = get_args(annotation)
+                list_annotation = next(
+                    arg for arg in annotation_args if arg is not type(None)
+                )
+
+                self.assertIn(type(None), annotation_args)
+                self.assertIs(get_origin(list_annotation), list)
+                self.assertEqual(get_args(list_annotation), (str,))
 
         # case with a "summaries" field
         self.assertIn("platform", Collection.summaries_fields())
-        platform_annotation = Collection.model_fields["platform"].annotation
-
-        self.assertEqual(platform_annotation, list[str] | None)
-
         self.assertListEqual(collection.platform, ["S2A", "S2B", "S2C"])
 
         # case with a not "summaries" field
         self.assertNotIn("keywords", Collection.summaries_fields())
-
-        keywords_annotation = Collection.model_fields["keywords"].annotation
-
-        self.assertEqual(keywords_annotation, list[str] | None)
         self.assertListEqual(collection.keywords, ["MSI", "SENTINEL2", "S2"])
 
         # TODO: when some fields of the model will allow it, add tests of fields whose annotation is "list[str]"
