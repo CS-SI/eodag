@@ -3,6 +3,90 @@ Release history
 ===============
 
 
+v4.12.1 (2026-12-16)
+====================
+
+Bug Fixes
+---------
+
+* **crunch**: Do not mutate the cruncher configuration (`#2499`_, `27eed9c`_)
+
+* **crunch**: Keep the most recent product in FilterLatestByName (`#2501`_, `c678c91`_)
+
+* **download**: Malformed error message when a single asset returns 404 (`#2506`_, `99bdd5b`_)
+
+* **download**: Retry an http 429 on asset downloads (`#2492`_, `ee6b909`_)
+
+* **mapping**: Keep last day in interval_to_datetime_dict when end time is earlier (`#2491`_,
+  `1276c85`_)
+
+* **meteoblue**: Resolve collection from query domain (`#2509`_, `3d3af7c`_)
+
+* **plugins**: Do not recreate common S3 key directories in AwsDownload (`#2494`_, `b570bee`_)
+
+* **plugins**: Include the requested cloud cover value in StaticStacSearch (`#2502`_, `5787718`_)
+
+* **utils**: Avoid splitting operator-prefixed words in free-text search (`#2487`_, `fdf525d`_)
+
+Continuous Integration
+----------------------
+
+* Clear pinned pytest version for benchmark compatibility (`#2510`_, `fa0325a`_)
+
+* Retry gh pages deployments without re-uploading artifacts (`#2505`_, `1fb2e4f`_)
+
+* Stabilize benchmark comparisons with warmups (`#2511`_, `dbccf8d`_)
+
+* Update PR title lint workflow (`#2496`_, `1a475a1`_)
+
+* **benchmarks**: Add core/cube scenarios and finer-grained asset and search benchmarks (`#2489`_,
+  `0e10e06`_)
+
+* **benchmarks**: Measure warm gateway initialization (`#2495`_, `6c8d8ec`_)
+
+* **docs**: Install pandoc via apt instead of GitHub API (`#2500`_, `2540198`_)
+
+Testing
+-------
+
+* **search**: Validate count searches with successful responses (`#2498`_, `04943dc`_)
+
+.. _#2487: https://github.com/CS-SI/eodag/pull/2487
+.. _#2489: https://github.com/CS-SI/eodag/pull/2489
+.. _#2491: https://github.com/CS-SI/eodag/pull/2491
+.. _#2492: https://github.com/CS-SI/eodag/pull/2492
+.. _#2494: https://github.com/CS-SI/eodag/pull/2494
+.. _#2495: https://github.com/CS-SI/eodag/pull/2495
+.. _#2496: https://github.com/CS-SI/eodag/pull/2496
+.. _#2498: https://github.com/CS-SI/eodag/pull/2498
+.. _#2499: https://github.com/CS-SI/eodag/pull/2499
+.. _#2500: https://github.com/CS-SI/eodag/pull/2500
+.. _#2501: https://github.com/CS-SI/eodag/pull/2501
+.. _#2502: https://github.com/CS-SI/eodag/pull/2502
+.. _#2505: https://github.com/CS-SI/eodag/pull/2505
+.. _#2506: https://github.com/CS-SI/eodag/pull/2506
+.. _#2509: https://github.com/CS-SI/eodag/pull/2509
+.. _#2510: https://github.com/CS-SI/eodag/pull/2510
+.. _#2511: https://github.com/CS-SI/eodag/pull/2511
+.. _04943dc: https://github.com/CS-SI/eodag/commit/04943dc5ee4c06a8d14ea6a36ec9d15952ce8c88
+.. _0e10e06: https://github.com/CS-SI/eodag/commit/0e10e0636c2d8303299dcb8719f66fa8c6ee7034
+.. _1276c85: https://github.com/CS-SI/eodag/commit/1276c8580a64f997c09cae998b4153b119ba5581
+.. _1a475a1: https://github.com/CS-SI/eodag/commit/1a475a1ac84e5a50ce408581d54d2a26e4a4d3a2
+.. _1fb2e4f: https://github.com/CS-SI/eodag/commit/1fb2e4f973fb3535905f7499def04164240f92c3
+.. _2540198: https://github.com/CS-SI/eodag/commit/2540198905c7ce13628e42354a5ca957b47c684a
+.. _27eed9c: https://github.com/CS-SI/eodag/commit/27eed9ce2577a2342e61b7e2834780fa814ed82f
+.. _3d3af7c: https://github.com/CS-SI/eodag/commit/3d3af7c2072217b2441c81fbdb1c9532a0004b8a
+.. _5787718: https://github.com/CS-SI/eodag/commit/5787718797084d85015d35c91b3e4421eb5c0e1d
+.. _6c8d8ec: https://github.com/CS-SI/eodag/commit/6c8d8ec0e3302f2406c08a4b1f5a809c4c5fda0f
+.. _99bdd5b: https://github.com/CS-SI/eodag/commit/99bdd5bc773b3dff921761c62119c4d20e785d70
+.. _b570bee: https://github.com/CS-SI/eodag/commit/b570beeb31d758730e70fb96ca342812b5edea75
+.. _c678c91: https://github.com/CS-SI/eodag/commit/c678c91e2fc429b2a3679e5c9314743561c70c11
+.. _dbccf8d: https://github.com/CS-SI/eodag/commit/dbccf8dea27e70e0bf5fe72e929e96d71466b3d7
+.. _ee6b909: https://github.com/CS-SI/eodag/commit/ee6b909a000884d9974955edf591d61e4276c284
+.. _fa0325a: https://github.com/CS-SI/eodag/commit/fa0325ab94fce8cfb3d08c8214fa8885673745d0
+.. _fdf525d: https://github.com/CS-SI/eodag/commit/fdf525d7cce7851f5906753812b03914d9990566
+
+
 v4.12.0 (2026-11-30)
 ====================
 
