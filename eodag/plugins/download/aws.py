@@ -374,9 +374,16 @@ class AwsDownload(Download):
 
         # Directories of the S3 key prefix shared by all chunks would be flattened
         # afterwards. Do not create them: whole keys below product_local_path may
-        # exceed Windows MAX_PATH (#1407).
+        # exceed Windows MAX_PATH (#1407). Existing files (including files extracted
+        # from zip entries) can change the flattening root and must keep their paths.
         common_key_prefix = ""
-        if not build_safe and flatten_top_dirs:
+        if (
+            not build_safe
+            and flatten_top_dirs
+            and not any(
+                path.is_file() for path in Path(product_local_path).glob("**/*")
+            )
+        ):
             common_key_prefix = os.path.commonprefix(
                 [chunk.key for chunk in unique_product_chunks]
             )

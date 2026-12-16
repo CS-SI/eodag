@@ -2871,9 +2871,10 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
         def download_file(key, dest, **kwargs):
             Path(dest).touch()
 
-        for flatten_top_dirs, expected_rel_paths in (
-            (True, [["file1.tif"], ["sub", "file2.tif"]]),
-            (False, [key.split("/") for key in keys]),
+        for flatten_top_dirs, existing_file, expected_rel_paths in (
+            (True, False, [["file1.tif"], ["sub", "file2.tif"]]),
+            (True, True, [key.split("/") for key in keys]),
+            (False, False, [key.split("/") for key in keys]),
         ):
             chunks = set()
             for key in keys:
@@ -2881,7 +2882,10 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                 chunk.Bucket.return_value.download_file.side_effect = download_file
                 chunks.add(chunk)
             with (
-                self.subTest(flatten_top_dirs=flatten_top_dirs),
+                self.subTest(
+                    flatten_top_dirs=flatten_top_dirs,
+                    existing_file=existing_file,
+                ),
                 TemporaryDirectory(dir=self.output_dir) as output_dir,
                 mock.patch.dict(
                     plugin.config.products,
@@ -2895,6 +2899,11 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                 mock.patch.object(auth_plugin, "authenticate_objects", return_value={}),
                 mock.patch.object(plugin, "_get_unique_products", return_value=chunks),
             ):
+                if existing_file:
+                    product_dir = Path(output_dir, self.product.properties["title"])
+                    product_dir.mkdir()
+                    (product_dir / "file1.tif").touch()
+
                 product_path = plugin.download(self.product, output_dir=output_dir)
 
                 expected_paths = [
