@@ -1136,6 +1136,29 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         with self.assertRaises(DownloadError):
             plugin.download(self.product, output_dir=self.output_dir)
 
+    @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
+    @mock.patch("eodag.plugins.download.http.requests.head", autospec=True)
+    @mock.patch("eodag.plugins.download.http.requests.get", autospec=True)
+    def test_plugins_download_http_single_asset_not_found(
+        self, mock_requests_get, mock_requests_head, mock_asset_size
+    ):
+        """A 404 on the only requested asset must name that asset's URL."""
+        plugin = self.get_download_plugin(self.product)
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.properties["id"] = "someproduct"
+        href = "http://somewhere/missing-asset"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": href}})
+        mock_requests_get.side_effect = MockResponse({"a": "a"}, 404)
+        mock_requests_head.return_value.headers = CaseInsensitiveDict(
+            {"Content-Disposition": ""}
+        )
+        with self.assertRaises(NotAvailableError) as cm:
+            plugin.download(self.product, output_dir=self.output_dir, asset="foo")
+        message = str(cm.exception)
+        self.assertIn(href, message)
+        self.assertNotIn("{asset", message)
+
     @mock.patch(
         "eodag.plugins.download.http.ProgressCallback.__call__",
         autospec=True,
