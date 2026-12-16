@@ -109,6 +109,11 @@ class TestEOProductDriverSentinel1Driver(EODagTestCase):
                     "Fail: {}".format(test["label"]),
                 )
 
+    def test_driver_s1_harmonized_platform(self):
+        """A lowercase full platform name must select the Sentinel-1 driver"""
+        product = EOProduct("fake_provider", {"id": "foo", "platform": "sentinel-1a"})
+        self.assertIsInstance(product.driver, Sentinel1Driver)
+
     def test_driver_s1_guess_asset_key_and_roles(self):
         """The driver must guess appropriate asset key and roles"""
         self.assertEqual(
