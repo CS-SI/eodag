@@ -199,6 +199,11 @@ S1_IMG_NB_PER_POLAR = {
 }
 
 
+def _short_platform_name(product: EOProduct) -> str:
+    """Platform as written in Sentinel file names, e.g. ``s1a`` for ``sentinel-1a``."""
+    return product.properties["platform"].lower().replace("sentinel-", "s")
+
+
 class AwsDownload(Download):
     """Download on AWS using S3 protocol.
 
@@ -1279,7 +1284,7 @@ class AwsDownload(Download):
             found_dict = matched.groupdict()
             product_path = "annotation/calibration/%s-%s-%s-grd-%s-%s-%03d.xml" % (
                 found_dict["file_prefix"],
-                product.properties["platform"].lower(),
+                _short_platform_name(product),
                 found_dict["file_beam"],
                 found_dict["file_pol"],
                 s1_title_suffix,
@@ -1292,7 +1297,7 @@ class AwsDownload(Download):
         ) and polarization_mode is not None:
             found_dict = matched.groupdict()
             product_path = "annotation/%s-%s-grd-%s-%s-%03d.xml" % (
-                product.properties["platform"].lower(),
+                _short_platform_name(product),
                 found_dict["file_beam"],
                 found_dict["file_pol"],
                 s1_title_suffix,
@@ -1305,7 +1310,7 @@ class AwsDownload(Download):
         ) and polarization_mode is not None:
             found_dict = matched.groupdict()
             product_path = "measurement/%s-%s-grd-%s-%s-%03d.%s" % (
-                product.properties["platform"].lower(),
+                _short_platform_name(product),
                 found_dict["file_beam"],
                 found_dict["file_pol"],
                 s1_title_suffix,
