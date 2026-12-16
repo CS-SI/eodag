@@ -50,7 +50,9 @@ class FilterProperty(Crunch):
         :param products: A list of products resulting from a search
         :returns: The filtered products
         """
-        operator_name = self.config.__dict__.pop("operator", "eq") or "eq"
+        # work on a copy: the configuration must stay intact for the next calls
+        filters = dict(self.config.__dict__)
+        operator_name = filters.pop("operator", "eq") or "eq"
         try:
             operator_method = getattr(operator, operator_name)
         except AttributeError:
@@ -60,12 +62,11 @@ class FilterProperty(Crunch):
             )
             return products
 
-        if len(self.config.__dict__.keys()) != 1:
+        if len(filters) != 1:
             logger.warning("One property is needed for filtering, filtering disabled.")
             return products
 
-        property_key = next(iter(self.config.__dict__))
-        property_value = self.config.__dict__.get(property_key)
+        property_key, property_value = next(iter(filters.items()))
 
         logger.debug(
             "Start filtering for products matching operator.%s(product.properties['%s'], %s)",
