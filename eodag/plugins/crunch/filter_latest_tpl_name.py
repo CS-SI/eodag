@@ -22,6 +22,7 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from eodag.plugins.crunch.base import Crunch
+from eodag.plugins.crunch.filter_latest_intersect import FilterLatestIntersect
 from eodag.utils.exceptions import ValidationError
 
 if TYPE_CHECKING:
@@ -66,22 +67,16 @@ class FilterLatestByName(Crunch):
         :returns: The filtered products
         """
         logger.debug("Starting products filtering")
-        processed: list[str] = []
-        filtered: list[EOProduct] = []
+        latest: dict[str, EOProduct] = {}
+        get_start_date = FilterLatestIntersect.sort_product_by_start_date
         for product in products:
             match = self.name_pattern.match(product.properties["title"])
             if match:
                 tileid: str = match.group("tileid")
-                if tileid not in processed:
-                    logger.debug(
-                        "Latest product found for tileid=%s: date=%s",
-                        tileid,
-                        product.properties["start_datetime"],
-                    )
-                    filtered.append(product)
-                    processed.append(tileid)
-                else:
-                    logger.debug("Latest product already found for tileid=%s", tileid)
+                if tileid not in latest or get_start_date(product) > get_start_date(
+                    latest[tileid]
+                ):
+                    latest[tileid] = product
             else:
                 logger.warning(
                     "The name of the product %r as returned by the search plugin does not match the name "
@@ -92,5 +87,6 @@ class FilterLatestByName(Crunch):
                     product.properties["title"],
                     self.name_pattern,
                 )
+        filtered = list(latest.values())
         logger.info("Finished filtering products. %s resulting products", len(filtered))
         return filtered
