@@ -1059,20 +1059,7 @@ class HTTPDownload(Download):
         s = requests.Session()
         # HTTP 429 can indicate rate limiting or a temporary session cap;
         # retry before quota handling.
-        retry_total = getattr(self.config, "retry_total", REQ_RETRY_TOTAL)
-        retry_backoff_factor = getattr(
-            self.config, "retry_backoff_factor", REQ_RETRY_BACKOFF_FACTOR
-        )
-        retry_strategy = Retry(
-            total=retry_total,
-            backoff_factor=retry_backoff_factor,
-        )
-        retry_backoff_max = getattr(
-            retry_strategy,
-            "backoff_max",
-            getattr(retry_strategy, "BACKOFF_MAX", 120),
-        )
-        retry_tries = retry_total + 1
+        retry_tries = getattr(self.config, "retry_total", REQ_RETRY_TOTAL) + 1
         for attempt in range(retry_tries):
             try:
                 product._stream = s.request(
@@ -1101,22 +1088,8 @@ class HTTPDownload(Download):
                         self._process_exception(e, product, ordered_message)
                         msg = f"download of product {product.properties.get('id', 'unknown')} failed"
                         raise DownloadError(msg) from e
-                    retry_after_header = e.response.headers.get("Retry-After")
-                    try:
-                        retry_after = (
-                            retry_strategy.parse_retry_after(retry_after_header)
-                            if retry_after_header is not None
-                            else None
-                        )
-                    except InvalidHeader:
-                        retry_after = None
                     product._stream.close()
-                    backoff = 0.5 if attempt == 0 else retry_backoff_factor * 2**attempt
-                    sleep(
-                        retry_after
-                        if retry_after is not None
-                        else min(backoff, retry_backoff_max)
-                    )
+                    sleep(self._get_429_retry_delay(e.response, attempt))
                     continue
                 self._process_exception(e, product, ordered_message)
                 msg = f"download of {product.properties.get('id', 'unknown')} is empty"
@@ -1155,6 +1128,47 @@ class HTTPDownload(Download):
 
         product.filename = filename
         return product._stream.iter_content(chunk_size=64 * 1024)
+
+    def _get_429_retry_delay(self, response: Response, attempt: int) -> float:
+        """Get the delay to wait before retrying a request that got an HTTP 429."""
+        retry_backoff_factor = getattr(
+            self.config, "retry_backoff_factor", REQ_RETRY_BACKOFF_FACTOR
+        )
+        retry_strategy = Retry(
+            total=getattr(self.config, "retry_total", REQ_RETRY_TOTAL),
+            backoff_factor=retry_backoff_factor,
+        )
+        retry_after_header = response.headers.get("Retry-After")
+        try:
+            retry_after = (
+                retry_strategy.parse_retry_after(retry_after_header)
+                if retry_after_header is not None
+                else None
+            )
+        except InvalidHeader:
+            retry_after = None
+        if retry_after is not None:
+            return retry_after
+        retry_backoff_max = getattr(
+            retry_strategy,
+            "backoff_max",
+            getattr(retry_strategy, "BACKOFF_MAX", 120),
+        )
+        backoff = 0.5 if attempt == 0 else retry_backoff_factor * 2**attempt
+        return min(backoff, retry_backoff_max)
+
+    def _get_asset_response(self, asset_href: str, **kwargs: Any) -> Response:
+        """Stream an asset with a GET request, retrying HTTP 429 responses."""
+        # HTTP 429 can indicate rate limiting or a temporary session cap;
+        # retry before quota handling.
+        retry_tries = getattr(self.config, "retry_total", REQ_RETRY_TOTAL) + 1
+        for attempt in range(retry_tries):
+            response = requests.get(asset_href, stream=True, **kwargs)
+            if response.status_code != 429 or attempt + 1 == retry_tries:
+                break
+            response.close()
+            sleep(self._get_429_retry_delay(response, attempt))
+        return response
 
     def _raw_stream_download_assets(
         self,
@@ -1232,9 +1246,8 @@ class HTTPDownload(Download):
 
             # Make the request inside the generator
             try:
-                with requests.get(
+                with self._get_asset_response(
                     asset_href,
-                    stream=True,
                     auth=auth_object,
                     params=params,
                     headers=USER_AGENT,
