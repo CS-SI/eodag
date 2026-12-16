@@ -401,6 +401,12 @@ class TestPluginCrunch(unittest.TestCase):
         except ValidationError:
             pass
 
+        # Reusing the same configuration
+        config = {"name_pattern": "(?P<tileid>\\d{6})"}
+        FilterLatestByName(config)
+        FilterLatestByName(config)
+        self.assertDictEqual(config, {"name_pattern": "(?P<tileid>\\d{6})"})
+
         # No products
         filter_products = search_results.crunch(
             FilterLatestByName({"name_pattern": "(?P<tileid>\\d{6})"})
@@ -704,6 +710,14 @@ class TestPluginCrunch(unittest.TestCase):
                 )
             )
             self.assertEqual(len(filtered_result), test["expect_results"])
+
+        # Reusing a cruncher or its configuration keeps the operator
+        config = {"myproperty": 4, "operator": "lt"}
+        cruncher = FilterProperty(config)
+        self.assertEqual(len(search_results.crunch(cruncher)), 3)
+        self.assertEqual(len(search_results.crunch(cruncher)), 3)
+        self.assertEqual(len(search_results.crunch(FilterProperty(config))), 3)
+        self.assertDictEqual(config, {"myproperty": 4, "operator": "lt"})
 
         # Multitypes data
         search_results = self.__fake_search_result(

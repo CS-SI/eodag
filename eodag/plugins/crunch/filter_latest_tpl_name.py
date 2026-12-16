@@ -48,7 +48,7 @@ class FilterLatestByName(Crunch):
         super(FilterLatestByName, self).__init__(config)
         if "name_pattern" not in config:
             raise ValidationError('Required parameter "name_pattern" in config')
-        name_pattern = config.pop("name_pattern")
+        name_pattern = config["name_pattern"]
         if not self.NAME_PATTERN_CONSTRAINT.search(name_pattern):
             raise ValidationError(
                 "Name pattern should respect the regex: {}".format(
