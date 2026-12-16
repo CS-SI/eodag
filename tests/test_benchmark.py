@@ -97,6 +97,7 @@ def test_benchmark_cli_without_args_subprocess(benchmark):
             kwargs={"env": env},
             rounds=10,
             iterations=1,
+            warmup_rounds=3,
         )
 
 
@@ -109,6 +110,7 @@ def test_benchmark_eodag_instantiation_subprocess(benchmark):
             kwargs={"env": env},
             rounds=10,
             iterations=1,
+            warmup_rounds=3,
         )
 
 
@@ -124,8 +126,9 @@ def test_benchmark_gateway_init_warm(benchmark):
             mock.patch.dict(os.environ, env, clear=True),
             mock.patch("os.path.expanduser", return_value=tmp_home_dir),
         ):
-            EODataAccessGateway()
-            gateway = benchmark.pedantic(EODataAccessGateway, rounds=10, iterations=1)
+            gateway = benchmark.pedantic(
+                EODataAccessGateway, rounds=10, iterations=1, warmup_rounds=3
+            )
             assert isinstance(gateway, EODataAccessGateway)
 
 
@@ -207,7 +210,9 @@ def test_benchmark_eoproduct_assets_update(benchmark, asset_count, populated):
             product.assets.update(assets)
             return len(product.assets)
 
-        result = benchmark.pedantic(update, setup=setup, rounds=50, iterations=1)
+        result = benchmark.pedantic(
+            update, setup=setup, rounds=50, iterations=1, warmup_rounds=3
+        )
         assert result == asset_count
     finally:
         test_case.tearDown()
@@ -243,6 +248,7 @@ def test_benchmark_core_search_warm_gateway(benchmark):
                 setup=setup,
                 rounds=20,
                 iterations=1,
+                warmup_rounds=3,
             )
         assert results
         assert results[0].provider == "cop_dataspace"

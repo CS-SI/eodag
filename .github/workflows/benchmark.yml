@@ -41,10 +41,7 @@ jobs:
 
         echo "Running ${SCENARIO} on ${TARGET_BRANCH}"
         git checkout --detach "origin/${TARGET_BRANCH}"
-        # Target branch may not define this scenario yet
-        git show "${CURRENT_SHA}:tox.ini" > tox.ini
         uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json baseline.json
-        git checkout -- tox.ini
 
         echo "Running ${SCENARIO} on current ref"
         git checkout --detach "${CURRENT_SHA}"
