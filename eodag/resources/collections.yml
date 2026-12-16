@@ -22,8 +22,8 @@ CBERS4_MUX_L2:
     China-Brazil Earth Resources Satellite, CBERS-4 MUX camera Level-2 product. System corrected images, expect some
     translation error.
   instruments: ["MUX"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L2
   keywords: ["MUX", "CBERS", "CBERS-4", "L2"]
   eodag:sensor_type: OPTICAL
@@ -36,8 +36,8 @@ CBERS4_AWFI_L2:
     China-Brazil Earth Resources Satellite, CBERS-4 AWFI camera Level-2 product. System corrected images, expect some
     translation error.
   instruments: ["AWFI"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L2
   keywords: ["AWFI", "CBERS", "CBERS-4", "L2"]
   eodag:sensor_type: OPTICAL
@@ -50,8 +50,8 @@ CBERS4_PAN5M_L2:
     China-Brazil Earth Resources Satellite, CBERS-4 PAN5M camera Level-2 product. System corrected images, expect some
     translation error.
   instruments: ["PAN5M"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L2
   keywords: ["PAN5M", "CBERS", "CBERS-4", "L2"]
   eodag:sensor_type: OPTICAL
@@ -64,8 +64,8 @@ CBERS4_PAN10M_L2:
     China-Brazil Earth Resources Satellite, CBERS-4 PAN10M camera Level-2 product. System corrected images, expect some
     translation error.
   instruments: ["PAN10M"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L2
   keywords: ["PAN10M", "CBERS", "CBERS-4", "L2"]
   eodag:sensor_type: OPTICAL
@@ -78,8 +78,8 @@ CBERS4_MUX_L4:
     China-Brazil Earth Resources Satellite, CBERS-4 MUX camera Level-4 product. Orthorectified with ground control
     points.
   instruments: ["MUX"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L4
   keywords: ["MUX", "CBERS", "CBERS-4", "L4"]
   eodag:sensor_type: OPTICAL
@@ -92,8 +92,8 @@ CBERS4_AWFI_L4:
     China-Brazil Earth Resources Satellite, CBERS-4 AWFI camera Level-4 product. Orthorectified with ground control
     points.
   instruments: ["AWFI"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L4
   keywords: ["AWFI", "CBERS", "CBERS-4", "L4"]
   eodag:sensor_type: OPTICAL
@@ -106,8 +106,8 @@ CBERS4_PAN5M_L4:
     China-Brazil Earth Resources Satellite, CBERS-4 PAN5M camera Level-4 product. Orthorectified with ground control
     points.
   instruments: ["PAN5M"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L4
   keywords: ["PAN5M", "CBERS", "CBERS-4", "L4"]
   eodag:sensor_type: OPTICAL
@@ -120,8 +120,8 @@ CBERS4_PAN10M_L4:
     China-Brazil Earth Resources Satellite, CBERS-4 PAN10M camera Level-4 product. Orthorectified with ground control
     points.
   instruments: ["PAN10M"]
-  constellation: CBERS
-  platform: CBERS-4
+  constellation: cbers
+  platform: cbers-4
   processing:level: L4
   keywords: ["PAN10M", "CBERS", "CBERS-4", "L4"]
   eodag:sensor_type: OPTICAL
@@ -136,8 +136,8 @@ L8_OLI_TIRS_C1L1:
     Landsat 8 Operational Land Imager and Thermal Infrared Sensor Collection 1 Level-1 products. Details at
     https://landsat.usgs.gov/sites/default/files/documents/LSDS-1656_Landsat_Level-1_Product_Collection_Definition.pdf
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT8
-  platform: L8
+  constellation: landsat-8
+  platform: landsat-8
   processing:level: L1
   keywords: ["OLI", "TIRS", "LANDSAT", "LANDSAT8", "L8", "L1", "C1", "COLLECTION1"]
   eodag:sensor_type: OPTICAL
@@ -161,8 +161,8 @@ LANDSAT_C2L1:
     - producer
     - processor
     - licensor
-  constellation: LANDSAT
-  platform: L1,L2,L3,L4,L5,L6,L7,L8
+  constellation: landsat
+  platform: landsat-1,landsat-2,landsat-3,landsat-4,landsat-5,landsat-6,landsat-7,landsat-8
   processing:level: L1
   keywords: ["OLI", "TIRS", "LANDSAT", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -187,8 +187,8 @@ LANDSAT_C2L2:
     - producer
     - processor
     - licensor
-  constellation: LANDSAT
-  platform: L8,L9
+  constellation: landsat
+  platform: landsat-8,landsat-9
   processing:level: L1
   keywords: ["OLI", "TIRS", "LANDSAT", "L8", "L9", "L2", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -201,8 +201,8 @@ LANDSAT_C2L2_SR:
     The Landsat Surface Reflectance (SR) product measures the fraction of incoming solar radiation that is reflected
     from Earth's surface to the Landsat sensor.
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "SR", "surface", "reflectance", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -214,8 +214,8 @@ LANDSAT_C2L2_ST:
   description: |
     The Landsat Surface Temperature (ST) product represents the temperature of the Earth's surface in Kelvin (K).
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "ST", "surface", "temperature", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -228,8 +228,8 @@ LANDSAT_C2L2ALB_BT:
     The Landsat Top of Atmosphere Brightness Temperature (BT) product is a top of atmosphere product with radiance
     calculated 'at-sensor', not atmospherically corrected, and expressed in units of Kelvin.
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "BT", "Brightness", "Temperature", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -242,8 +242,8 @@ LANDSAT_C2L2ALB_SR:
     The Landsat Surface Reflectance (SR) product measures the fraction of incoming solar radiation that is reflected
     from Earth's surface to the Landsat sensor.
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "L2ALB", "SR", "Surface", "Reflectance", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -255,8 +255,8 @@ LANDSAT_C2L2ALB_ST:
   description: |
     The Landsat Surface Temperature (ST) product represents the temperature of the Earth's surface in Kelvin (K).
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "L2ALB", "Surface", "Temperature", "ST", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -269,8 +269,8 @@ LANDSAT_C2L2ALB_TA:
     The Landsat Top of Atmosphere (TA) Reflectance product applies per pixel angle band corrections to the Level-1
     radiance product.
   instruments: ["OLI", "TIRS"]
-  constellation: LANDSAT
-  platform: L4,L5,L7,L8
+  constellation: landsat
+  platform: landsat-4,landsat-5,landsat-7,landsat-8
   processing:level: L2
   keywords: ["OLI", "TIRS", "LANDSAT", "L4", "L5", "L7", "L8", "L2", "L2ALB", "TA", "Top", "Atmosphere", "Reflectance", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -285,8 +285,8 @@ LANDSAT_TM_C1:
     (Thermal infrared band 6 was collected at 120 meters, but was resampled to 30 meters.)
     The approximate scene size is 170 km north-south by 183 km east-west (106 mi by 114 mi).
   instruments: ["TM"]
-  constellation: LANDSAT
-  platform: L4,L5
+  constellation: landsat
+  platform: landsat-4,landsat-5
   processing:level: L1
   keywords: ["TM", "LANDSAT", "L4", "L5", "L1", "C1", "COLLECTION1"]
   eodag:sensor_type: OPTICAL
@@ -301,8 +301,8 @@ LANDSAT_TM_C2L1:
     (Thermal infrared band 6 was collected at 120 meters, but was resampled to 30 meters.)
     The approximate scene size is 170 km north-south by 183 km east-west (106 mi by 114 mi).
   instruments: ["TM"]
-  constellation: LANDSAT
-  platform: L4,L5
+  constellation: landsat
+  platform: landsat-4,landsat-5
   processing:level: L1
   keywords: ["TM", "LANDSAT", "L4", "L5", "L1", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -315,8 +315,8 @@ LANDSAT_TM_C2L2:
     Collection 2 Landsat 4-5 Thematic Mapper (TM) Level-2 Science Products (L2SP) include
     Surface Reflectance and Surface Temperature scene-based products.
   instruments: ["TM"]
-  constellation: LANDSAT
-  platform: L4,L5
+  constellation: landsat
+  platform: landsat-4,landsat-5
   processing:level: L2
   keywords: ["TM", "LANDSAT", "L4", "L5", "L2", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -331,8 +331,8 @@ LANDSAT_ETM_C1:
     for increased radiometric sensitivity and dynamic range, while Band 6 collects both high and low gain for all
     scenes. Approximate scene size is 170 km north-south by 183 km east-west (106 mi by 114 mi).
   instruments: ["ETM+"]
-  constellation: LANDSAT
-  platform: L7
+  constellation: landsat
+  platform: landsat-7
   processing:level: L1
   keywords: ["ETM", "ETM+", "LANDSAT", "L7", "L1", "C1", "COLLECTION1"]
   eodag:sensor_type: OPTICAL
@@ -347,8 +347,8 @@ LANDSAT_ETM_C2L1:
     for increased radiometric sensitivity and dynamic range, while Band 6 collects both high and low gain for all
     scenes. Approximate scene size is 170 km north-south by 183 km east-west (106 mi by 114 mi).
   instruments: ["ETM+"]
-  constellation: LANDSAT
-  platform: L7
+  constellation: landsat
+  platform: landsat-7
   processing:level: L1
   keywords: ["ETM", "ETM+", "LANDSAT", "L7", "L1", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -361,8 +361,8 @@ LANDSAT_ETM_C2L2:
     Collection 2 Landsat 7 ETM+ Level-2 Science Products (L2SP) include Surface Reflectance and Surface Temperature
     scene-based products.
   instruments: ["ETM+"]
-  constellation: LANDSAT
-  platform: L7
+  constellation: landsat
+  platform: landsat-7
   processing:level: L2
   keywords: ["ETM", "ETM+", "LANDSAT", "L7", "L2", "C2", "COLLECTION2"]
   eodag:sensor_type: OPTICAL
@@ -380,8 +380,8 @@ MODIS_MCD43A4:
     highest probability for quality assurance input data. It is designated with a shortname beginning with MCD, which
     is used to refer to 'combined' products, those comprised of data using both Terra and Aqua.
   instruments: ["MODIS"]
-  constellation: Terra+Aqua
-  platform: EOS AM-1+PM-1
+  constellation: terra,aqua
+  platform: eos-am-1,eos-pm-1
   processing:level: L3
   keywords: ["MODIS", "Terra", "Aqua", "EOS", "AM-1+PM-1", "L3", "MCD43A4"]
   eodag:sensor_type: OPTICAL
@@ -400,8 +400,8 @@ NAIP:
     a 300 meter buffer on all four sides. NAIP imagery is formatted to the UTM coordinate system using NAD83. NAIP
     imagery may contain as much as 10% cloud cover per tile.
   instruments: ["film", "digital-cameras"]
-  constellation: National Agriculture Imagery Program
-  platform: NAIP
+  constellation: national-agriculture-imagery-program
+  platform: naip
   processing:level: N/A
   keywords: ["film", "digital", "cameras", "Agriculture", "NAIP"]
   eodag:sensor_type: OPTICAL
@@ -419,8 +419,8 @@ S1_AUX_GNSSRD:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "GNSSRD", "SAFE"]
   eodag:sensor_type: RADAR
@@ -438,8 +438,8 @@ S1_AUX_MOEORB:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "MOEORB", "SAFE"]
   eodag:sensor_type: RADAR
@@ -457,8 +457,8 @@ S1_AUX_POEORB:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "POEORB", "SAFE"]
   eodag:sensor_type: RADAR
@@ -476,8 +476,8 @@ S1_AUX_PREORB:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "PREORB", "SAFE"]
   eodag:sensor_type: RADAR
@@ -495,8 +495,8 @@ S1_AUX_PROQUA:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "PROQUA", "SAFE"]
   eodag:sensor_type: RADAR
@@ -514,8 +514,8 @@ S1_AUX_RESORB:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: AUX
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "AUX", "RESORB", "SAFE"]
   eodag:sensor_type: RADAR
@@ -533,8 +533,8 @@ S1_SAR_L3_IW_MCM:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L3
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L3", "IW", "MCM", "COG"]
   eodag:sensor_type: RADAR
@@ -552,8 +552,8 @@ S1_SAR_L3_DH_MCM:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L3
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L3", "DH", "MCM", "COG"]
   eodag:sensor_type: RADAR
@@ -576,8 +576,8 @@ S1_SAR_OCN:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L2
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L2", "OCN", "SAFE"]
   eodag:sensor_type: RADAR
@@ -607,8 +607,8 @@ S1_SAR_GRD:
   - url: https://european-union.europa.eu/
     name: European Union (EU)
     roles: ["licensor"]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L1
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L1", "GRD", "SAFE"]
   eodag:sensor_type: RADAR
@@ -637,8 +637,8 @@ S1_SAR_GRD_JP2:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L1
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L1", "GRD", "JP2"]
   eodag:sensor_type: RADAR
@@ -662,8 +662,8 @@ S1_SAR_GRD_COG:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L1
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L1", "GRD", "COG"]
   eodag:sensor_type: RADAR
@@ -687,8 +687,8 @@ S1_SAR_SLC:
   - url: https://european-union.europa.eu/
     name: European Union (EU)
     roles: ["licensor"]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: L1
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L1", "SLC", "SAFE"]
   eodag:sensor_type: RADAR
@@ -710,8 +710,8 @@ S1_SAR_RAW:
     https://sentinel.esa.int/web/sentinel/user-guides/sentinel-1-sar/data-formats/safe-specification
   instruments: ["SAR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL1
-  platform: S1A,S1B,S1C
+  constellation: sentinel-1
+  platform: sentinel-1a,sentinel-1b,sentinel-1c
   processing:level: RAW
   keywords: ["SAR", "SENTINEL", "SENTINEL1", "S1", "S1A", "S1B", "S1C", "L0", "RAW", "SAFE"]
   eodag:sensor_type: RADAR
@@ -741,8 +741,8 @@ S2_MSI_L1C:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L1
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L1", "L1C", "SAFE"]
   eodag:sensor_type: OPTICAL
@@ -767,8 +767,8 @@ S2_MSI_L1C_JP2:
     Product without SAFE formatting, see https://sentinel.esa.int/web/sentinel/user-guides/sentinel-2-msi/data-formats
   instruments: ["MSI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L1
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L1C", "JP2"]
   eodag:sensor_type: OPTICAL
@@ -792,8 +792,8 @@ S2_MSI_L2A:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "SAFE"]
   eodag:sensor_type: OPTICAL
@@ -813,8 +813,8 @@ S2_MSI_L2A_JP2:
     Product without SAFE formatting, see https://sentinel.esa.int/web/sentinel/user-guides/sentinel-2-msi/data-formats
   instruments: ["MSI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "JP2"]
   eodag:sensor_type: OPTICAL
@@ -829,8 +829,8 @@ S2_MSI_L2A_COG:
     Product containing Cloud Optimized GeoTIFF images, without SAFE formatting.
   instruments: ["MSI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "COG"]
   eodag:sensor_type: OPTICAL
@@ -846,8 +846,8 @@ S2_MSI_L2A_MAJA:
     https://theia.cnes.fr/atdistrib/documents/PSC-NT-411-0362-CNES_01_00_SENTINEL-2A_L2A_Products_Description.pdf
   instruments: ["MSI"]
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "MAJA"]
   eodag:sensor_type: OPTICAL
@@ -863,8 +863,8 @@ S2_MSI_L2B_MAJA_SNOW:
     products description are available at http://www.cesbio.ups-tlse.fr/multitemp/?page_id=10748#en
   instruments: ["MSI"]
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "MAJA", "SENTINEL", "sentinel2", "S2", "S2A", "S2B", "S2C", "L2", "L2B", "SNOW"]
   eodag:sensor_type: OPTICAL
@@ -878,8 +878,8 @@ S2_MSI_L2B_MAJA_WATER:
     https://theia.cnes.fr/atdistrib/documents/THEIA-ST-411-0477-CNES_01-03_Format_Specification_of_OBS2CO_WaterColor_Products.pdf
   instruments: ["MSI"]
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
-  constellation: SENTINEL2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level: L2
   keywords: ["MSI", "MAJA", "SENTINEL", "sentinel2", "S2", "S2A", "S2B", "S2C", "L2", "L2B", "WATER"]
   eodag:sensor_type: OPTICAL
@@ -904,8 +904,8 @@ S3_EFR:
     EU Copernicus programme.
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "EFR"]
   eodag:sensor_type: OPTICAL
@@ -937,8 +937,8 @@ S3_EFR_BC002:
     EU Copernicus programme.
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "EFR", "BC002"]
   eodag:sensor_type: OPTICAL
@@ -967,8 +967,8 @@ S3_ERR:
     - producer
     - processor
     - licensor
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "ERR"]
   eodag:sensor_type: OPTICAL
@@ -1006,8 +1006,8 @@ S3_ERR_BC002:
     reprocessed data from baseline collection 002. Operational data can be found in the corresponding collection.
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "ERR", "BC002"]
   eodag:sensor_type: OPTICAL
@@ -1042,8 +1042,8 @@ S3_EFRBC004:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-3
-  platform: Sentinel-3A,Sentinel-3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -1111,8 +1111,8 @@ S3_ERRBC004:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-3
-  platform: Sentinel-3A,Sentinel-3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -1158,8 +1158,8 @@ S3_RAC:
     Sentinel 3 OLCI products output during Radiometric Calibration mode
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L2", "RAC"]
   eodag:sensor_type: OPTICAL
@@ -1186,8 +1186,8 @@ S3_OLCI_L2LRR:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2LRR", "LRR"]
   eodag:sensor_type: OPTICAL
@@ -1218,8 +1218,8 @@ S3_OLCI_L2LFR:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2LFR", "LFR"]
   eodag:sensor_type: OPTICAL
@@ -1241,8 +1241,8 @@ S3_OLCI_L2WRR:
     Details at https://sentinel.esa.int/web/sentinel/user-guides/sentinel-3-olci/product-types/level-2-water
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WRR", "WRR"]
   eodag:sensor_type: OPTICAL
@@ -1269,8 +1269,8 @@ S3_OLCI_L2WRR_BC003:
     corresponding collection.
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WRR", "WRR", "REPROCESSED", "BC003"]
   eodag:sensor_type: OPTICAL
@@ -1287,8 +1287,8 @@ S3_OLCI_L2WFR:
     Details at https://sentinel.esa.int/web/sentinel/user-guides/sentinel-3-olci/product-types/level-2-water
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WFR", "WFR"]
   eodag:sensor_type: OPTICAL
@@ -1316,8 +1316,8 @@ S3_OLCI_L2WFR_BC003:
     Details at https://sentinel.esa.int/web/sentinel/user-guides/sentinel-3-olci/product-types/level-2-water
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WFR", "WFR", "REPROCESSED", "BC003"]
   eodag:sensor_type: OPTICAL
@@ -1351,8 +1351,8 @@ S3_OLCI_L4BALTIC:
     keyword ""OCEANCOLOUR_BAL_BGC_L4_NRT"". DOI (product) : https://doi.org/10.48670/moi-00295
   instruments: ["OLCI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L4
   keywords: ["OLCI", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L4", "BGC", "CHL", "BALTIC"]
   eodag:sensor_type: OPTICAL
@@ -1371,8 +1371,8 @@ S3_SLSTR_L1RBT:
     and meteorological annotations
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1RBT", "RBT"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1401,8 +1401,8 @@ S3_SLSTR_L1RBT_BC003:
     in the corresponding collection.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1RBT", "RBT", "VIS", "NIR", "SWIR", "BT", "TIR", "FIR", "Reprocessed", "BC003"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1422,8 +1422,8 @@ S3_SLSTR_L1RBT_BC004:
     Operational data can be found in the corresponding collection.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1RBT", "RBT", "VIS", "NIR", "SWIR", "BT", "TIR", "FIR", "Reprocessed", "BC004"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1447,8 +1447,8 @@ S3_SLSTR_L2LST:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2LST", "LST"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1468,8 +1468,8 @@ S3_SLSTR_L2WST:
     parameters are computed and provided for each pixel (re-gridded or orphan) included in the 1 km measurement grid)
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WST", "WST"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1494,8 +1494,8 @@ S3_SLSTR_L2WST_BC003:
     baseline collection 003. Operational data can be found in the corresponding collection.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2WST", "WST", "REPROCESSED", "BC003"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1512,8 +1512,8 @@ S3_SLSTR_L2AOD:
     from SYN data by ESA, exploiting the synergy between the SLSTR and OLCI instruments.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2AOD", "AOD"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1538,8 +1538,8 @@ S3_SLSTR_L2FRP:
     for pixels associated with a saturated value of S7 (i.e. above 311 K), F1 radiometric measurements.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2FRP", "FRP"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1573,8 +1573,8 @@ S3_SLSTR_L2:
     the same parameters as in SL_2_WCT and, in addition, some vegetation parameters.
   instruments: ["SLSTR"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SLSTR", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "L2FRP", "FRP", "L2WCT", "WCT", "L2WST", "WST", "L2AOD", "AOD"]
   eodag:sensor_type: ATMOSPHERIC
@@ -1593,8 +1593,8 @@ S3_SRA:
     than 48 hours. Sentinel-3 is part of a series of Sentinel satellites, under the umbrella of the EU Copernicus programme.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1"]
   eodag:sensor_type: RADAR
@@ -1618,8 +1618,8 @@ S3_SRA_A:
     ECHO_PLRM: L1A Tracking measurements (sorted and calibrated) in pseudo-LRM mode - Ku and C bands (80-Hz)
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1"]
   eodag:sensor_type: RADAR
@@ -1645,8 +1645,8 @@ S3_SRA_BS:
                 MEAS product
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1"]
   eodag:sensor_type: RADAR
@@ -1672,8 +1672,8 @@ S3_SRA_1A_BC005:
     and is continued by the operational NTC data stream from 10/Mar/2023 onwards.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1A
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1A", "REPROCESSED", "BC005"]
   eodag:sensor_type: RADAR
@@ -1691,8 +1691,8 @@ S3_SRA_1B_BC004:
     Operational data can be found in the corresponding collection.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1B
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1B", "REPROCESSED", "BC004"]
   eodag:sensor_type: RADAR
@@ -1709,8 +1709,8 @@ S3_SRA_1B_BC005:
     by the operational NTC data stream from 10/Mar/2023 onwards.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1B
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1B", "REPROCESSED", "BC005"]
   eodag:sensor_type: RADAR
@@ -1731,8 +1731,8 @@ S3_SRA_BS_BC004:
     Operational data can be found in the corresponding collection.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1B
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1B", "REPROCESSED", "STACK", "ECHOES", "BC004"]
   eodag:sensor_type: RADAR
@@ -1752,8 +1752,8 @@ S3_SRA_BS_BC005:
     and is continued by the operational NTC data stream from 10/Mar/2023 onwards.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L1B
   keywords: ["SRA", "SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L1", "L1B", "REPROCESSED", "STACK", "ECHOES", "BC005"]
   eodag:sensor_type: RADAR
@@ -1777,8 +1777,8 @@ S3_WAT:
     hours Sentinel-3 is part of a series of Sentinel satellites, under the umbrella of the EU Copernicus programme.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "WAT"]
   eodag:sensor_type: RADAR
@@ -1808,8 +1808,8 @@ S3_WAT_BC005:
     be found in the corresponding collection.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "WAT", "REPROCESSED", "BC005"]
   eodag:sensor_type: RADAR
@@ -1830,8 +1830,8 @@ S3_LAN:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "LAN"]
   eodag:sensor_type: RADAR
@@ -1860,8 +1860,8 @@ S3_LAN_HY:
     remains. Therefore, the Hydrology products cover up to 25 km over surfaces considered as Marine.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "LAN", "HYDROLOGY"]
   eodag:sensor_type: RADAR
@@ -1885,8 +1885,8 @@ S3_LAN_SI:
     Laboratories (ESL) of the Sentinel-3 MPC, based on the maximum of sea ice extent given a NSIDC sea ice climatology.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "LAN", "SEA", "ICE"]
   eodag:sensor_type: RADAR
@@ -1910,8 +1910,8 @@ S3_LAN_LI:
     defined in the Randolph Glacier Inventory (RGI) database.
   instruments: ["SRAL"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SRAL", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "LAN", "LAND", "ICE"]
   eodag:sensor_type: RADAR
@@ -1937,8 +1937,8 @@ MFG_GSA_57:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MFG
-  platform: MFG
+  constellation: mfg
+  platform: mfg
   processing:level: L2
   keywords: ["MVIRI", "L2", "MFG", "Climate", "Thematic"]
   eodag:sensor_type: OPTICAL
@@ -1996,8 +1996,8 @@ MFG_GSA_63:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MFG
-  platform: MFG
+  constellation: mfg
+  platform: mfg
   processing:level: L2
   keywords: ["MVIRI", "L2", "MFG", "Climate", "Thematic"]
   eodag:sensor_type: OPTICAL
@@ -2059,8 +2059,8 @@ MFG_MFGAMV570IODC1:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: MFG
-  platform: METEOSAT07
+  constellation: mfg
+  platform: meteosat07
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Thematic Climate Data Record","Wind"]
   eodag:sensor_type:
@@ -2118,8 +2118,8 @@ MFG_MFGAMV630IODC1:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: MFG
-  platform: METEOSAT05
+  constellation: mfg
+  platform: meteosat05
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Thematic Climate
     Data Record","Wind"]
@@ -2189,8 +2189,8 @@ MFG_MTP15EASY0200_0DEG:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: MFG
-  platform: METEOSAT7,METEOSAT2,METEOSAT4,METEOSAT5,METEOSAT6,METEOSAT3
+  constellation: mfg
+  platform: meteosat7,meteosat2,meteosat4,meteosat5,meteosat6,meteosat3
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2254,8 +2254,8 @@ MFG_MTP15EASY0200_57DEG:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: MFG
-  platform: METEOSAT7
+  constellation: mfg
+  platform: meteosat7
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2307,8 +2307,8 @@ HIRS_FDR_1_MULTI:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: Metop,TIROS,NOAA
-  platform: Metop,TIROS,NOAA
+  constellation: metop,tiros,noaa
+  platform: metop,tiros,noaa
   processing:level: L1C
   keywords: ["HIRS", "L1C", "HIRS", "TIROS", "Metop", "NOAA", "Sounder", "FDR"]
   eodag:sensor_type: Sounder
@@ -2353,8 +2353,8 @@ S6_RADIO_OCCULTATION:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: Sentinel-6
-  platform: Sentinel-6
+  constellation: sentinel-6
+  platform: sentinel-6
   processing:level: L1B
   keywords: ["Sentinel-6", "L1B", "GNSS-RO", "Radio", "Occultation"]
   eodag:sensor_type: Radio Occultation
@@ -2394,8 +2394,8 @@ S6_MW_2_AMR_F08:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -2436,8 +2436,8 @@ S6_MW_2_AMR:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -2489,8 +2489,8 @@ S6_P4_1A_HR:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2542,8 +2542,8 @@ S6_P4_1B_HR_F08:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2587,8 +2587,8 @@ S6_P4_1B_HR_G01:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2639,8 +2639,8 @@ S6_P4_1B_LR_F08:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2684,8 +2684,8 @@ S6_P4_1B_LR:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -2744,8 +2744,8 @@ S6_P4_2_HR_F08:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Ocean Surface
     Wind","Sea Surface Height"]
@@ -2797,8 +2797,8 @@ S6_P4_2_HR:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Ocean Surface
     Wind","Sea Surface Height"]
@@ -2854,8 +2854,8 @@ S6_P4_2_LR_F08:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Ocean Surface
     Wind","Sea Surface Height","Wind"]
@@ -2904,8 +2904,8 @@ S6_P4_2_LR_G01:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Ocean Surface
     Wind","Sea Surface Height","Wind"]
@@ -2964,8 +2964,8 @@ S6_P4_3_LR:
     roles:
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Sentinel-6
-  platform: Sentinel-6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L3
   keywords: ["Atmosphere","climatology","Level 3 Data","Meteorology","Sea Surface
     Height"]
@@ -3014,8 +3014,8 @@ MTG_LI_AF:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "AF", "Lightning", "Weather", "Flashes"]
   eodag:sensor_type: Lightning Imager
@@ -3128,8 +3128,8 @@ MTG_LI_LFL:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "LFL", "Lightning", "Weather", "Flashes"]
   eodag:sensor_type: Lightning Imager
@@ -3244,8 +3244,8 @@ MTG_LI_LGR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "LGR", "Lightning", "Weather", "groups"]
   eodag:sensor_type: Lightning Imager
@@ -3356,8 +3356,8 @@ MTG_LI_AFA:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "AFA", "Lightning", "Weather", "Flashes", "Accumulated"]
   eodag:sensor_type: Lightning Imager
@@ -3466,8 +3466,8 @@ MTG_LI_AFR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "AFR", "Lightning", "Weather", "Flashes", "Accumulated", "Radiance"]
   eodag:sensor_type: Lightning Imager
@@ -3580,8 +3580,8 @@ MTG_LI_LEF:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "LI", "LEF", "Lightning", "Weather", "Flashes", "Filtered"]
   eodag:sensor_type: Lightning Imager
@@ -3696,8 +3696,8 @@ MTG_FCI_FDHSI:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L1
   keywords: ["MTG", "L1", "FCI", "FDHSI", "Atmosphere", "Ocean", "Land"]
   eodag:sensor_type: Imager
@@ -3754,8 +3754,8 @@ MTG_FCI_HRFI:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L1
   keywords: ["MTG", "L1", "FCI", "HRFI", "Atmosphere", "Ocean", "Land"]
   eodag:sensor_type: Imager
@@ -3810,8 +3810,8 @@ MTG_FCI_ASR_BUFR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "ASR", "Radiance", "BUFR"]
   eodag:sensor_type: Imager
@@ -3851,8 +3851,8 @@ MTG_FCI_ASR_NETCDF:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "ASR", "Radiance", "netCDF"]
   eodag:sensor_type: Imager
@@ -3892,8 +3892,8 @@ MTG_FCI_AMV_BUFR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "AMV", "Clouds", "BUFR"]
   eodag:sensor_type: Imager
@@ -3933,8 +3933,8 @@ MTG_FCI_AMV_NETCDF:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "AMV", "Clouds", "netCDF"]
   eodag:sensor_type: Imager
@@ -3975,8 +3975,8 @@ MTG_FCI_CLM:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "CLM", "Clouds"]
   eodag:sensor_type: Imager
@@ -4025,8 +4025,8 @@ MTG_FCI_GII:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "GII", "atmosphere"]
   eodag:sensor_type: Imager
@@ -4067,8 +4067,8 @@ MTG_FCI_OCA:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "OCA", "Clouds"]
   eodag:sensor_type: Imager
@@ -4109,8 +4109,8 @@ MTG_FCI_OLR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["MTG", "L2", "FCI", "OLR", "Radiation", "LW"]
   eodag:sensor_type: Imager
@@ -4157,8 +4157,8 @@ MSG_SEVIRI_RSS_AMV_CDR_V1:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["Wind", "Level 2 Data", "SEVIRI", "MSG"]
   eodag:sensor_type: Optical
@@ -4207,8 +4207,8 @@ MSG_SEVIRI_RSS_HR_IMG_L1_5_V1:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L1
   keywords: ["Calibration", "Level 1 Data", "Fundamental Climate Data Record", "Radiation", "SEVIRI", "MSG"]
   eodag:sensor_type: Optical
@@ -4249,8 +4249,8 @@ MSG_SEVIRI_SARAH_CDR_V003:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG,MFG
+  constellation: msg
+  platform: msg,mfg
   processing:level:
   keywords: ["Climate", "Interim Climate Data Record", "Radiation", "Thematic Climate Data Record", "SEVIRI", "MSG"]
   eodag:sensor_type: Optical
@@ -4298,8 +4298,8 @@ MTG_FCI_ACTIVE_FIRE_L2_V1:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: MTG
+  constellation: mtg
+  platform: mtg
   processing:level: L2
   keywords: ["Fire", "Level 2 Data", "MTG"]
   eodag:sensor_type: Imager
@@ -4356,8 +4356,8 @@ MULT_PMW_IR_GIRAFE_PRECIP_CDR_V001:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MTG
-  platform: GOES,Himawari,MFG,MSG
+  constellation: mtg
+  platform: goes,himawari,mfg,msg
   processing:level: L3
   keywords: ["GOES", "Himawari", "MFG", "MSG", "Climate", "Precipitation", "Level 3 Data", "GIRAFE"]
   eodag:sensor_type: Optical,Imager
@@ -4406,8 +4406,8 @@ MULT_AVHGAC1C0100:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: NOAA,Metop,TIROS
-  platform: NOAA-15,Metop-B,NOAA-18,Metop-A,NOAA-19,NOAA-16,NOAA-17,NOAA-14,NOAA-12,NOAA-11,Metop-C,NOAA-10,NOAA-09,NOAA-07,NOAA-06,TIROS-N,NOAA-08
+  constellation: noaa,metop,tiros
+  platform: noaa-15,metop-b,noaa-18,metop-a,noaa-19,noaa-16,noaa-17,noaa-14,noaa-12,noaa-11,metop-c,noaa-10,noaa-09,noaa-07,noaa-06,tiros-n,noaa-08
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -4464,8 +4464,8 @@ MULT_MHSMWHS0100:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: NOAA,Metop
-  platform: NOAA-18,Metop-A,NOAA-19,Metop-B
+  constellation: noaa,metop
+  platform: noaa-18,metop-a,noaa-19,metop-b
   processing:level: L1
   keywords: ["Atmosphere","climatology","Fundamental Climate Data Record","Level
     1 Data","Meteorology"]
@@ -4538,8 +4538,8 @@ MULT_OLR_CM_11342_CM_6321:
     - processor
     - licensor
     url: http://cm-saf.eumetsat.int
-  constellation: NOAA,Metop
-  platform: NOAA-07,NOAA-09,NOAA-11,NOAA-12,NOAA-14,NOAA-15,NOAA-16,NOAA-17,NOAA-18,NOAA-19,Metop-A,Metop-B,Metop-C
+  constellation: noaa,metop
+  platform: noaa-07,noaa-09,noaa-11,noaa-12,noaa-14,noaa-15,noaa-16,noaa-17,noaa-18,noaa-19,metop-a,metop-b,metop-c
   processing:level:
   keywords: ["Atmosphere","climatology","Clouds","Meteorology","Radiation","Surface
     radiation & albedo","Surface radiation albedo"]
@@ -4590,8 +4590,8 @@ MULT_UTH_CM_14712:
     - processor
     - licensor
     url: http://cm-saf.eumetsat.int
-  constellation: Metop, JPSS, NOAA, DMSP
-  platform: Metop-A,Metop-B,Metop-C,NOAA-07,NOAA-09,NOAA-11,NOAA-12,NOAA-14,NOAA-15,NOAA-16,NOAA-17,NOAA-18,NOAA-19,JPSS-1
+  constellation: metop,jpss,noaa,dmsp
+  platform: metop-a,metop-b,metop-c,noaa-07,noaa-09,noaa-11,noaa-12,noaa-14,noaa-15,noaa-16,noaa-17,noaa-18,noaa-19,jpss-1
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Level 3 Data","Meteorology","Temperature", "humidity","Temperature humidity"]
   eodag:sensor_type:
@@ -4626,8 +4626,8 @@ S3_SY_SYN:
     Several associated variables are also provided in annotation data files.
   instruments: ["SYNERGY"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SYNERGY", "SY", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "SYN"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -4643,8 +4643,8 @@ S3_SY_AOD:
     as the dataset are provided on a 4.5 km² resolution
   instruments: ["SYNERGY"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SYNERGY", "SY", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "AOD"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -4660,8 +4660,8 @@ S3_SY_V10:
     VGP product.
   instruments: ["SYNERGY"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2W
   keywords: ["SYNERGY", "SY", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "V10"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -4677,8 +4677,8 @@ S3_SY_VG1:
     VGP product.
   instruments: ["SYNERGY"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SYNERGY", "SY", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "VG1"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -4694,8 +4694,8 @@ S3_SY_VGP:
     sampling distance of approximately 1 km. This product is restricted in longitude, including only filled ones.
   instruments: ["SYNERGY"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL3
-  platform: S3A,S3B
+  constellation: sentinel-3
+  platform: sentinel-3a,sentinel-3b
   processing:level: L2
   keywords: ["SYNERGY", "SY", "SENTINEL", "SENTINEL3", "S3", "S3A", "S3B", "L2", "VGP"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -4715,8 +4715,8 @@ S5P_L1B2_IR_ALL:
     be 7x3.5 km2 for all spectral bands, with the exception of the UV1 band (7x28 km2) and SWIR bands (7x7 km2).
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B, L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "IR", "SIR", "SWIR", "Irradiances", "UVN"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4744,8 +4744,8 @@ S5P_L1B_IR_ALL:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "IR", "SIR", "SWIR", "Irradiances", "UVN"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4779,8 +4779,8 @@ S5P_L2_IR_ALL:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4806,8 +4806,8 @@ S5P_L1B_IR_SIR:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "IR", "SIR", "SWIR", "Irradiances"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4828,8 +4828,8 @@ S5P_L1B_IR_UVN:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "IR", "UVN", "Irradiances"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4850,8 +4850,8 @@ S5P_L1B_RA_BD1:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD1", "BAND1", "B01"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4872,8 +4872,8 @@ S5P_L1B_RA_BD2:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD2", "BAND2", "B02"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4894,8 +4894,8 @@ S5P_L1B_RA_BD3:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD3", "BAND3", "B03"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4916,8 +4916,8 @@ S5P_L1B_RA_BD4:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD4", "BAND4", "B04"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4938,8 +4938,8 @@ S5P_L1B_RA_BD5:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD5", "BAND5", "B05"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4960,8 +4960,8 @@ S5P_L1B_RA_BD6:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD6", "BAND6", "B06"]
   eodag:sensor_type: ATMOSPHERIC
@@ -4982,8 +4982,8 @@ S5P_L1B_RA_BD7:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD7", "BAND7", "B07"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5004,8 +5004,8 @@ S5P_L1B_RA_BD8:
     Each of the detectors is divided in two halves, which yields a total of eight spectral bands.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L1", "L1B", "TROPOMI", "RA", "Radiances", "BD8", "BAND8", "B08"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5022,8 +5022,8 @@ S5P_L2_NO2:
     convert slant to total columns.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "NO2", "Nitrogen", "Dioxide"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5040,8 +5040,8 @@ S5P_L2_CLOUD:
     measurements initiated with GOME.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "CLOUD"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5059,8 +5059,8 @@ S5P_L2_O3:
     including averaging kernels.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "O3", "Ozone"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5077,8 +5077,8 @@ S5P_L2_CO:
     The TROPOMI CO retrieval uses the same method employed by SCIAMACHY.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "CO", "Carbon", "Monoxide"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5095,8 +5095,8 @@ S5P_L2_AER_AI:
     and biomass burning.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "AER", "AI", "Ultraviolet", "Aerosol", "Index"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5115,8 +5115,8 @@ S5P_L2_O3_PR:
     the precision and smoothing errors, the a-priori profile and the averaging kernel are also provided.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "O3", "PR", "Ozone", "Profile"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5137,8 +5137,8 @@ S5P_L2_O3_TCL:
     tropospheric ozone column product uses the TROPOMI Level-2 total OZONE and CLOUD products as input.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "O3", "TCL", "Tropospheric", "Ozone"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5156,8 +5156,8 @@ S5P_L2_AER_LH:
     Aerosol Index (UVAI) in terms of aerosol absorption as the index is strongly height-dependent.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "AER", "LH", "Aerosol", "Layer", "Height"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5176,8 +5176,8 @@ S5P_L2_HCHO:
     data files contain several additional parameters and diagnostic information.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "HCHO", "Formaldehyde"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5204,8 +5204,8 @@ S5P_L2_CH4:
     information to select cloud free TROPOMI pixels for high quality methane retrieval.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "CH4", "Methane"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5229,8 +5229,8 @@ S5P_L2_NP_BD3:
     This information is provided for three S5P spectral bands (to account for differences in spatial sampling).
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "NP", "NPP", "Cloud", "BD3", "B03", "BAND3"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5254,8 +5254,8 @@ S5P_L2_NP_BD6:
     This information is provided for three S5P spectral bands (to account for differences in spatial sampling).
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "NP", "NPP", "Cloud", "BD6", "B06", "BAND6"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5279,8 +5279,8 @@ S5P_L2_NP_BD7:
     This information is provided for three S5P spectral bands (to account for differences in spatial sampling).
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "NP", "NPP", "Cloud", "BD7", "B07", "BAND7"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5298,8 +5298,8 @@ S5P_L2_SO2:
     Volcanic SO2 emissions may also pose a threat to aviation, along with volcanic ash.
   instruments: ["TROPOMI"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL5P
-  platform: S5P
+  constellation: sentinel-5p
+  platform: sentinel-5p
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL5P", "S5P", "L2", "TROPOMI", "SO2", "Sulphur", "Dioxide"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5320,8 +5320,8 @@ S6_P4_L1AHR_F06:
     National Oceanic and Atmospheric Administration (NOAA).
   instruments: ["Poseidon-4"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1A
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L1A", "ALTIMETRIC", "HR", "POSEIDON4", "P4", "F06"]
   eodag:sensor_type: ALTIMETRIC
@@ -5341,8 +5341,8 @@ S6_P4_L1BLR_F06:
     Atmospheric Administration (NOAA).
   instruments: ["Poseidon-4"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L1B", "ALTIMETRIC", "LR", "POSEIDON4", "P4", "F06"]
   eodag:sensor_type: ALTIMETRIC
@@ -5362,8 +5362,8 @@ S6_P4_L1BAHR_F06:
     Atmospheric Administration (NOAA).
   instruments: ["Poseidon-4"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L1B
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L1B", "ALTIMETRIC", "HR", "POSEIDON4", "P4", "F06"]
   eodag:sensor_type: ALTIMETRIC
@@ -5386,8 +5386,8 @@ S6_P4_L2LR_F06:
     Atmospheric Administration (NOAA).
   instruments: ["Poseidon-4"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L2", "ALTIMETRIC", "LR", "POSEIDON4", "P4", "F06"]
   eodag:sensor_type: ALTIMETRIC
@@ -5412,8 +5412,8 @@ S6_P4_L2HR_F06:
     Administration (NOAA).
   instruments: ["Poseidon-4"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L2", "ALTIMETRIC", "HR", "POSEIDON4", "P4", "F06"]
   eodag:sensor_type: ALTIMETRIC
@@ -5431,8 +5431,8 @@ S6_AMR_L2_F06:
     and the National Oceanic and Atmospheric Administration (NOAA).
   instruments: ["AMR-C"]
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
-  constellation: SENTINEL6-A
-  platform: S6A
+  constellation: sentinel-6
+  platform: sentinel-6a
   processing:level: L2
   keywords: ["SENTINEL", "SENTINEL6", "S6", "S6A", "LEO", "L2", "AMR-C", "RADIOMETER", "MICROWAVE", "F06"]
   eodag:sensor_type: RADIOMETER
@@ -5445,8 +5445,8 @@ VENUS_L1C:
   description: |
     A light description of Venus L1 data is available at http://www.cesbio.ups-tlse.fr/multitemp/?page_id=12984
   instruments:
-  constellation: VENUS
-  platform: VENUS
+  constellation: venus
+  platform: venus
   processing:level: L1C
   keywords: ["VENUS", "L1", "L1C"]
   eodag:sensor_type: OPTICAL
@@ -5460,8 +5460,8 @@ VENUS_L2A_MAJA:
     shadows. Data is processed by MAJA (before called MACCS) for THEIA land data center.
   instruments:
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
-  constellation: VENUS
-  platform: VENUS
+  constellation: venus
+  platform: venus
   processing:level: L2A
   keywords: ["VENUS", "L2", "L2A"]
   eodag:sensor_type: OPTICAL
@@ -5473,8 +5473,8 @@ VENUS_L3A_MAJA:
   description:
   instruments:
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
-  constellation: VENUS
-  platform: VENUS
+  constellation: venus
+  platform: venus
   processing:level: L3A
   keywords: ["VENUS", "L3", "L3A"]
   eodag:sensor_type: OPTICAL
@@ -5488,8 +5488,8 @@ TIGGE_CF_SFC:
     TIGGE (THORPEX Interactive Grand Global Ensemble) Surface Control forecast
     from ECMWF
   instruments:
-  constellation: TIGGE
-  platform: TIGGE
+  constellation: tigge
+  platform: tigge
   processing:level:
   keywords: ["THORPEX", "TIGGE", "CF", "SFC", "ECMWF"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5514,8 +5514,8 @@ CAMS_GAC_FORECAST:
     Finally, because some meteorological fields in the forecast do not fall within the general CAMS data licence, they are only available with a delay of 5 days.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "Forecast", "GAC"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5557,8 +5557,8 @@ CAMS_EU_AIR_QUALITY_FORECAST:
     Note that only nitrogen monoxide, nitrogen dioxide, sulphur dioxide, ozone, PM2.5, PM10 and dust are regularly validated against in situ observations, and therefore forecasts of all other variables are unvalidated and should be considered experimental.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "Air", "Forecast", "EEA"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5593,8 +5593,8 @@ CAMS_GFE_GFAS:
     GFAS data have been used to provide surface boundary conditions for the CAMS global atmospheric composition and European regional air quality forecasts, and the wider atmospheric chemistry modelling community.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "Fire", "FRP", "DM", "MODIS", "NASA", "EOS", "ECMWF", "GFAS"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5641,8 +5641,8 @@ CAMS_SOLAR_RADIATION:
     This additional information is only meaningful in the time frame at which the calculation is performed and so is only available at 1-minute time steps in universal time (UT).
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Solar", "Radiation"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5688,8 +5688,8 @@ CAMS_GREENHOUSE_INVERSION:
     This is reflected by the different version numbers. In addition, fluxes for methane are available based on surface air samples only or based on a combination of surface air samples and satellite observations (reflected by an 's' in the version number).
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "IPCC", "CO2", "CH4", "N2O"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5726,8 +5726,8 @@ CAMS_EAC4_MONTHLY:
     This is made possible by the 4D-Var assimilation method, which takes account of the exact timing of the observations and model evolution within the assimilation window.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "EWMCF", "EAC4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5769,8 +5769,8 @@ CAMS_EU_AIR_QUALITY_RE:
     Both reanalyses are available at hourly time steps at height levels.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "Air", "EEA"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5805,8 +5805,8 @@ CAMS_EAC4:
     Although the analysis procedure considers chunks of data in a window of 12 hours in one go, EAC4 provides estimates every 3 hours, worldwide. This is made possible by the 4D-Var assimilation method, which takes account of the exact timing of the observations and model evolution within the assimilation window.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "EWMCF", "EAC4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5845,8 +5845,8 @@ CAMS_GRF_AUX:
     The anthropogenic fraction was therefore derived by a method which uses aerosol size as a proxy for aerosol origin.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmospheric", "Atmosphere", "RF", "CO2", "CH4", "O3", "Aerosol"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5885,8 +5885,8 @@ CAMS_GRF:
 
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmospheric", "Atmosphere", "RF", "CO2", "CH4", "O3", "Aerosol"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5928,8 +5928,8 @@ CAMS_GREENHOUSE_EGG4_MONTHLY:
     The analysis procedure assimilates data in a window of 12 hours using the 4D-Var assimilation method, which takes account of the exact timing of the observations and model evolution within the assimilation window.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmospheric", "Atmosphere", "CO2", "CH4", "Greenhouse", "ECMWF", "EGG4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -5971,8 +5971,8 @@ CAMS_GREENHOUSE_EGG4:
     The analysis procedure assimilates data in a window of 12 hours using the 4D-Var assimilation method, which takes account of the exact timing of the observations and model evolution within the assimilation window.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmospheric", "Atmosphere", "CO2", "CH4", "GHG", "ECMWF", "EGG4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6009,8 +6009,8 @@ CAMS_GLOBAL_EMISSIONS:
     Most of the data sets are updated once or twice per year adding the most recent year to the data record, while re-processing the original data record for consistency, when needed. This is reflected by the different version numbers.
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CAMS
-  platform: CAMS
+  constellation: cams
+  platform: cams
   processing:level:
   keywords: ["Copernicus", "ADS", "CAMS", "Atmosphere", "Atmospheric", "Emissions", "Pollutants", "GHG"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6042,9 +6042,9 @@ AG_ERA5:
     high-resolution atmospheric model (HRES) at a 0.1° resolution. This way the data is tuned to the finer topography,
     finer land use pattern and finer land-sea delineation of the ECMWF HRES model.
     The data was produced on behalf of the Copernicus Climate Change Service.
-  constellation: ERA5
+  constellation: era5
   instruments:
-  platform: ERA5
+  platform: era5
   processing:level:
   keywords: ["ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "climate", "land", "agriculture", "AgERA5", "surface"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6082,8 +6082,8 @@ ERA5_SL:
     (atmospheric,ocean-wave and land surface quantities).
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: ERA5
-  platform: ERA5
+  constellation: era5
+  platform: era5
   processing:level:
   keywords: ["ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "sea", "hourly", "single", "levels"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6145,8 +6145,8 @@ ERA5_SL_MONTHLY:
     air fields) and single levels (atmospheric, ocean-wave and land surface quantities).
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: ERA5
-  platform: ERA5
+  constellation: era5
+  platform: era5
   processing:level:
   keywords: ["Climate", "ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "sea", "monthly", "single", "levels"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6206,8 +6206,8 @@ ERA5_PL:
     velocity, Vorticity (relative)
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: ERA5
-  platform: ERA5
+  constellation: era5
+  platform: era5
   processing:level:
   keywords: ["ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "sea", "hourly", "pressure", "levels"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6271,8 +6271,8 @@ ERA5_PL_MONTHLY:
     pressure levels (upper air fields) and single levels (atmospheric, ocean-wave and land surface quantities).
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: ERA5
-  platform: ERA5
+  constellation: era5
+  platform: era5
   processing:level:
   keywords: ["Climate", "ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "sea", "monthly", "pressure", "levels"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6330,10 +6330,10 @@ ERA5_LAND:
     thermal radiation, Surface pressure, Surface runoff, Surface sensible heat flux, Surface solar radiation downwards,
     Surface thermal radiation downwards, Temperature of snow layer, Total evaporation, Total precipitation, Volumetric
     soil water layer 1, Volumetric soil water layer 2, Volumetric soil water layer 3, Volumetric soil water layer 4
-  constellation: ERA5
+  constellation: era5
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int"}]
-  platform: ERA5
+  platform: era5
   processing:level:
   keywords: ["ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "hourly", "evolution"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6383,10 +6383,10 @@ ERA5_LAND_MONTHLY:
     Surface runoff, Surface sensible heat flux, Surface solar radiation downwards, Surface thermal radiation downwards,
     Temperature of snow layer, Total evaporation, Total precipitation, Volumetric soil water layer 1, Volumetric soil
     water layer 2, Volumetric soil water layer 3, Volumetric soil water layer 4
-  constellation: ERA5
+  constellation: era5
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  platform: ERA5
+  platform: era5
   processing:level:
   keywords: ["ECMWF", "Reanalysis", "ERA5", "CDS", "Atmospheric", "land", "monthly", "evolution"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6431,10 +6431,10 @@ UERRA_EUROPE_SL:
     temperature, Albedo, High cloud cover, Land sea mask, Low cloud cover, Mean sea level pressure, Medium cloud cover,
     Orography, Skin temperature, Snow density, Snow depth water equivalent, Surface pressure, Surface roughness, Total
     cloud cover, Total column integrated water vapour, Total precipitation
-  constellation: SURFEX
+  constellation: surfex
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["producer","processor","licensor"],"url":"https://www.ecmwf.int"}]
-  platform: SURFEX
+  platform: surfex
   processing:level:
   keywords: ["Climate", "ECMWF", "Reanalysis", "Regional", "Europe", "UERRA", "UERRA-HARMONIE", "SURFEX", "MESCAN-SURFEX", "CDS", "Atmospheric", "single", "levels"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6463,9 +6463,9 @@ GLACIERS_ELEVATION_AND_MASS_CHANGE:
     The product is an extract of the WGMS Fluctuations of Glacier (FoG) database and consists of two data sets
     providing time series of glacier changes: glacier elevation change series from the geodetic method and glacier
     mass-balance series from the glaciological method
-  constellation: INSITU
+  constellation: insitu
   instruments:
-  platform: INSITU
+  platform: insitu
   processing:level:
   keywords: ["ECMWF", "WGMS", "INSITU", "CDS", "C3S", "glacier", "elevation", "mass", "change"]
   eodag:sensor_type: ATMOSPHERIC
@@ -6486,7 +6486,7 @@ GLACIERS_DIST_RANDOLPH:
   constellation:
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  platform: INSITU
+  platform: insitu
   processing:level:
   keywords: ["ECMWF", "WGMS", "INSITU", "CDS", "C3S", "glacier", "randolph", "distribution", "inventory"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7344,10 +7344,10 @@ CMIP6_CLIMATE_PROJECTIONS:
     spatial and/or temporal subsetting to data requests. This is a new feature of the global climate projection dataset,
     which relies on compute processes run simultaneously in the ESGF nodes, where the data are originally located. The
     data are produced by the participating institutes of the CMIP6 project.
-  constellation: CMIP6
+  constellation: cmip6
   instruments: ["CMIP6"]
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  platform: CMIP6
+  platform: cmip6
   processing:level:
   eodag:sensor_type:
   keywords: ["ECMWF","CDS","C3S","CMIP6","historical","projection","global"]
@@ -7373,8 +7373,8 @@ FIRE_HISTORICAL:
     index, Ignition component, Initial spread index, Keetch-Byram drought index, Spread component
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "EFFIS", "fire", "historical", "ERA5", "european", "sustainability", "CEMS", "system"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7435,8 +7435,8 @@ FIRE_SEASONAL:
     correcting forecast errors. ECMWF produces this dataset as the computational center for fire danger forecasting within the
     Copernicus Emergency Management Service (CEMS) on behalf of the Joint Research Centre, which serves as the managing entity for this service.
   instruments:
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFFIS", "GWIS", "fire", "danger", "seasonal", "GEFF"]
   eodag:sensor_type:
@@ -7456,8 +7456,8 @@ GLOFAS_FORECAST:
     are:\nUpstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "GloFAS", "forecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7475,8 +7475,8 @@ GLOFAS_HISTORICAL:
     last 24 hours\n\nVariables in the dataset/application are:\nUpstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "GloFAS", "historical", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7507,8 +7507,8 @@ GLOFAS_REFORECAST:
     last 24 hours\n\nVariables in the dataset/application are:\nUpstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "GloFAS", "reforecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7538,8 +7538,8 @@ GLOFAS_SEASONAL:
     hours\n\nVariables in the dataset/application are:\nUpstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "GloFAS", "seasonal", "forecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7573,8 +7573,8 @@ GLOFAS_SEASONAL_REFORECAST:
     hours\n\nVariables in the dataset/application are:\nUpstream area"
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "GloFAS", "seasonal", "forecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7612,8 +7612,8 @@ EFAS_FORECAST:
     soil moisture\n\nVariables in the dataset/application are:\nOrography, Upstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFAS", "forecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7646,8 +7646,8 @@ EFAS_HISTORICAL:
     the dataset/application are:\nOrography, Upstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFAS", "historical", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7683,8 +7683,8 @@ EFAS_REFORECAST:
     area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFAS", "reforecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7719,8 +7719,8 @@ EFAS_SEASONAL:
     are:\nOrography, Upstream area
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFAS", "seasonal", "forecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7754,8 +7754,8 @@ EFAS_SEASONAL_REFORECAST:
     are:\nOrography, Upstream area"
   instruments: []
   providers: [{"name":"ECMWF","description":"European Centre for Medium-Range Weather Forecasts (ECMWF)","roles":["licensor","producer","processor"],"url":"https://www.ecmwf.int/"}]
-  constellation: CEMS
-  platform: CEMS
+  constellation: cems
+  platform: cems
   processing:level:
   keywords: ["ECMWF", "CEMS", "EFAS", "seasonal", "reforecast", "river", "discharge"]
   eodag:sensor_type: ATMOSPHERIC
@@ -7782,7 +7782,7 @@ COP_DEM_GLO30_DGED:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: TerraSAR
+  constellation: terrasar
   platform:
   processing:level:
   keywords: ["TerraSAR", "TanDEM-X", "DEM", "surface", "GLO-30", "DSM", "GDGED"]
@@ -7818,7 +7818,7 @@ COP_DEM_GLO30_DTED:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: TerraSAR
+  constellation: terrasar
   platform:
   processing:level:
   keywords: ["TerraSAR", "TanDEM-X", "DEM", "surface", "GLO-30", "DSM", "DTED"]
@@ -7854,7 +7854,7 @@ COP_DEM_GLO90_DGED:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: TerraSAR
+  constellation: terrasar
   platform:
   processing:level:
   keywords: ["TerraSAR", "TanDEM-X", "DEM", "surface", "GLO-90", "DSM", "GDGED"]
@@ -7890,7 +7890,7 @@ COP_DEM_GLO90_DTED:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: TerraSAR
+  constellation: terrasar
   platform:
   processing:level:
   keywords: ["TerraSAR", "TanDEM-X", "DEM", "surface", "GLO-90", "DSM", "DTED"]
@@ -7929,8 +7929,8 @@ CLMS_CORINE:
     name: European Topic Centre on Urban, Land and Soil Systems (ETC/ULS)
     roles:
     - processor
-  constellation: Sentinel-2, LANDSAT, SPOT-4/5, IRS P6 LISS III
-  platform: S2, L5, L7, L8, SPOT4, SPOT5
+  constellation: sentinel-2,landsat,spot-4,spot-5,irs-p6
+  platform: sentinel-2,landsat-5,landsat-7,landsat-8,spot-4,spot-5
   processing:level:
   keywords: ["Land-cover", "LCL", "CORINE", "CLMS"]
   eodag:sensor_type:
@@ -7973,7 +7973,7 @@ CLMS_GLO_FCOVER_333M:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: Sentinel-3
+  constellation: sentinel-3
   platform:
   processing:level:
   keywords: ["Land", "Fraction-of-vegetation-cover", "OLCI", "PROBA-V", "Sentinel-3"]
@@ -8045,7 +8045,7 @@ CLMS_GLO_NDVI_1KM_LTS:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: SPOT
+  constellation: spot
   platform:
   processing:level:
   keywords: ["Land", "NDVI", "LTS", "SPOT", "VEGETATION", "PROBA-V"]
@@ -8082,7 +8082,7 @@ CLMS_GLO_DMP_333M:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: Sentinel-3
+  constellation: sentinel-3
   platform:
   processing:level:
   keywords: ["Land", "Dry-matter-productivity", "DMP", "OLCI", "PROBA-V", "Sentinel-3"]
@@ -8119,7 +8119,7 @@ CLMS_GLO_GDMP_333M:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: Sentinel-3
+  constellation: sentinel-3
   platform:
   processing:level:
   keywords: ["Land", "Gross-dry-matter-productivity", "GDMP", "GPP", "OLCI", "PROBA-V", "Sentinel-3"]
@@ -8158,7 +8158,7 @@ CLMS_GLO_LAI_333M:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: Sentinel-3
+  constellation: sentinel-3
   platform:
   processing:level:
   keywords: ["Land", "Leaf-area-index", "LAI", "OLCI", "PROBA-V", "Sentinel-3"]
@@ -8195,7 +8195,7 @@ CLMS_GLO_FAPAR_333M:
     name: European Union (EU)
     roles:
     - licensor
-  constellation: Sentinel-3
+  constellation: sentinel-3
   platform:
   processing:level:
   keywords: ["Land", "Fraction-of-absorbed-PAR", "FAPAR", "OLCI", "PROBA-V", "Sentinel-3"]
@@ -8224,7 +8224,7 @@ EEA_DAILY_SWI_1KM:
     moisture conditions in different soil layers. It includes a quality flag (QFLAG) indicating the availability of SSM
     measurements for SWI calculations, and a Surface State Flag (SSF) indicating frozen or snow covered soils.
   instruments: ["C-SAR", "Metop-ASCAT"]
-  constellation: Sentinel-1
+  constellation: sentinel-1
   platform:
   processing:level:
   keywords: ["SWI", "QFLAG", "SSF", "C-SAR", "Metop-ASCAT", "Sentinel-1"]
@@ -8245,7 +8245,7 @@ EEA_DAILY_SSM_1KM:
     dynamics of soil moisture is important in the understanding of processes in many environmental and socio-economic fields,
     e.g., its impact on vegetation vitality, crop yield, droughts or exposure to flood threats.
   instruments: ["C-SAR", "Metop-ASCAT"]
-  constellation: Sentinel-1
+  constellation: sentinel-1
   platform:
   processing:level:
   keywords: ["SSM", "C-SAR", "Metop-ASCAT", "Sentinel-1"]
@@ -8262,8 +8262,8 @@ EEA_HRL_TCF:
     learning approach. The TCF product is part of the pan-European High Resolution Vegetation Phenology and Productivity
     (HR-VPP) component of the Copernicus Land Monitoring Service (CLMS).
   instruments:
-  constellation: Sentinel-2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level:
   keywords: ["Land","Tree-cover-fraction","TCF","Sentinel-2","S2A","S2B","S2C"]
   eodag:sensor_type: RADAR
@@ -8290,8 +8290,8 @@ CLMS_HRVPP_ST:
     name: European Environment Agency (EEA)
     roles:
     - licensor
-  constellation: Sentinel-2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level:
   keywords: ["Land", "Plant-phenology-index", "Phenology", "Vegetation", "Sentinel-2", "S2A", "S2B", "S2C"]
   eodag:sensor_type:
@@ -8331,8 +8331,8 @@ CLMS_HRVPP_ST_LAEA:
     name: European Environment Agency (EEA)
     roles:
     - licensor
-  constellation: Sentinel-2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level:
   keywords: ["Land", "Plant-phenology-index", "Phenology", "Vegetation", "Sentinel-2", "S2A", "S2B", "S2C"]
   eodag:sensor_type:
@@ -8371,8 +8371,8 @@ CLMS_HRVPP_VPP:
     name: European Environment Agency (EEA)
     roles:
     - licensor
-  constellation: Sentinel-2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level:
   keywords: ["Land", "Plant-phenology-index", "Phenology", "Vegetation", "Sentinel-2", "S2A", "S2B", "S2C"]
   eodag:sensor_type:
@@ -8411,8 +8411,8 @@ CLMS_HRVPP_VPP_LAEA:
     name: European Environment Agency (EEA)
     roles:
     - licensor
-  constellation: Sentinel-2
-  platform: S2A,S2B,S2C
+  constellation: sentinel-2
+  platform: sentinel-2a,sentinel-2b,sentinel-2c
   processing:level:
   keywords: ["Land", "Plant-phenology-index", "Phenology", "Vegetation", "Sentinel-2", "S2A", "S2B", "S2C"]
   eodag:sensor_type:
@@ -8488,8 +8488,8 @@ GSW_CHANGE:
     and 2000-2021. Both the direction of change and its intensity are documented.
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Change", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8516,8 +8516,8 @@ GSW_EXTENT:
     water over a 38-year period (1984-2021)
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Extent", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8545,8 +8545,8 @@ GSW_OCCURRENCE:
     captures both the intra and inter-annual variability and changes.
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Occurrence", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8574,8 +8574,8 @@ GSW_RECURRENCE:
     year to year.
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Recurrence", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8603,8 +8603,8 @@ GSW_SEASONALITY:
     water and the number of months water was present.
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Seasonality", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8632,8 +8632,8 @@ GSW_TRANSITIONS:
     changes between the three classes of not water, seasonal water and permanent water.
   instruments: []
   providers: [{"url":"https://global-surface-water.appspot.com/","name":"European Commission Joint Research Center","roles":["producer","licensor"]}]
-  constellation: GSW
-  platform: GSW
+  constellation: gsw
+  platform: gsw
   processing:level:
   keywords: ["PEKEL", "Global-Surface-Water", "Transitions", "Landsat"]
   eodag:sensor_type: HYDROLOGICAL
@@ -8672,8 +8672,8 @@ EUSTAT_GREENHOUSE_GAS_EMISSION_AGRICULTURE:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Agriculture", "Greenhouse-gas", "CO2", "Emission", "Air-pollutants"]
   eodag:sensor_type:
@@ -8703,8 +8703,8 @@ EUSTAT_POP_AGE_SEX_NUTS2:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Population", "Age", "Sex", "NUTS-2", "Unidemo", "Demographic"]
   eodag:sensor_type:
@@ -8734,8 +8734,8 @@ EUSTAT_POP_AGE_GROUP_SEX_NUTS3:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Population", "Age", "Sex", "NUTS-3", "Unidemo", "Demographic"]
   eodag:sensor_type:
@@ -8766,8 +8766,8 @@ EUSTAT_POP_CHANGE_DEMO_BALANCE_CRUDE_RATES_NUTS3:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Population", "Age", "Sex", "NUTS-3", "Unidemo", "Demographic"]
   eodag:sensor_type:
@@ -8808,8 +8808,8 @@ EUSTAT_SHARE_ENERGY_FROM_RENEWABLE:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Energy", "Renewable", "Transport", "Heating", "Cooling", "Electricity"]
   eodag:sensor_type:
@@ -8836,8 +8836,8 @@ EUSTAT_AVAILABLE_BEDS_HOSPITALS_NUTS2:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Health-care", "Hospital", "Bed", "Health"]
   eodag:sensor_type:
@@ -8864,8 +8864,8 @@ EUSTAT_BATHING_SITES_WATER_QUALITY:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Bath", "Water", "Water-quality"]
   eodag:sensor_type:
@@ -8892,8 +8892,8 @@ EUSTAT_POP_DENSITY_NUTS3:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "Population", "Density", "NUTS-3"]
   eodag:sensor_type:
@@ -8920,8 +8920,8 @@ EUSTAT_SOIL_SEALING_INDEX:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "soil", "soil-sealing", "SDG", "EU-Sustainable-Development-Goals"]
   eodag:sensor_type:
@@ -8948,8 +8948,8 @@ EUSTAT_SURFACE_TERRESTRIAL_PROTECTED_AREAS:
     name: Destination Earth Data Lake (DEDL)
     roles:
     - processor
-  constellation: Eurostat
-  platform: Eurostat
+  constellation: eurostat
+  platform: eurostat
   processing:level:
   keywords: ["Eurostat", "CO2", "terrestrial", "protected-areas"]
   eodag:sensor_type:
@@ -8996,8 +8996,8 @@ ISIMIP_CLIMATE_FORCING_ISIMIP3B:
     roles:
     - licensor
     description: 'ISIMIP Repository; contact: info@isimip.org'
-  constellation: ISIMIP
-  platform: ISIMIP
+  constellation: isimip
+  platform: isimip
   processing:level:
   keywords: ["ISIMIP", "CLIMATE-FORCING", "ISIMIP3b", "atmospheric", "climate", "HRMC"]
   eodag:sensor_type:
@@ -9048,8 +9048,8 @@ ISIMIP_SOCIO_ECONOMIC_FORCING_ISIMIP3B:
     roles:
     - licensor
     description: 'ISIMIP Repository; contact: info@isimip.org'
-  constellation: ISIMIP
-  platform: ISIMIP
+  constellation: isimip
+  platform: isimip
   processing:level:
   keywords: ["ISIMIP", "SOCIO-ECONOMIC-FORCING", "ISIMIP3b", "socioeconomic"]
   eodag:sensor_type:
@@ -9077,8 +9077,8 @@ NEMSGLOBAL_TCDC:
     NEMSGLOBAL has 30km spatial and 1h temporal resolutions and produces seamless
     datasets from 1984 to 7 days ahead.
   instruments:
-  constellation: NEMSGLOBAL
-  platform: NEMSGLOBAL
+  constellation: nemsglobal
+  platform: nemsglobal
   processing:level:
   keywords: ["meteoblue", "NEMS", "NEMSGLOBAL", "CLOUD", "COVER", "TOTAL", "TCDC", "DAILY", "MEAN"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9097,8 +9097,8 @@ NEMSAUTO_TCDC:
     Note that Automatic domain switching is only supported for multi point queries.
     Support for polygons may follow later.
   instruments:
-  constellation: NEMSAUTO
-  platform: NEMSAUTO
+  constellation: nemsauto
+  platform: nemsauto
   processing:level:
   keywords: ["meteoblue", "NEMS", "NEMSAUTO", "CLOUD", "COVER", "TOTAL", "TCDC", "DAILY", "MEAN"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9114,8 +9114,8 @@ DT_EXTREMES:
     assessment and management.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Weather", "Geophysical", "Extremes"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9172,8 +9172,8 @@ DT_CLIMATE_G1_CMIP6_HIST_ICON_R1:
     This Collection gives access to 'Historical Simulation' data based on the 'ICON' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "CMIP6", "ICON", "Historical Simulation"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9231,8 +9231,8 @@ DT_CLIMATE_G1_CMIP6_HIST_IFS_NEMO_R1:
     This Collection gives access to 'Historical Simulation' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "CMIP6", "IFS-NEMO","Historical Simulation"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9290,8 +9290,8 @@ DT_CLIMATE_G1_HIGHRESMIP_CONT_IFS_FESOM_R1:
     This Collection gives access to 'Control Simulation' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "HIGHRESMIP", "IFS-FESOM","Control Simulation"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9349,8 +9349,8 @@ DT_CLIMATE_G1_HIGHRESMIP_CONT_IFS_NEMO_R1:
      This Collection gives access to 'Control Simulation' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "HIGHRESMIP", "IFS-NEMO","Control Simulation"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9408,8 +9408,8 @@ DT_CLIMATE_G1_SCENARIOMIP_SSP3_7_0_ICON_R1:
     This Collection gives access to 'Future Projection' data based on the 'ICON' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "SCENARIOMIP", "ICON","Future Projection", "SSP3-7.0"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9467,8 +9467,8 @@ DT_CLIMATE_G1_SCENARIOMIP_SSP3_7_0_IFS_FESOM_R1:
     This Collection gives access to 'Future Projection' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "SCENARIOMIP", "IFS-FESOM","Future Projection", "SSP3-7.0"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9526,8 +9526,8 @@ DT_CLIMATE_G1_SCENARIOMIP_SSP3_7_0_IFS_NEMO_R1:
     This Collection gives access to 'Future Projection' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "SCENARIOMIP", "IFS-NEMO","Future Projection", "SSP3-7.0"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9592,8 +9592,8 @@ DT_CLIMATE_G1_STORY_NUDGING_CONT_IFS_FESOM_R1:
     This Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story nudging", "IFS-FESOM","Control Simulation", "Storyline Simulation Present Climate"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9651,8 +9651,8 @@ DT_CLIMATE_G1_STORY_NUDGING_HIST_IFS_FESOM_R1:
     This Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story nudging", "IFS-FESOM","Historical Simulation", "Storyline Simulation Present Climate"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9710,8 +9710,8 @@ DT_CLIMATE_G1_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R1:
     This Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story nudging", "IFS-FESOM","Tplus2.0K", "Storyline Simulation Present Climate"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9770,8 +9770,8 @@ DT_CLIMATE_G1_CMIP6_HIST_IFS_FESOM_R1:
     gives access to 'Historical Simulation' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "CMIP6", "IFS-FESOM","Historical Simulation", "nextGEMS"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9801,8 +9801,8 @@ DT_CLIMATE_G1_SCENARIOMIP_SSP3_7_0_IFS_FESOM_R2:
     This nextGEMS Collection gives access to 'Future Projection' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "SCENARIOMIP", "IFS-FESOM","Future Projection", "nextGEMS", "SSP3-7.0"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9846,8 +9846,8 @@ DT_CLIMATE_G2_BASELINE_CONT_ICON_R1:
     This Generation-2 Collection gives access to 'Control Simulation' data based on the 'ICON' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "ICON", "cont", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9902,8 +9902,8 @@ DT_CLIMATE_G2_BASELINE_CONT_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Control Simulation' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "IFS-FESOM", "cont", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -9958,8 +9958,8 @@ DT_CLIMATE_G2_BASELINE_CONT_IFS_NEMO_R1:
     This Generation-2 Collection gives access to 'Control Simulation' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "IFS-NEMO", "cont", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10014,8 +10014,8 @@ DT_CLIMATE_G2_BASELINE_HIST_ICON_R1:
     This Generation-2 Collection gives access to 'Historical Simulation' data based on the 'ICON' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "ICON", "hist", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10070,8 +10070,8 @@ DT_CLIMATE_G2_BASELINE_HIST_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Historical Simulation' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "IFS-FESOM", "hist", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10126,8 +10126,8 @@ DT_CLIMATE_G2_BASELINE_HIST_IFS_NEMO_R1:
     This Generation-2 Collection gives access to 'Historical Simulation' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "baseline", "IFS-NEMO", "hist", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10182,8 +10182,8 @@ DT_CLIMATE_G2_PROJECTIONS_SSP3_7_0_ICON_R1:
     This Generation-2 Collection gives access to 'Future Projection' data based on the 'ICON' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "projections", "ICON", "SSP3-7.0", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10238,8 +10238,8 @@ DT_CLIMATE_G2_PROJECTIONS_SSP3_7_0_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Future Projection' data based on the 'IFS-FESOM' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "projections", "IFS-FESOM", "SSP3-7.0", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10294,8 +10294,8 @@ DT_CLIMATE_G2_PROJECTIONS_SSP3_7_0_IFS_NEMO_R1:
     This Generation-2 Collection gives access to 'Future Projection' data based on the 'IFS-NEMO' model.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "projections", "IFS-NEMO", "SSP3-7.0", "Phase 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10350,8 +10350,8 @@ DT_CLIMATE_G2_STORY_NUDGING_CONT_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model, realization 1.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "cont", "Phase 2", "Realization 1"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10406,8 +10406,8 @@ DT_CLIMATE_G2_STORY_NUDGING_CONT_IFS_FESOM_R2:
     This Generation-2 Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model, realization 2.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "cont", "Phase 2", "Realization 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10462,8 +10462,8 @@ DT_CLIMATE_G2_STORY_NUDGING_CONT_IFS_FESOM_R3:
     This Generation-2 Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model, realization 3.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "cont", "Phase 2", "Realization 3"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10518,8 +10518,8 @@ DT_CLIMATE_G2_STORY_NUDGING_CONT_IFS_FESOM_R4:
     This Generation-2 Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model, realization 4.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "cont", "Phase 2", "Realization 4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10574,8 +10574,8 @@ DT_CLIMATE_G2_STORY_NUDGING_CONT_IFS_FESOM_R5:
     This Generation-2 Collection gives access to 'Storyline Simulation Present Climate' data based on the 'IFS-FESOM' model, realization 5.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "cont", "Phase 2", "Realization 5"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10630,8 +10630,8 @@ DT_CLIMATE_G2_STORY_NUDGING_HIST_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model, realization 1.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "hist", "Phase 2", "Realization 1"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10686,8 +10686,8 @@ DT_CLIMATE_G2_STORY_NUDGING_HIST_IFS_FESOM_R2:
     This Generation-2 Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model, realization 2.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "hist", "Phase 2", "Realization 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10742,8 +10742,8 @@ DT_CLIMATE_G2_STORY_NUDGING_HIST_IFS_FESOM_R3:
     This Generation-2 Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model, realization 3.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "hist", "Phase 2", "Realization 3"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10798,8 +10798,8 @@ DT_CLIMATE_G2_STORY_NUDGING_HIST_IFS_FESOM_R4:
     This Generation-2 Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model, realization 4.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "hist", "Phase 2", "Realization 4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10854,8 +10854,8 @@ DT_CLIMATE_G2_STORY_NUDGING_HIST_IFS_FESOM_R5:
     This Generation-2 Collection gives access to 'Storyline Simulation Past Climate' data based on the 'IFS-FESOM' model, realization 5.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "hist", "Phase 2", "Realization 5"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10910,8 +10910,8 @@ DT_CLIMATE_G2_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R1:
     This Generation-2 Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model, realization 1.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "Tplus2.0K", "Phase 2", "Realization 1"]
   eodag:sensor_type: ATMOSPHERIC
@@ -10966,8 +10966,8 @@ DT_CLIMATE_G2_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R2:
     This Generation-2 Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model, realization 2.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "Tplus2.0K", "Phase 2", "Realization 2"]
   eodag:sensor_type: ATMOSPHERIC
@@ -11022,8 +11022,8 @@ DT_CLIMATE_G2_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R3:
     This Generation-2 Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model, realization 3.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "Tplus2.0K", "Phase 2", "Realization 3"]
   eodag:sensor_type: ATMOSPHERIC
@@ -11078,8 +11078,8 @@ DT_CLIMATE_G2_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R4:
     This Generation-2 Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model, realization 4.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "Tplus2.0K", "Phase 2", "Realization 4"]
   eodag:sensor_type: ATMOSPHERIC
@@ -11134,8 +11134,8 @@ DT_CLIMATE_G2_STORY_NUDGING_TPLUS2_0K_IFS_FESOM_R5:
     This Generation-2 Collection gives access to 'Storyline Simulation Future Climate' data based on the 'IFS-FESOM' model, realization 5.
   instruments: []
   providers: [{"url":"https://www.ecmwf.int/","name":"ECMWF","roles":["producer","processor","licensor"]}]
-  constellation: Digital Twin
-  platform: DT
+  constellation: digital-twin
+  platform: dt
   processing:level:
   keywords: ["DT", "DE", "LUMI", "Destination-Earth", "Digital-Twin", "Climate Change", "story-nudging", "IFS-FESOM", "Tplus2.0K", "Phase 2", "Realization 5"]
   eodag:sensor_type: ATMOSPHERIC
@@ -12851,8 +12851,8 @@ METOP_AMSU_L1:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "AMSU-A", "SOUNDER", "L1", "L1B", "WATER", "ATHMOSPHERE", "TEMPERATURE", "AMSxxx1B", "AMSUL1"]
   eodag:sensor_type: SOUNDER
@@ -12890,8 +12890,8 @@ METOP_OSI_104:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L2", "WEATHER", "OCEAN-SURFACE-WIND", "OCEAN", "RADAR-BACKSCATTER-NRCS", "OSI-104", "ASCAT12+", "OSI-104-C", "OSI-104-B", "OASWC12"]
   eodag:sensor_type: SCATTEROMETER
@@ -12926,8 +12926,8 @@ METOP_OSI_150A:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L2", "WEATHER", "OCEAN-SURFACE-WIND", "OCEAN", "RADAR-BACKSCATTER-NRCS", "OSI-150-A", "OR1ASW025", "REPASC25"]
   eodag:sensor_type: SCATTEROMETER
@@ -12966,8 +12966,8 @@ METOP_OSI_150B:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L2", "WEATHER", "OCEAN-SURFACE-WIND", "OCEAN", "RADAR-BACKSCATTER-NRCS", "OSI-150-B", "OR1ASWC12", "REPASC12+"]
   eodag:sensor_type: SCATTEROMETER
@@ -13015,8 +13015,8 @@ METOP_ASCSZF1B:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "OCEAN", "RADAR-BACKSCATTER-NRCS", "ASCSZF1B"]
   eodag:sensor_type: SCATTEROMETER
@@ -13058,8 +13058,8 @@ METOP_ASCSZR1B:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "LAND", "OCEAN", "RADAR-BACKSCATTER-NRCS", "ASCSZR1B"]
   eodag:sensor_type: SCATTEROMETER
@@ -13101,8 +13101,8 @@ METOP_ASCSZO1B:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "LAND", "OCEAN", "RADAR-BACKSCATTER-NRCS", "ASCSZO1B"]
   eodag:sensor_type: SCATTEROMETER
@@ -13144,8 +13144,8 @@ METOP_ASCSZFR02:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "CLIMATE", "FUNDAMENTAL-CLIMATE-DATA-RECORD", "ASCSZF1B0200", "ASCSZFR02"]
   eodag:sensor_type: SCATTEROMETER
@@ -13191,8 +13191,8 @@ METOP_ASCSZOR02:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "CLIMATE", "FUNDAMENTAL-CLIMATE-DATA-RECORD", "ASCSZOR02", "ASCSZO1B0200"]
   eodag:sensor_type: SCATTEROMETER
@@ -13238,8 +13238,8 @@ METOP_ASCSZRR02:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L1", "CLIMATE", "FUNDAMENTAL-CLIMATE-DATA-RECORD", "ASCSZR1B0200", "ASCSZRR02"]
   eodag:sensor_type: SCATTEROMETER
@@ -13286,8 +13286,8 @@ METOP_SOMO12:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L2", "LAND", "SOIL-MOISTURE", "SOMO12", "ASCSMR02", "SSM-ASCAT-C-NRT-O12.5", "H101", "H16", "H104"]
   eodag:sensor_type: SCATTEROMETER
@@ -13330,8 +13330,8 @@ METOP_SOMO25:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "ASCAT", "SCATTEROMETER", "L2", "LAND", "SOIL-MOISTURE", "ASCSMO02", "H102", "H103", "SOMO25", "H105", "SSM-ASCAT-C-NRT-O25"]
   eodag:sensor_type: SCATTEROMETER
@@ -13374,8 +13374,8 @@ METOP_AVHRRGACR02:
     - producer
     - processor
     - licensor
-  constellation: METOP,TIROS,NOAA
-  platform: METOP,TIROS,NOAA
+  constellation: metop,tiros,noaa
+  platform: metop,tiros,noaa
   processing:level: L2
   keywords: ["METOP", "AVHRR", "RADIOMETER", "L2", "WIND", "CLIMATE", "ATMOSPHERE", "THEMATIC-CLIMATE-DATA-RECORD", "AVHGAC020200"]
   eodag:sensor_type: RADIOMETER
@@ -13416,8 +13416,8 @@ METOP_AVHRRL1:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "AVHRR", "RADIOMETER", "L1", "ATMOSPHERE", "OCEAN", "AVHXXX1B", "AVHRRL1"]
   eodag:sensor_type: RADIOMETER
@@ -13458,8 +13458,8 @@ METOP_LSA_002:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L3
   keywords: ["METOP", "AVHRR", "RADIOMETER", "L3", "LAND-SURFACE-TEMPERATURE", "SURFACE-RADIATION-BUDGET", "LAND", "EDLST", "LSA-002"]
   eodag:sensor_type: RADIOMETER
@@ -13493,8 +13493,8 @@ METOP_GLB_SST_NC:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L3
   keywords: ["METOP", "AVHRR", "RADIOMETER", "L3", "OCEAN", "SEA-SURFACE-TEMPERATURE", "OSSTGLBN", "OSI-201-B", "GLB-SST", "OSSTGLB"]
   eodag:sensor_type: RADIOMETER
@@ -13532,8 +13532,8 @@ METOP_GOMEL1:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "GOME-2", "SPECTROMETER", "L1", "ATMOSPHERE", "GOMEL1", "GOMXXX1B"]
   eodag:sensor_type: SPECTROMETER
@@ -13570,8 +13570,8 @@ METOP_GOMEL1R03:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "GOME-2", "SPECTROMETER", "L1", "CLIMATE", "FUNDAMENTAL-DATA-RECORD", "FDR", "CLOUDS", "ATMOSPHERE", "RADIATION", "GOMXXX1B0300"]
   eodag:sensor_type: SPECTROMETER
@@ -13612,8 +13612,8 @@ METOP_IASTHR011:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "IASI", "INTERFEROMETER", "L2", "CLIMATE", "TEMPERATURE", "ATMOSPHERE", "HUMIDITY", "LAND-SURFACE-TEMPERATURE", "THEMATIC-CLIMATE-DATA-RECORD", "SEA-SURFACE-TEMPERATURE", "IASTHPW30101"]
   eodag:sensor_type: INTERFEROMETER
@@ -13656,8 +13656,8 @@ METOP_IASSND02:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L2
   keywords: ["METOP", "IASI", "INTERFEROMETER", "L2", "CLIMATE", "TEMPERATURE", "ATMOSPHERE", "HUMIDITY", "IASSND02"]
   eodag:sensor_type: INTERFEROMETER
@@ -13694,8 +13694,8 @@ METOP_IASIL1C_ALL:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "IASI", "INTERFEROMETER", "L1", "L1C", "ATMOSPHERE", "IASIL1C-ALL", "IASxxx1C"]
   eodag:sensor_type: INTERFEROMETER
@@ -13729,8 +13729,8 @@ METOP_MHSL1:
     - producer
     - processor
     - licensor
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "MHS", "SOUNDER", "L1", "L1B", "ATMOSPHERE", "MHSxxx1B", "MHSL1"]
   eodag:sensor_type: SOUNDER
@@ -13764,8 +13764,8 @@ METOP_HIRSL1:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: METOP
-  platform: METOP
+  constellation: metop
+  platform: metop
   processing:level: L1
   keywords: ["METOP", "HIRS", "SOUNDER", "L1", "L1B", "ATMOSPHERE", "HIRxxx1B", "HIRSL1"]
   eodag:sensor_type: SOUNDER
@@ -13825,8 +13825,8 @@ METOP_AVHRDUAL0100:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Wind"]
   eodag:sensor_type:
@@ -13890,8 +13890,8 @@ METOP_AVHRPWE0200:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology","Wind"]
   eodag:sensor_type:
@@ -13950,8 +13950,8 @@ METOP_GOMPMA020100:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Aerosol","Atmosphere","climatology","Clouds","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -13991,8 +13991,8 @@ METOP_IASI_NCM_L1:
     assimilation and numerical weather prediction.
   instruments: ["IASI"]
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["producer","processor","licensor"]}]
-  constellation: Metop
-  platform: Metop-A,Metop-B,Metop-C
+  constellation: metop
+  platform: metop-a,metop-b,metop-c
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -14030,8 +14030,8 @@ METOP_IASPCS1C0100:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -14075,8 +14075,8 @@ METOP_IASSO22X0100:
     - processor
     - licensor
     url: http://ac-saf.eumetsat.int
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Atmosphere","Climate","climatology","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -14135,8 +14135,8 @@ METOP_IASXXX1C0200:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L1
   keywords: ["Atmosphere","climatology","Level 1 Data","Meteorology"]
   eodag:sensor_type:
@@ -14184,8 +14184,8 @@ METOP_MHSMWHS0200:
     - processor
     - licensor
     url: https://www.eumetsat.int/
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L1
   keywords: ["Atmosphere","Brightness Temperature","Climate","climatology","Fundamental
     Climate Data Record","Level 1 Data","Meteorology"]
@@ -14235,8 +14235,8 @@ METOP_MXI_DR_O3:
     - processor
     - licensor
     url: http://ac-saf.eumetsat.int
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Atmosphere","climatology","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -14280,8 +14280,8 @@ METOP_O3M_517:
     - processor
     - licensor
     url: http://ac-saf.eumetsat.int
-  constellation: Metop
-  platform: Metop-A,Metop-B
+  constellation: metop
+  platform: metop-a,metop-b
   processing:level: L2
   keywords: ["Atmosphere","Climate","climatology","Level 2 Data","Meteorology"]
   eodag:sensor_type:
@@ -14338,8 +14338,8 @@ METOP_OAS025:
     - processor
     - licensor
     url: https://osi-saf.eumetsat.int
-  constellation: Metop
-  platform: Metop-B,Metop-A,Metop-C
+  constellation: metop
+  platform: metop-b,metop-a,metop-c
   processing:level: L2
   keywords: ["Atmosphere","climatology","Land","Level 2 Data","Meteorology","Ocean","Ocean
     Surface Wind","Radar Backscatter NRCS","Soil Moisture"]
@@ -14407,8 +14407,8 @@ MSG_OCA_CDR:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["MSG", "L2", "SEVIRI", "Climate", "Clouds", "Atmosphere", "Observation", "Thematic", "TCDR", "OCA"]
   eodag:sensor_type: MSG
@@ -14467,8 +14467,8 @@ MSG_CLM:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["MSG", "SEVIRI", "OPTICAL", "WEATHER", "CLOUDS", "ATMOSPHERE", "VISUALISATION", "L2", "MSGCLMK", "CLM"]
   eodag:sensor_type: OPTICAL
@@ -14512,8 +14512,8 @@ MSG_CLM_IODC:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["MSG", "SEVIRI", "OPTICAL", "WEATHER", "CLOUDS", "ATMOSPHERE", "ATMOSPHERIC", "COMPOSITION", "VISUALISATION", "L2", "MSGCLMK", "CLM"]
   eodag:sensor_type: OPTICAL
@@ -14557,8 +14557,8 @@ MSG_GSAL2R02:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG,MFG
-  platform: MSG,MFG
+  constellation: msg,mfg
+  platform: msg,mfg
   processing:level: L2
   keywords: ["MSG", "MFG", "SEVIRI", "MVIRI", "OPTICAL", "CLIMATE", "L2", "MxGGSA000200"]
   eodag:sensor_type: OPTICAL
@@ -14614,8 +14614,8 @@ MSG_HRSEVIRI:
     - processor
     - licensor
     url: http://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L1
   keywords: ["MSG", "SEVIRI", "OPTICAL", "OCEAN", "ATMOSPHERE", "VISUALISATION", "L1", "MSG15", "HRSEVIRI"]
   eodag:sensor_type: OPTICAL
@@ -14643,8 +14643,8 @@ MSG_HRSEVIRI_IODC:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L1
   keywords: ["MSG", "SEVIRI", "OPTICAL", "OCEAN", "ATMOSPHERE", "VISUALISATION", "L1", "MSG15", "HRSEVIRI", "IODC"]
   eodag:sensor_type: OPTICAL
@@ -14666,8 +14666,8 @@ MSG_RSS_CLM:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["RSS-CLM", "MSGCLMK", "MSG", "SEVIRI", "OPTICAL", "CLOUDS", "ATMOSPHERE", "L2"]
   eodag:sensor_type: OPTICAL
@@ -14713,8 +14713,8 @@ MSG_MSG15_RSS:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L1
   keywords: ["MSG15-RSS", "MSG15", "MSG", "SEVIRI", "OPTICAL", "OCEAN", "ATMOSPHERE", "LAND", "L1"]
   eodag:sensor_type: OPTICAL
@@ -14735,8 +14735,8 @@ MSG_LSA_FRM:
     - processor
     - licensor
     url: http://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["LSA-504.2", "FRMV2", "FIRE", "VEGETATION", "LAND", "MSG", "SEVIRI", "OPTICAL", "LAND", "L2"]
   eodag:sensor_type: OPTICAL
@@ -14779,8 +14779,8 @@ MSG_LSA_LST_CDR:
     - processor
     - licensor
     url: http://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L3
   keywords: ["LSA-050", "MLST-R", "FIRE", "VEGETATION", "LAND", "MSG", "SEVIRI", "OPTICAL", "LAND", "L3"]
   eodag:sensor_type: OPTICAL
@@ -14835,8 +14835,8 @@ MSG_LSA_LSTDE:
     - processor
     - licensor
     url: http://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["LSA-004", "LSA-001", "MLST_DIR", "FIRE", "VEGETATION", "LAND", "MSG", "SEVIRI", "OPTICAL", "LAND", "L2"]
   eodag:sensor_type: OPTICAL
@@ -14875,8 +14875,8 @@ MSG_AMVR02:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG,MFG
-  platform: MSG,MFG
+  constellation: msg,mfg
+  platform: msg,mfg
   processing:level: L2
   keywords: ["WIND", "CLIMATE", "ATMOSPHERE", "OBSERVATION", "THEMATIC", "OPTICAL", "MXGAMV000200", "AMVR20000", "L2"]
   eodag:sensor_type: OPTICAL
@@ -14925,8 +14925,8 @@ MSG_CTH:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["MSG", "SEVIRI", "OPTICAL", "WEATHER", "CLOUDS", "ATMOSPHERE", "VISUALISATION", "L2", "MSGCLTH", "CTH"]
   eodag:sensor_type: OPTICAL
@@ -14967,8 +14967,8 @@ MSG_CTH_IODC:
     - processor
     - licensor
     url: https://www.eumetsat.int
-  constellation: MSG
-  platform: MSG
+  constellation: msg
+  platform: msg
   processing:level: L2
   keywords: ["MSG", "SEVIRI", "OPTICAL", "WEATHER", "CLOUDS", "ATMOSPHERE", "VISUALISATION", "L2", "MSGCLTH", "CTH"]
   eodag:sensor_type: OPTICAL
@@ -16165,8 +16165,8 @@ SPACENET_BUILDINGS_DETECTION_V1:
     development for automated building extraction.
   instruments: []
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN1
+  constellation: spacenet
+  platform: sn1
   processing:level:
   keywords: ["Rio", "Building", "Building Detection v1", "Building Detection", "v1", "SpaceNet", "Chipped Training Dataset"]
   eodag:sensor_type: OPTICAL
@@ -16196,8 +16196,8 @@ SPACENET_BUILDINGS_DETECTION_V2:
     The SpaceNet 2 dataset expands the building detection challenge to multiple cities worldwide, including Las Vegas, Paris, Shanghai, and Khartoum. It consists of high-resolution WorldView satellite imagery with annotations for more than 300,000 building footprints across 665 km². The dataset is designed to evaluate model generalization and robustness in detecting buildings across diverse urban landscapes.
   instruments: []
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN2
+  constellation: spacenet
+  platform: sn2
   processing:level:
   keywords: ["Vegas", "Paris", "Shanghai", "Khartoum", "Building", "Building Detection v2", "Building Detection", "v2", "SpaceNet", "Chipped Training Dataset"]
   eodag:sensor_type: OPTICAL
@@ -16235,8 +16235,8 @@ SPACENET_ROADS_NETWORK_DETECTION:
     The SpaceNet 3 dataset was created for the Road Detection and Routing Challenge. It contains more than 8,000 km of road centerlines with detailed attributes, including road type, surface type, and number of lanes. All annotations were digitized from 30 cm GSD WorldView-3 imagery across four cities: Las Vegas, Paris, Shanghai, and Khartoum. This dataset enables the development of algorithms not only for road extraction but also for generating usable routing networks from satellite imagery.
   instruments: []
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN3
+  constellation: spacenet
+  platform: sn3
   processing:level:
   keywords: ["Vegas", "Paris", "Shanghai", "Khartoum", "Road", "Road Network Detection", "SpaceNet", "Chipped Training Dataset"]
   eodag:sensor_type: OPTICAL
@@ -16266,8 +16266,8 @@ SPACENET_OFF_NADIR_BUILDING:
     SpaceNet 4 introduced imagery collected at multiple viewing angles (off-nadir), making building footprint extraction significantly more challenging due to distortions, shadows, and perspective changes. The dataset focused on Atlanta, USA, with labeled building footprints provided across different look angles.
   instruments: []
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN4
+  constellation: spacenet
+  platform: sn4
   processing:level:
   keywords: ["Atlanta", "Buildings", "Chipped Training Dataset", "Off-Nadir Buildings", "Off-Nadir", "v1", "SpaceNet"]
   eodag:sensor_type: OPTICAL
@@ -16297,8 +16297,8 @@ SPACENET_ROADS_NETWORK_ROUTE_TRAVEL:
     SpaceNet 5 focuses on automated road network extraction and route travel time estimation from satellite imagery. The publicly available dataset includes high-resolution imagery and road labels for two cities: Moscow, Russia, and Mumbai, India. These annotations enable development of algorithms for extracting road networks and generating connected graphs suitable for routing applications.
   instruments: []
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN5
+  constellation: spacenet
+  platform: sn5
   processing:level:
   keywords: ["Moscow", "Road", "Road Network Extraction", "Road Network", "Route Travel Time Estimation", "Route Travel", "SpaceNet"]
   eodag:sensor_type: OPTICAL
@@ -16332,8 +16332,8 @@ SPACENET_ALL_WEATHER_MAPPING:
     SpaceNet 6 (MSAW) introduced multi-sensor data for the first time, combining Synthetic Aperture Radar (SAR) imagery from Capella Space with optical WorldView-2 imagery. The dataset, centered on Atlanta, provides over 48,000 building footprint labels. Training data includes both SAR and optical images, while testing is SAR-only, encouraging robust building detection under all-weather conditions.
   instruments: ["Capella-SAR", "WorldView-2"]
   providers: [{"name":"SpaceNet LLC","roles":["processor","licensor","producer"],"url":"https://www.spacenet.ai"}]
-  constellation: SpaceNet
-  platform: SN6
+  constellation: spacenet
+  platform: sn6
   processing:level:
   keywords: ["Rotterdam", "Buildings", "Building Detection", "SpaceNet", "Multi-Sensor", "All-Weather Mapping", "SAR", "Optical"]
   eodag:sensor_type: OPTICAL,RADAR
@@ -16389,7 +16389,7 @@ GHS_BUILT_S:
     supports the 2018 epoch.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Sentinel-2, LANDSAT
+  constellation: sentinel-2,landsat
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Built-up", "Surface", "GHS-BUILT-S", "Landsat", "Sentinel-2"]
@@ -16428,7 +16428,7 @@ GHS_BUILT_H:
     data composite of the year 2018 (GHS-composite-S2 R2020A).
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Sentinel-2
+  constellation: sentinel-2
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Built-up", "Height", "GHS-BUILT-H", "AW3D3", "SRTM30", "Sentinel-2"]
@@ -16465,7 +16465,7 @@ GHS_BUILT_V:
     Data are spatial-temporal interpolated or extrapolated from 1975 to 2030 in 5 years intervals.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Sentinel-2, LANDSAT, TanDEM-X
+  constellation: sentinel-2,landsat,tandem-x
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Built-up", "Volume", "GHS-BUILT-V", "TanDEM-X", "Landsat", "Sentinel-2"]
@@ -16506,7 +16506,7 @@ GHS_BUILT_C:
     (opening, closing, regional maxima) from the BUFRAC function.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Sentinel-2
+  constellation: sentinel-2
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Built-up", "Boundaries", "GHS-BUILT-C", "MSZ", "BUFRAC", "Sentinel-2"]
@@ -16541,7 +16541,7 @@ GHS_LAND:
     Land fraction per pixel as derived from Sentinel2 data composite and OpenStreetMap (OSM) data.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Sentinel-2, Landsat
+  constellation: sentinel-2,landsat
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Land", "OSM", "Sentinel-2", "Landsat"]
@@ -16619,7 +16619,7 @@ GHS_SMOD:
     Semi-Dennse Urban Clusters. The Settlement Model is provided at the detailed level (Second Level - L2). First level can be obtained aggregating L2.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Landsat, Sentinel-2
+  constellation: landsat,sentinel-2
   platform:
   processing:level:
   keywords: ["GHS", "Settlement", "Urbanisation", "Sentinel-2", "Landsat", "CIESIN", "GPW"]
@@ -16657,8 +16657,8 @@ GHS_ESM:
      WorldView-3, GeoEye-01 and Spot 6/7 ranging from 2014 to 2016.
   instruments:
   providers: [{"url":"https://data.jrc.ec.europa.eu/collection/ghsl","name":"European Commission Joint Research Center","roles":["producer","processor","licensor"]}]
-  constellation: Deimos, Pleiades, WorldView, SPOT
-  platform: Deimos-02, Pleiades-1A, Pleiades-1B, WorldView-2, WorldView-3, GeoEye-01, Spot 6, Spot 7
+  constellation: deimos,pleiades,worldview,spot
+  platform: deimos-02,pleiades-1a,pleiades-1b,worldview-2,worldview-3,geoeye-01,spot-6,spot-7
   processing:level:
   keywords: ["GHS", "Settlement", "ESM", "Europe", "VHR_IMAGE_2015"]
   eodag:sensor_type: multi
