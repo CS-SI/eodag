@@ -43,6 +43,9 @@ geodes:
       product:type:
         - '{{"query":{{"product:type":{{"eq":"{product:type}"}}}}}}'
         - '$.properties.product:type'
+      platform:
+        - '{{"query":{{"platform":{{"eq":"{platform#to_lower#replace_str(r"^sentinel-([1-6][a-z]?)$", r"s\1")#to_upper}"}}}}}}'
+        - '{$.properties.platform#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
       instruments:
         - '{{"query":{{"instrument":{{"eq":"{instruments#csv_list( )}"}}}}}}'
         - '{$.properties.instrument#split( )}'
