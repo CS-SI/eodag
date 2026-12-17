@@ -3563,6 +3563,8 @@ class TestCoreSearch(TestCoreBase):
             ("platform", ("sentinel-5p", "S5P")),
             ("platform", ("landsat-8", "L8")),
             ("platform", ("sentinel-2*", "S2*")),
+            ("platform", ("sentinel-?a", "S?A")),
+            ("platform", ("landsat-?", "L?")),
             ("constellation", ("terra,aqua", "Terra+Aqua")),
         ):
             expected = [

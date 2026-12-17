@@ -8,7 +8,7 @@ dedl:
   # STAC best practices, queries use what the main backend of DEDL stores (SENTINEL-1, S1A, LEVEL1)
   anchor_sentinel_mm: &sentinel_mm
     constellation:
-      - '{{"query":{{"constellation":{{"eq":"{constellation#to_upper}"}}}}}}'
+      - '{{"query":{{"constellation":{{"eq":"{constellation#replace_str(r"(?i)^sentinel-?([1-6])p$", r"SENTINEL-\1P")#replace_str(r"(?i)^sentinel-?([1-6]p?)$", r"SENTINEL-\1")}"}}}}}}'
       - '{$.properties.constellation#to_lower}'
     platform:
       - '{{"query":{{"platform":{{"eq":"{platform#to_lower#replace_str(r"^sentinel-([1-6][a-z]?)$", r"s\1")#to_upper}"}}}}}}'

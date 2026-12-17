@@ -138,8 +138,8 @@ def _normalize_identifier(value: str, is_platform: bool = False) -> str:
     """
     value = value.lower()
     if is_platform:
-        value = re.sub(r"\bs(?=[1-6])", "sentinel", value)
-        value = re.sub(r"\bl(?=\d\b)", "landsat", value)
+        value = re.sub(r"\bs(?=[1-6]|\?[a-d]?(?!\w))", "sentinel", value)
+        value = re.sub(r"\bl(?=[\d?](?![\w?*]))", "landsat", value)
     return value.replace("-", "").replace("_", "").replace("+", ",")
 
 

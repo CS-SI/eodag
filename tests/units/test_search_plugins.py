@@ -8111,6 +8111,14 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                     attribute.format("platformShortName", "SENTINEL-5P"),
                 ),
                 (
+                    {"constellation": "SENTINEL1"},
+                    attribute.format("platformShortName", "SENTINEL-1"),
+                ),
+                (
+                    {"constellation": "Landsat-8"},
+                    attribute.format("platformShortName", "Landsat-8"),
+                ),
+                (
                     {"platform": "sentinel-1a"},
                     attribute.format("platformSerialIdentifier", "A"),
                 ),
@@ -8200,6 +8208,18 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                     },
                 },
                 (None, "sentinel-3a", None),
+            ),
+            (
+                "eumetsat_ds",
+                "S3_EFR",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [{"platform": {}}],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, None, None),
             ),
             (
                 "eumetsat_ds",
@@ -8333,7 +8353,64 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 "S2_MSI_L2A",
                 {"constellation": "sentinel-2"},
                 ("query", "constellation", "eq"),
+                "Sentinel 2",
+            ),
+            (
+                # older items are stored in uppercase, newer ones in lowercase
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "in"),
+                ["sentinel-1a", "SENTINEL-1A"],
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"platform": "sentinel-2b"},
+                ("query", "platform", "in"),
+                ["sentinel-2b", "Sentinel-2B"],
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"platform": "S2B"},
+                ("query", "platform", "in"),
+                ["sentinel-2b", "Sentinel-2B"],
+            ),
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"processing:level": "L1"},
+                ("query", "s1:processing_level", "eq"),
+                "1",
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                {"platform": "S2B"},
+                ("query", "platform", "eq"),
+                "sentinel-2b",
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                {"constellation": "SENTINEL2"},
+                ("query", "constellation", "eq"),
                 "sentinel-2",
+            ),
+            (
+                "earth_search",
+                "LANDSAT_C2L2",
+                {"platform": "L8"},
+                ("query", "platform", "eq"),
+                "landsat-8",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"constellation": "SENTINEL1"},
+                ("query", "constellation", "eq"),
+                "SENTINEL-1",
             ),
             (
                 "geodes",
