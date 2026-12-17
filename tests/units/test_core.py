@@ -3388,6 +3388,14 @@ class TestCoreSearch(TestCoreBase):
             "CLMS_HRVPP_VPP",
             "CLMS_HRVPP_VPP_LAEA",
             "EEA_HRL_TCF",
+            # derived from Sentinel-2
+            "CLMS_CORINE",
+            "GHS_BUILT_C",
+            "GHS_BUILT_H",
+            "GHS_BUILT_S",
+            "GHS_BUILT_V",
+            "GHS_LAND",
+            "GHS_SMOD",
         ]
         self.assertListEqual([col.id for col in actual], expected)
 
@@ -3434,6 +3442,45 @@ class TestCoreSearch(TestCoreBase):
         )
         self.assertGreater(len(actual), 1)
         self.assertEqual(actual[0].id, "S1_SAR_OCN")
+
+    def test_collections_identifiers_format(self):
+        """constellation and platform values must follow STAC best practices"""
+        path = res_files("eodag") / "resources" / "collections.yml"
+        with path.open(encoding="utf-8") as f:
+            collections = yaml.safe_load(f)
+        identifiers = r"^[a-z0-9_-]+(,[a-z0-9_-]+)*$"
+        for collection_id, conf in collections.items():
+            for key in ("constellation", "platform"):
+                if value := conf.get(key):
+                    with self.subTest(collection=collection_id, key=key):
+                        self.assertRegex(value, identifiers)
+
+    def test_guess_collection_identifier_spellings(self):
+        """guess_collection must match short, hyphenless and lowercase spellings alike"""
+        for key, spellings in (
+            ("constellation", ("sentinel-1", "SENTINEL1", "Sentinel-1")),
+            ("constellation", ("sentinel-5p", "SENTINEL5P")),
+            ("platform", ("sentinel-2a", "S2A", "SENTINEL-2A")),
+            ("platform", ("sentinel-5p", "S5P")),
+            ("platform", ("landsat-8", "L8")),
+            ("platform", ("sentinel-2*", "S2*")),
+            ("platform", ("sentinel-?a", "S?A")),
+            ("platform", ("landsat-?", "L?")),
+            ("constellation", ("terra,aqua", "Terra+Aqua")),
+        ):
+            expected = [
+                col.id for col in self.dag.guess_collection(**{key: spellings[0]})
+            ]
+            for spelling in spellings[1:]:
+                with self.subTest(key=key, spelling=spelling):
+                    actual = self.dag.guess_collection(**{key: spelling})
+                    self.assertListEqual([col.id for col in actual], expected)
+
+    def test_guess_collection_prefers_single_constellation(self):
+        """Collections of the requested constellation must come before derived ones"""
+        actual = self.dag.guess_collection(constellation="SENTINEL2")
+        ids = [col.id for col in actual]
+        self.assertLess(ids.index("S2_MSI_L1C"), ids.index("GHS_BUILT_C"))
 
     def test_guess_collection_without_kwargs(self):
         """guess_collection must raise an exception when no kwargs are provided"""

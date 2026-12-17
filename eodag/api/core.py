@@ -23,7 +23,7 @@ import logging
 import re
 import warnings
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from importlib.metadata import version
 from operator import attrgetter, itemgetter
@@ -122,6 +122,52 @@ def ensure_config_files(
     )
 
     return settings
+
+
+def _normalize_identifier(value: str, is_platform: bool = False) -> str:
+    """Make ``constellation`` and ``platform`` spellings comparable.
+
+    Case, ``-`` and ``_`` are ignored, ``+`` separates two values like ``,``, and
+    platforms ``S2A`` and ``L8`` are read as ``sentinel-2a`` and ``landsat-8``.
+
+    >>> _normalize_identifier("Sentinel-1")
+    'sentinel1'
+    >>> _normalize_identifier("S2A OR L8", is_platform=True)
+    'sentinel2a or landsat8'
+    """
+    value = value.lower()
+    if is_platform:
+        value = re.sub(r"\bs(?=[1-6]|\?[a-d]?(?!\w))", "sentinel", value)
+        value = re.sub(r"\bl(?=[\d?](?![\w?*]))", "landsat", value)
+    return value.replace("-", "").replace("_", "").replace("+", ",")
+
+
+def _compile_filter(name: str, value: str) -> Callable[[dict[str, str]], bool]:
+    """Build the matcher of one guess_collection filter."""
+    if name in ("constellation", "platform"):
+        value = _normalize_identifier(value, name == "platform")
+    return compile_free_text_query(value)
+
+
+def _searchable_values(name: str, value: Any) -> dict[str, Any]:
+    """Collection values that the ``name`` filter of guess_collection matches against."""
+    values = {name: value}
+    if name in ("constellation", "platform") and value:
+        # keep the original too, so that words of "digital-twin" still match
+        values["normalized"] = _normalize_identifier(value, name == "platform")
+    return values
+
+
+def _guess_rank(
+    collection: Collection, score: int, by_constellation: bool
+) -> tuple[int, bool, str]:
+    """Sort key of a guess_collection result: best score first, then id.
+
+    When filtering by constellation, derived products (mixing constellations, or
+    without a platform) come after the others of the same score.
+    """
+    derived = "," in (collection.constellation or "") or not collection.platform
+    return -score, by_constellation and derived, collection._id
 
 
 class EODataAccessGateway:
@@ -995,18 +1041,19 @@ class EODataAccessGateway:
             if filters:
                 filters_matching_method = all if intersect else any
                 filters_evaluators = {
-                    filter_name: compile_free_text_query(value)
+                    filter_name: _compile_filter(filter_name, value)
                     for filter_name, value in filters.items()
                     if value is not None
                 }
 
                 filter_matches = [
                     filters_evaluators[filter_name](
-                        {
-                            filter_name: col_f.__dict__[
+                        _searchable_values(
+                            filter_name,
+                            col_f.__dict__[
                                 Collection.get_collection_mtd_from_alias(filter_name)
-                            ]
-                        }
+                            ],
+                        )
                     )
                     for filter_name, value in filters.items()
                     if Collection.get_collection_mtd_from_alias(filter_name)
@@ -1052,8 +1099,11 @@ class EODataAccessGateway:
             guesses_with_score.append((col_f._id, score))
 
         if guesses_with_score:
-            # sort by score descending, then col for stability
-            guesses_with_score.sort(key=lambda x: (-x[1], x[0]))
+            guesses_with_score.sort(
+                key=lambda x: _guess_rank(
+                    self.collections_config[x[0]], x[1], bool(constellation)
+                )
+            )
             return CollectionsList(
                 [self.collections_config[col] for col, _ in guesses_with_score]
             )

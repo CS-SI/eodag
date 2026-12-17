@@ -2975,6 +2975,27 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                 for path in expected_paths:
                     self.assertTrue(os.path.isfile(path))
 
+    def test_plugins_download_aws_s1_safe_paths_use_short_platform(self):
+        """S1 SAFE file names use the short platform name, whatever its spelling."""
+        plugin = self.get_download_plugin(self.product)
+        chunk = mock.Mock(
+            key="GRD/2018/1/1/IW/DV/S1A_IW_GRDH_1SDV/measurement/iw-vv.tiff"
+        )
+        for platform in ("S1A", "sentinel-1a"):
+            product = EOProduct(
+                self.product.provider,
+                {
+                    "id": "foo",
+                    "geometry": "POINT (0 0)",
+                    "platform": platform,
+                    "title": "S1A_IW_GRDH_1SDV_20180101T124911_20180101T124936_019964_021EF6_6C1B",
+                },
+                collection="S1_SAR_GRD",
+            )
+            with self.subTest(platform=platform):
+                path = plugin.get_chunk_dest_path(product, chunk, build_safe=True)
+                self.assertTrue(path.startswith("measurement/s1a-iw-grd-vv-"), path)
+
     def test_plugins_download_aws_extract_multiple_archives(self):
         """Multiple archives must keep separate extraction directories."""
         plugin = self.get_download_plugin(self.product)

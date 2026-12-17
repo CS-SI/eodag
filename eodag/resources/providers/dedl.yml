@@ -11,6 +11,25 @@ dedl:
     eodag:order_link: "{_order_href}?{{{_order_body#replace_str(\"'\", '\"')}}}"
     eodag:download_link: '$.null'
     assets: '$.null'
+  # constellation, platform and processing:level of the Sentinel collections: results follow
+  # STAC best practices, queries use what the main backend of DEDL stores (SENTINEL-1, S1A, LEVEL1)
+  anchor_sentinel_mm: &sentinel_mm
+    constellation:
+      - '{{"query":{{"constellation":{{"eq":"{constellation#replace_str(r"(?i)^sentinel-?([1-6])p$", r"SENTINEL-\1P")#replace_str(r"(?i)^sentinel-?([1-6]p?)$", r"SENTINEL-\1")}"}}}}}}'
+      - '{$.properties.constellation#to_lower}'
+    platform:
+      - '{{"query":{{"platform":{{"eq":"{platform#to_lower#replace_str(r"^sentinel-([1-6][a-z]?)$", r"s\1")#to_upper}"}}}}}}'
+      - '{$.properties.platform#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+  anchor_sentinel3_eum_mm: &sentinel3_eum_mm
+    <<: *sentinel_mm
+    platform:
+      - '{{"query":{{"platform":{{"eq":"{platform#to_upper#replace_str(r"^(S|SENTINEL-)3", r"Sentinel-3")}"}}}}}}'
+      - '{$.properties.platform#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+  anchor_sentinel1_mm: &sentinel1_mm
+    <<: *sentinel_mm
+    processing:level:
+      - '{{"query":{{"processing:level":{{"eq":"{processing:level#replace_str(r"^L([0-9])$", r"LEVEL\1")}"}}}}}}'
+      - '{$.properties."processing:level"#replace_str(r"^(LEVEL|S2MSI)?([0-9])[AC]?$", r"L\2")}'
   search:
     type: StacSearch
     api_endpoint: https://hda.data.destination-earth.eu/stac/v2/search
@@ -99,54 +118,100 @@ dedl:
     # Sentinel 1
     S1_SAR_GRD:
       _collection: EO.ESA.DAT.SENTINEL-1.L1_GRD
+      metadata_mapping:
+        <<: *sentinel1_mm
     S1_SAR_SLC:
       _collection: EO.ESA.DAT.SENTINEL-1.L1_SLC
+      metadata_mapping:
+        <<: *sentinel1_mm
     # Sentinel 2
     S2_MSI_L1C:
       _collection: EO.ESA.DAT.SENTINEL-2.MSI.L1C
+      metadata_mapping:
+        <<: *sentinel_mm
+        processing:level:
+          - '{{"query":{{"processing:level":{{"eq":"{processing:level#replace_str(r"^L1$", r"S2MSI1C")}"}}}}}}'
+          - '{$.properties."processing:level"#replace_str(r"^(LEVEL|S2MSI)?([0-9])[AC]?$", r"L\2")}'
     S2_MSI_L2A:
       _collection: EO.ESA.DAT.SENTINEL-2.MSI.L2A
+      metadata_mapping:
+        <<: *sentinel_mm
+        processing:level:
+          - '{{"query":{{"processing:level":{{"eq":"{processing:level#replace_str(r"^L2$", r"S2MSI2A")}"}}}}}}'
+          - '{$.properties."processing:level"#replace_str(r"^(LEVEL|S2MSI)?([0-9])[AC]?$", r"L\2")}'
     # Sentinel 3 - S3 OLCI L1
     S3_EFR:
       _collection: EO.EUM.DAT.SENTINEL-3.OL_1_EFR___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_ERR:
       _collection: EO.EUM.DAT.SENTINEL-3.OL_1_ERR___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     # Sentinel 3 - S3 OLCI L2
     S3_OLCI_L2LRR:
       _collection: EO.ESA.DAT.SENTINEL-3.OL_2_LRR___
+      metadata_mapping:
+        <<: *sentinel_mm
     S3_OLCI_L2LFR:
       _collection: EO.ESA.DAT.SENTINEL-3.OL_2_LFR___
+      metadata_mapping:
+        <<: *sentinel_mm
     S3_OLCI_L2WRR:
       _collection: EO.EUM.DAT.SENTINEL-3.OL_2_WRR___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_OLCI_L2WFR:
       _collection: EO.EUM.DAT.SENTINEL-3.OL_2_WFR___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     # Sentinel 3 - S3 SLSTR
     S3_SLSTR_L1RBT:
       _collection: EO.EUM.DAT.SENTINEL-3.SL_1_RBT___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_SLSTR_L2LST:
       _collection: EO.ESA.DAT.SENTINEL-3.SL_2_LST___
+      metadata_mapping:
+        <<: *sentinel_mm
     S3_SLSTR_L2WST:
       _collection: EO.EUM.DAT.SENTINEL-3.SL_2_WST___
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_SLSTR_L2AOD:
       _collection: EO.EUM.DAT.SENTINEL-3.AOD
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_SLSTR_L2FRP:
       _collection: EO.EUM.DAT.SENTINEL-3.FRP
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     # Sentinel 3 - S3 SRAL
     S3_SRA:
       _collection: EO.EUM.DAT.SENTINEL-3.SR_1_SRA___
     S3_SRA_A:
       _collection: EO.EUM.DAT.SENTINEL-3.SR_1_SRA_A_
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_SRA_BS:
       _collection: EO.EUM.DAT.SENTINEL-3.SR_1_SRA_BS
+      metadata_mapping:
+        <<: *sentinel3_eum_mm
     S3_LAN:
       _collection: EO.ESA.DAT.SENTINEL-3.SR_2_LAN___
     S3_WAT:
       _collection: EO.EUM.DAT.SENTINEL-3.SR_2_WAT___
+      metadata_mapping:
+        <<: *sentinel_mm
     # S5
     S5P_L1B_IR_ALL:
       _collection: EO.ESA.DAT.SENTINEL-5P.TROPOMI.L1
+      metadata_mapping:
+        <<: *sentinel_mm
     S5P_L2_IR_ALL:
       _collection: EO.ESA.DAT.SENTINEL-5P.TROPOMI.L2
+      metadata_mapping:
+        <<: *sentinel_mm
     # ECMWF - COPERNICUS CDS
     ERA5_SL:
       _collection: EO.ECMWF.DAT.REANALYSIS_ERA5_SINGLE_LEVELS

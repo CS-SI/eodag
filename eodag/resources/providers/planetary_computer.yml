@@ -20,6 +20,12 @@ planetary_computer:
     metadata_mapping:
       created: '$.properties.created'
       description: '$.properties.description'
+      constellation:
+        - '{{"query":{{"constellation":{{"eq":"{constellation}"}}}}}}'
+        - '{$.properties.constellation#to_lower#replace_str(r"^sentinel[ _-]?([1-6])$", r"sentinel-\1")}'
+      platform:
+        - '{{"query":{{"platform":{{"eq":"{platform}"}}}}}}'
+        - '{$.properties.platform#to_lower}'
       grid:code:
         - '{{"query":{{"s2:mgrs_tile":{{"eq":"{grid:code#replace_str("MGRS-","")}"}}}}}}'
         - '{$.properties."s2:mgrs_tile"#replace_str(r"^T?(.*)$",r"MGRS-\1")}'
@@ -27,11 +33,26 @@ planetary_computer:
     S1_SAR_GRD:
       _collection: sentinel-1-grd
       metadata_mapping:
+        # stored as "Sentinel-1"; older items have platform "SENTINEL-1A", newer ones "sentinel-1a"
+        constellation:
+          - '{{"query":{{"constellation":{{"eq":"{constellation#replace_str(r"(?i)^sentinel-?1$", r"Sentinel-1")}"}}}}}}'
+          - '{$.properties.constellation#to_lower}'
+        platform:
+          - '{{"query":{{"platform":{{"in":["{platform#to_lower#replace_str(r"^s1", r"sentinel-1")}","{platform#to_upper#replace_str(r"^(S|SENTINEL-)1", r"SENTINEL-1")}"]}}}}}}'
+          - '{$.properties.platform#to_lower}'
         processing:level:
-          - '{{"query":{{"s1:processing_level":{{"eq":"{processing:level}"}}}}}}'
+          - '{{"query":{{"s1:processing_level":{{"eq":"{processing:level#replace_str(r"^L", r"")}"}}}}}}'
           - '{$.properties."s1:processing_level"#replace_str(r"^(.+)$",r"L\1")}'
     S2_MSI_L2A:
       _collection: sentinel-2-l2a
+      metadata_mapping:
+        # stored as "Sentinel 2" and "Sentinel-2A"
+        constellation:
+          - '{{"query":{{"constellation":{{"eq":"{constellation#replace_str(r"(?i)^sentinel[ -]?2$", r"Sentinel 2")}"}}}}}}'
+          - '{$.properties.constellation#to_lower#replace_str(r"^sentinel[ _-]?2$", r"sentinel-2")}'
+        platform:
+          - '{{"query":{{"platform":{{"in":["{platform#to_lower#replace_str(r"^s2", r"sentinel-2")}","{platform#to_upper#replace_str(r"^(S|SENTINEL-)2", r"Sentinel-2")}"]}}}}}}'
+          - '{$.properties.platform#to_lower}'
     LANDSAT_C2L1:
       _collection: landsat-c2-l1
     LANDSAT_C2L2:
