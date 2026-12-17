@@ -37,17 +37,11 @@ jobs:
       run: |
         set -euo pipefail
 
-        echo "pytest<9.2.0" > "${RUNNER_TEMP}/pytest-constraints.txt"
-        export UV_CONSTRAINT="${RUNNER_TEMP}/pytest-constraints.txt"
-
         CURRENT_SHA="$(git rev-parse HEAD)"
 
         echo "Running ${SCENARIO} on ${TARGET_BRANCH}"
         git checkout --detach "origin/${TARGET_BRANCH}"
-        # Target branch may not define this scenario yet
-        git show "${CURRENT_SHA}:tox.ini" > tox.ini
         uvx --python 3.14 --with tox-uv tox -e "${SCENARIO}" -- --benchmark-json baseline.json
-        git checkout -- tox.ini
 
         echo "Running ${SCENARIO} on current ref"
         git checkout --detach "${CURRENT_SHA}"

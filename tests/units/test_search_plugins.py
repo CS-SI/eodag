@@ -148,6 +148,26 @@ class BaseSearchPluginTest(unittest.TestCase):
 
 
 class TestSearchPluginBaseSearch(BaseSearchPluginTest):
+    def test_get_generic_provider_collection(self):
+        """Resolve generic provider IDs from formatted configuration values."""
+        search_plugin = self.get_search_plugin(provider="creodias")
+        for config, expected in (
+            ({"_collection": "provider-{dataset}"}, "provider-example"),
+            ({"_collection": ""}, ""),
+            ({"_collection": 42}, None),
+            ({}, None),
+        ):
+            with self.subTest(config=config):
+                with mock.patch.object(
+                    search_plugin.config, "products", {GENERIC_COLLECTION: config}
+                ):
+                    self.assertEqual(
+                        search_plugin.get_generic_provider_collection(
+                            {"dataset": "example"}
+                        ),
+                        expected,
+                    )
+
     def test_creodias_generic_collection_empty_id_suffix(self):
         search_plugin = self.get_search_plugin(provider="creodias")
         search_plugin.config.products[GENERIC_COLLECTION].update(
@@ -3803,7 +3823,7 @@ class TestSearchPluginMeteoblueSearch(BaseSearchPluginTest):
         """A query with a MeteoblueSearch must return a single result"""
 
         # custom query for meteoblue
-        custom_query = {"queries": {"foo": "bar"}}
+        custom_query = {"queries": [{"domain": "NEMSGLOBAL"}]}
         collection_config = {"platform": "NEMSGLOBAL", "alias": "THE.ALIAS"}
         self.search_plugin.config.collection_config = collection_config
         products = self.search_plugin.query(
@@ -3811,10 +3831,21 @@ class TestSearchPluginMeteoblueSearch(BaseSearchPluginTest):
             **custom_query,
         )
 
+        default_geom = {
+            "coordinates": [
+                [[180, -90], [180, 90], [-180, 90], [-180, -90], [180, -90]]
+            ],
+            "type": "Polygon",
+        }
         mock_requests_post.assert_called_with(
             mock.ANY,
             self.search_plugin.config.api_endpoint,
-            json=mock.ANY,
+            json={
+                "_collection": "NEMSGLOBAL",
+                "geometry": default_geom,
+                "checkOnly": True,
+                **custom_query,
+            },
             headers=USER_AGENT,
             timeout=DEFAULT_SEARCH_TIMEOUT,
             auth=self.auth,
@@ -3823,17 +3854,14 @@ class TestSearchPluginMeteoblueSearch(BaseSearchPluginTest):
         self.assertEqual(products.number_matched, 1)
         self.assertIsInstance(products.data[0], EOProduct)
         endpoint = "https://my.meteoblue.com/dataset/query"
-        default_geom = {
-            "coordinates": [
-                [[180, -90], [180, 90], [-180, 90], [-180, -90], [180, -90]]
-            ],
-            "type": "Polygon",
-        }
         # check download_link asset href
         download_asset = products.data[0].assets["download_link"]
         self.assertEqual(
             download_asset["href"],
-            f"{endpoint}?" + json.dumps({"geometry": default_geom, **custom_query}),
+            f"{endpoint}?"
+            + json.dumps(
+                {"_collection": "NEMSGLOBAL", "geometry": default_geom, **custom_query}
+            ),
         )
         # check download_link asset eodag:order_link
         self.assertEqual(
@@ -3841,6 +3869,7 @@ class TestSearchPluginMeteoblueSearch(BaseSearchPluginTest):
             f"{endpoint}?"
             + json.dumps(
                 {
+                    "_collection": "NEMSGLOBAL",
                     "geometry": default_geom,
                     "runOnJobQueue": True,
                     **custom_query,

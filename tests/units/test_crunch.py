@@ -401,6 +401,12 @@ class TestPluginCrunch(unittest.TestCase):
         except ValidationError:
             pass
 
+        # Reusing the same configuration
+        config = {"name_pattern": "(?P<tileid>\\d{6})"}
+        FilterLatestByName(config)
+        FilterLatestByName(config)
+        self.assertDictEqual(config, {"name_pattern": "(?P<tileid>\\d{6})"})
+
         # No products
         filter_products = search_results.crunch(
             FilterLatestByName({"name_pattern": "(?P<tileid>\\d{6})"})
@@ -451,6 +457,28 @@ class TestPluginCrunch(unittest.TestCase):
             FilterLatestByName({"name_pattern": "(?P<tileid>\\d{6})"})
         )
         self.assertEqual(len(filter_products), 1)
+
+    def test_crunch_lastestbyname_most_recent(self):
+        """FilterLatestByName must keep the most recent product of each tile id"""
+        for date_key in ("start_datetime", "datetime"):
+            search_results = self.__fake_search_result(
+                [
+                    {date_key: "2025-01-18", "title": "000002"},
+                    {date_key: "2025-01-17", "title": "000001"},
+                    {date_key: "2025-01-19", "title": "000002"},
+                    {date_key: "2025-01-16", "title": "000002"},
+                ]
+            )
+            filter_products = search_results.crunch(
+                FilterLatestByName({"name_pattern": "(?P<tileid>\\d{6})"})
+            )
+            self.assertEqual(
+                [
+                    (p.properties["title"], p.properties[date_key])
+                    for p in filter_products
+                ],
+                [("000002", "2025-01-19"), ("000001", "2025-01-17")],
+            )
 
     def test_crunch_overlap(self):
         """Crunch FilterOverlap test"""
@@ -704,6 +732,14 @@ class TestPluginCrunch(unittest.TestCase):
                 )
             )
             self.assertEqual(len(filtered_result), test["expect_results"])
+
+        # Reusing a cruncher or its configuration keeps the operator
+        config = {"myproperty": 4, "operator": "lt"}
+        cruncher = FilterProperty(config)
+        self.assertEqual(len(search_results.crunch(cruncher)), 3)
+        self.assertEqual(len(search_results.crunch(cruncher)), 3)
+        self.assertEqual(len(search_results.crunch(FilterProperty(config))), 3)
+        self.assertDictEqual(config, {"myproperty": 4, "operator": "lt"})
 
         # Multitypes data
         search_results = self.__fake_search_result(
