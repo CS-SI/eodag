@@ -3,6 +3,22 @@ Migration guide
 
 Full changelog available in `Release history <changelog.html>`_.
 
+v4.13.0
++++++++
+
+STAC identifiers for constellation, platform and processing level
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``constellation`` and ``platform`` properties of collections, and of the products returned by most providers, now follow the
+`STAC best practices <https://github.com/radiantearth/stac-best-practices/blob/main/best-practices-item.md#searchable-identifiers>`_:
+they only contain lowercase characters, numbers, ``_`` and ``-`` (e.g. ``sentinel-1`` and ``sentinel-1a`` instead of
+``SENTINEL1`` and ``S1A``). ``processing:level`` uses its short form (``L1`` instead of ``LEVEL1``).
+
+Search parameters are converted to the values expected by each provider, and
+:meth:`~eodag.api.core.EODataAccessGateway.guess_collection` ignores case, ``-`` and ``_`` for ``constellation`` and
+``platform`` and still accepts short platform names such as ``S2A``, so existing searches keep working. Code comparing
+these properties with the previous values (e.g. ``product.properties["platform"] == "S2A"``) must be updated.
+
 v4.12.0
 +++++++
 
