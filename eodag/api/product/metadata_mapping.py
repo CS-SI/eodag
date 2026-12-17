@@ -1089,7 +1089,9 @@ def _format_metadata(  # noqa: C901
                 end_utc_date = start_utc_date
             end_date_object = parse_to_utc(end_utc_date)
 
-            delta_utc_date = end_date_object - start_date_object
+            # compare calendar days, not full timedeltas, so that the last day is kept
+            # even when its time of day is earlier than the start time of day
+            delta_utc_date = end_date_object.date() - start_date_object.date()
 
             years = set()
             months = set()

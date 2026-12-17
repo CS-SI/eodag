@@ -47,6 +47,7 @@ TEST_RESOURCES_PROVIDERS_PATH = jp(TEST_RESOURCES_PATH, "providers")
 class EODagTestBase(unittest.TestCase):
     """Base test case with common product test data and factory methods."""
 
+    # Search and asset benchmarks use this fixture state.
     def setUp(self):
         super().setUp()
 
@@ -271,6 +272,7 @@ class EODagTestBase(unittest.TestCase):
         )
         return mock.DEFAULT
 
+    # The asset benchmark uses this product factory in its setup.
     def _dummy_product(self, provider=None, properties=None, collection=None, **kwargs):
         return EOProduct(
             self.provider if provider is None else provider,

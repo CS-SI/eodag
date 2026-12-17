@@ -31,6 +31,7 @@ def no_blanks(string):
     return string.replace("\n", "").replace("\t", "").replace(" ", "")
 
 
+# Used by timed CLI test setup; changes can affect benchmark results.
 def write_eodag_conf_with_fake_credentials(config_file):
     """Writes fake EODAG config file with fake credentials.
     Uses empty default conf with fake credentials. When loading
