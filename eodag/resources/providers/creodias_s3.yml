@@ -50,8 +50,8 @@ creodias_s3:
             - "Collection/Name eq '{_collection}'"
             - "OData.CSC.Intersects(area=geography'{geometry#to_ewkt}')"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'productType' and att/OData.CSC.StringAttribute/Value eq '{product:type}')"
-            - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'platformShortName' and att/OData.CSC.StringAttribute/Value eq '{constellation}')"
-            - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'platformSerialIdentifier' and att/OData.CSC.StringAttribute/Value eq '{platform#replace_str(\"^S[1-3]\", \"\")}')"
+            - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'platformShortName' and att/OData.CSC.StringAttribute/Value eq '{constellation#to_upper}')"
+            - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'platformSerialIdentifier' and att/OData.CSC.StringAttribute/Value eq '{platform#replace_str(\"(?i)^(sentinel-|s)[1-3]\", \"\")#to_upper}')"
             - "Attributes/OData.CSC.IntegerAttribute/any(att:att/Name eq 'spatialResolution' and att/OData.CSC.StringAttribute/Value eq '{gsd}')"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'authority' and att/OData.CSC.StringAttribute/Value eq '{providers}')"
             - "Attributes/OData.CSC.IntegerAttribute/any(att:att/Name eq 'orbitNumber' and att/OData.CSC.StringAttribute/Value eq {sat:absolute_orbit})"
@@ -60,7 +60,11 @@ creodias_s3:
             - "Attributes/OData.CSC.DoubleAttribute/any(att:att/Name eq 'cloudCover' and att/OData.CSC.DoubleAttribute/Value le {eo:cloud_cover})"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'instrumentShortName' and att/OData.CSC.StringAttribute/Value eq '{instruments#csv_list}')"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'tileId' and att/OData.CSC.StringAttribute/Value eq '{grid:code#replace_str(\"MGRS-\",\"\")}')"
-            - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and att/OData.CSC.StringAttribute/Value eq '{processing:level}')"
+            # processing level is spelled L1B, LEVEL1, 1 or S2MSI1C depending on the mission
+            - "(Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and att/OData.CSC.StringAttribute/Value eq '{processing:level}')
+              or Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and att/OData.CSC.StringAttribute/Value eq '{processing:level#replace_str(r\"^L([0-9])$\", r\"LEVEL\\1\")}')
+              or Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and att/OData.CSC.StringAttribute/Value eq '{processing:level#replace_str(r\"^L([0-9])$\", r\"\\1\")}')
+              or Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingLevel' and att/OData.CSC.StringAttribute/Value eq '{processing:level#replace_str(r\"^L1C?$\", \"S2MSI1C\")#replace_str(r\"^L2A?$\", \"S2MSI2A\")}'))"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingDate' and att/OData.CSC.StringAttribute/Value eq '{processing:datetime}')"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processingCenter' and att/OData.CSC.StringAttribute/Value eq '{processing:facility}')"
             - "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'processorVersion' and att/OData.CSC.StringAttribute/Value eq '{processing:version}')"
@@ -121,16 +125,16 @@ creodias_s3:
         - '$.Attributes.productType'
       constellation:
         - null
-        - '$.Attributes.platformShortName'
+        - '{$.Attributes.platformShortName#to_lower}'
       platform:
         - null
-        - '$.Attributes.platformSerialIdentifier'
+        - '{$.Attributes.platformSerialIdentifier#to_lower}'
       instruments:
         - null
         - '{$.Attributes.instrumentShortName#split( )}'
       processing:level:
         - null
-        - '$.Attributes.processingLevel'
+        - '{$.Attributes.processingLevel#replace_str(r"^(LEVEL|S2MSI)?([0-9])[AC]?$", r"L\2")}'
       processing:datetime:
         - null
         - '$.Attributes.processingDate'
@@ -267,7 +271,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_AUX_MOEORB:
       product:type: AUX_MOEORB
       _collection: SENTINEL-1
@@ -276,7 +280,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_AUX_POEORB:
       product:type: AUX_POEORB
       _collection: SENTINEL-1
@@ -285,7 +289,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_AUX_PREORB:
       product:type: AUX_PREORB
       _collection: SENTINEL-1
@@ -294,7 +298,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_AUX_PROQUA:
       product:type: AUX_PROQUA
       _collection: SENTINEL-1
@@ -303,7 +307,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_AUX_RESORB:
       product:type: AUX_RESORB
       _collection: SENTINEL-1
@@ -312,7 +316,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_RAW:
       product:type: RAW
       _collection: SENTINEL-1
@@ -321,7 +325,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_GRD:
       product:type: GRD
       _collection: SENTINEL-1
@@ -330,7 +334,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_SLC:
       product:type: SLC
       _collection: SENTINEL-1
@@ -339,7 +343,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_OCN:
       product:type: OCN
       _collection: SENTINEL-1
@@ -348,7 +352,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_L3_IW_MCM:
       product:type: S1SAR_L3_IW_MCM
       _collection: GLOBAL-MOSAICS
@@ -357,7 +361,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     S1_SAR_L3_DH_MCM:
       product:type: S1SAR_L3_DH_MCM
       _collection: GLOBAL-MOSAICS
@@ -366,7 +370,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S1)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-1)`#to_lower}'
     # S2
     S2_MSI_L1C:
       _collection: SENTINEL-2
@@ -375,7 +379,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S2)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-2)`#to_lower}'
     S2_MSI_L2A:
       _collection: SENTINEL-2
       product:type: S2MSI2A
@@ -383,7 +387,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S2)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-2)`#to_lower}'
     # S3 SRAL
     S3_SRA:
       product:type: SR_1_SRA___
@@ -393,7 +397,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SRA_A:
       product:type: SR_1_SRA_A_
       _collection: SENTINEL-3
@@ -402,7 +406,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SRA_BS:
       product:type: SR_1_SRA_BS
       _collection: SENTINEL-3
@@ -411,7 +415,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_LAN:
       product:type: SR_2_LAN___
       _collection: SENTINEL-3
@@ -420,7 +424,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_LAN_HY:
       product:type: SR_2_LAN_HY
       _collection: SENTINEL-3
@@ -429,7 +433,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_LAN_SI:
       product:type: SR_2_LAN_SI
       _collection: SENTINEL-3
@@ -438,7 +442,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_LAN_LI:
       product:type: SR_2_LAN_LI
       _collection: SENTINEL-3
@@ -447,7 +451,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_WAT:
       product:type: SR_2_WAT___
       _collection: SENTINEL-3
@@ -456,7 +460,7 @@ creodias_s3:
         eo:cloud_cover: '{$.Attributes.cloudCover#not_available}'
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     # S3 OLCI
     S3_EFR:
       product:type: OL_1_EFR___
@@ -465,7 +469,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_ERR:
       product:type: OL_1_ERR___
       _collection: SENTINEL-3
@@ -473,7 +477,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_OLCI_L2LRR:
       product:type: OL_2_LRR___
       _collection: SENTINEL-3
@@ -481,7 +485,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_OLCI_L2LFR:
       product:type: OL_2_LFR___
       _collection: SENTINEL-3
@@ -489,7 +493,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_OLCI_L2WRR:
       product:type: OL_2_WRR___
       _collection: SENTINEL-3
@@ -497,7 +501,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_OLCI_L2WFR:
       product:type: OL_2_WFR___
       _collection: SENTINEL-3
@@ -505,7 +509,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     # S3 SLSTR
     S3_SLSTR_L1RBT:
       product:type: SL_1_RBT___
@@ -514,7 +518,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SLSTR_L2LST:
       product:type: SL_2_LST___
       _collection: SENTINEL-3
@@ -522,7 +526,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SLSTR_L2WST:
       product:type: SL_2_WST___
       _collection: SENTINEL-3
@@ -530,7 +534,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SLSTR_L2AOD:
       product:type: SL_2_AOD___
       _collection: SENTINEL-3
@@ -538,7 +542,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SLSTR_L2FRP:
       product:type: SL_2_FRP___
       _collection: SENTINEL-3
@@ -546,7 +550,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     # S3 SY
     S3_SY_AOD:
       product:type: SY_2_AOD___
@@ -555,7 +559,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SY_SYN:
       product:type: SY_2_SYN___
       _collection: SENTINEL-3
@@ -563,7 +567,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SY_V10:
       product:type: SY_2_V10___
       _collection: SENTINEL-3
@@ -571,7 +575,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SY_VG1:
       product:type: SY_2_VG1___
       _collection: SENTINEL-3
@@ -579,7 +583,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     S3_SY_VGP:
       product:type: SY_2_VGP___
       _collection: SENTINEL-3
@@ -587,7 +591,7 @@ creodias_s3:
       metadata_mapping:
         platform:
           - null
-          - '$.Attributes.platformSerialIdentifier.`sub(/^/, S3)`'
+          - '{$.Attributes.platformSerialIdentifier.`sub(/^/, sentinel-3)`#to_lower}'
     # S5P L1
     S5P_L1B_IR_SIR:
       product:type: L1B_IR_SIR

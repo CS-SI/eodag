@@ -7623,3 +7623,115 @@ class TestSearchPluginStacListAssets(BaseSearchPluginTest):
         with self.assertRaises(RequestError):
             product.register_downloader(downloader, mock.Mock())
         mock_update_assets_from_s3.assert_called_once()
+
+
+class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
+    """constellation, platform and processing:level follow STAC best practices in
+    results, and are converted back to each provider syntax in queries."""
+
+    ODATA_PROVIDERS = ("cop_dataspace", "cop_dataspace_s3", "creodias", "creodias_s3")
+
+    def test_odata_harmonized_properties(self):
+        """Copernicus results must expose best-practices identifiers"""
+        for provider in self.ODATA_PROVIDERS:
+            plugin = self.get_search_plugin("S1_SAR_GRD", provider)
+            for collection, native, expected in (
+                (
+                    "S1_SAR_GRD",
+                    ("SENTINEL-1", "A", "LEVEL1"),
+                    ("sentinel-1", "sentinel-1a", "L1"),
+                ),
+                (
+                    "S2_MSI_L1C",
+                    ("SENTINEL-2", "B", "S2MSI1C"),
+                    ("sentinel-2", "sentinel-2b", "L1"),
+                ),
+                (
+                    "S3_EFR",
+                    ("SENTINEL-3", "A", "1"),
+                    ("sentinel-3", "sentinel-3a", "L1"),
+                ),
+                (
+                    "S5P_L1B_RA_BD1",
+                    ("SENTINEL-5P", None, "L1B"),
+                    ("sentinel-5p", None, "L1B"),
+                ),
+            ):
+                names = (
+                    "platformShortName",
+                    "platformSerialIdentifier",
+                    "processingLevel",
+                )
+                raw_result = {
+                    "Id": "foo",
+                    "Name": "foo",
+                    "Attributes": [
+                        {"Name": name, "Value": value}
+                        for name, value in zip(names, native, strict=False)
+                        if value is not None
+                    ],
+                }
+                with self.subTest(provider=provider, collection=collection):
+                    properties = plugin.normalize_results(
+                        [raw_result], collection=collection
+                    )[0].properties
+                    self.assertEqual(
+                        tuple(
+                            properties.get(key)
+                            for key in (
+                                "constellation",
+                                "platform",
+                                "processing:level",
+                            )
+                        ),
+                        expected,
+                    )
+
+    def test_odata_harmonized_query(self):
+        """Copernicus queries must send the values as the provider spells them"""
+        attribute = (
+            "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq '{}' and "
+            "att/OData.CSC.StringAttribute/Value eq '{}')"
+        )
+
+        def levels(*values):
+            clauses = " or ".join(
+                attribute.format("processingLevel", value) for value in values
+            )
+            return f"({clauses})"
+
+        for provider in self.ODATA_PROVIDERS:
+            plugin = self.get_search_plugin("S1_SAR_GRD", provider)
+            for params, expected in (
+                (
+                    {"constellation": "sentinel-5p"},
+                    attribute.format("platformShortName", "SENTINEL-5P"),
+                ),
+                (
+                    {"platform": "sentinel-1a"},
+                    attribute.format("platformSerialIdentifier", "A"),
+                ),
+                (
+                    {"platform": "S1A"},
+                    attribute.format("platformSerialIdentifier", "A"),
+                ),
+                (
+                    {"processing:level": "L1"},
+                    levels("L1", "LEVEL1", "1", "S2MSI1C"),
+                ),
+                (
+                    {"processing:level": "L2"},
+                    levels("L2", "LEVEL2", "2", "S2MSI2A"),
+                ),
+                (
+                    {"processing:level": "L1B"},
+                    levels("L1B", "L1B", "L1B", "L1B"),
+                ),
+                (
+                    {"processing:level": "LEVEL1"},
+                    levels("LEVEL1", "LEVEL1", "LEVEL1", "LEVEL1"),
+                ),
+            ):
+                with self.subTest(provider=provider, params=params):
+                    query_params, _ = plugin.build_query_string("S1_SAR_GRD", params)
+                    self.assertIn(expected, str(query_params["$filter"]))
