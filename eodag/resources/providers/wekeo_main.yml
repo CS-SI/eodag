@@ -254,10 +254,11 @@ wekeo_main:
         id:
           - '{{"timeliness": {id#split_id_into_s3_params}["timeliness"], "sat": {id#split_id_into_s3_params}["sat"], "startdate": {id#split_id_into_s3_params}["startDate"], "enddate": {id#split_id_into_s3_params}["endDate"]}}'
           - '{$.id#remove_extension}'
-        constellation:
-          - '{{"sat": "{constellation}"}}'
-          - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+        constellation: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6])[a-z]?$", r"sentinel-\1")}'
+        # `sat` is case sensitive and is the name of the satellite (Sentinel-3A)
+        platform:
+          - '{{"sat": "{platform#to_upper#replace_str(r"^(S|SENTINEL-)3", r"Sentinel-3")}"}}'
+          - '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         <<: *orbit_cycle
         eodag:order_link: 'https://gateway.prod.wekeo2.eu/hda-broker/api/v1/dataaccess/download?{{"location": "{eodag:download_link}","product_id":"{id}.SEN3", "dataset_id": "EO:EUM:DAT:SENTINEL-3:OL_1_EFR___"}}'
     S3_ERR:
@@ -297,10 +298,11 @@ wekeo_main:
         id:
           - '{{"productType": "SL_1_RBT___", "timeliness": {id#split_id_into_s3_params}["timeliness"], "sat": {id#split_id_into_s3_params}["sat"], "startdate": {id#split_id_into_s3_params}["startDate"], "enddate": {id#split_id_into_s3_params}["endDate"]}}'
           - '{$.id#remove_extension}'
-        constellation:
-          - '{{"sat": "{constellation}"}}'
-          - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+        constellation: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6])[a-z]?$", r"sentinel-\1")}'
+        # `sat` is case sensitive and is the name of the satellite (Sentinel-3A)
+        platform:
+          - '{{"sat": "{platform#to_upper#replace_str(r"^(S|SENTINEL-)3", r"Sentinel-3")}"}}'
+          - '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         <<: *orbit_cycle
         eodag:order_link: 'https://gateway.prod.wekeo2.eu/hda-broker/api/v1/dataaccess/download?{{"location": "{eodag:download_link}","product_id":"{id}.SEN3", "dataset_id": "EO:EUM:DAT:SENTINEL-3:SL_1_RBT___"}}'
     S3_WAT:

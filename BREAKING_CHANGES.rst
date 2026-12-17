@@ -19,6 +19,9 @@ Search parameters are converted to the values expected by each provider, and
 ``platform`` and still accepts short platform names such as ``S2A``, so existing searches keep working. Code comparing
 these properties with the previous values (e.g. ``product.properties["platform"] == "S2A"``) must be updated.
 
+On ``wekeo_main``, the ``constellation`` of Sentinel-3 EUMETSAT products is now ``sentinel-3`` instead of the satellite
+name (``Sentinel-3A``). Use ``platform`` to search for one satellite.
+
 v4.12.0
 +++++++
 
