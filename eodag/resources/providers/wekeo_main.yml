@@ -251,10 +251,11 @@ wekeo_main:
         id:
           - '{{"timeliness": {id#split_id_into_s3_params}["timeliness"], "sat": {id#split_id_into_s3_params}["sat"], "startdate": {id#split_id_into_s3_params}["startDate"], "enddate": {id#split_id_into_s3_params}["endDate"]}}'
           - '{$.id#remove_extension}'
-        constellation:
-          - '{{"sat": "{constellation}"}}'
-          - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+        constellation: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6])[a-z]?$", r"sentinel-\1")}'
+        # `sat` is case sensitive and is the name of the satellite (Sentinel-3A)
+        platform:
+          - '{{"sat": "{platform#to_upper#replace_str(r"^(S|SENTINEL-)3", r"Sentinel-3")}"}}'
+          - '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.null'
@@ -289,10 +290,11 @@ wekeo_main:
         id:
           - '{{"productType": "SL_1_RBT___", "timeliness": {id#split_id_into_s3_params}["timeliness"], "sat": {id#split_id_into_s3_params}["sat"], "startdate": {id#split_id_into_s3_params}["startDate"], "enddate": {id#split_id_into_s3_params}["endDate"]}}'
           - '{$.id#remove_extension}'
-        constellation:
-          - '{{"sat": "{constellation}"}}'
-          - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
+        constellation: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6])[a-z]?$", r"sentinel-\1")}'
+        # `sat` is case sensitive and is the name of the satellite (Sentinel-3A)
+        platform:
+          - '{{"sat": "{platform#to_upper#replace_str(r"^(S|SENTINEL-)3", r"Sentinel-3")}"}}'
+          - '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.null'

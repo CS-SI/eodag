@@ -8235,6 +8235,66 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 {"sceneID": "foo", "missionId": "S1C"},
                 (None, "sentinel-1c", None),
             ),
+            (
+                "wekeo_main",
+                "S3_EFR",
+                {
+                    "id": (
+                        "S3A_OL_1_EFR____20240101T000000_20240101T000300_20240101T120000_"
+                        "0179_107_001_2160_PS1_O_NR_004"
+                    )
+                },
+                ("sentinel-3", "sentinel-3a", None),
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "SENTINEL-1",
+                        "platform": "S1C",
+                        "processing:level": "LEVEL1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1c", "L1"),
+            ),
+            (
+                # same collection, other backend of DEDL, already in lowercase
+                "dedl",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "SENTINEL-1",
+                        "platform": "sentinel-1a",
+                        "processing:level": "L1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                stac(
+                    {
+                        "constellation": "SENTINEL-2",
+                        "platform": "S2B",
+                        "processing:level": "S2MSI2A",
+                    }
+                ),
+                ("sentinel-2", "sentinel-2b", "L2"),
+            ),
+            (
+                "dedl",
+                "S3_EFR",
+                stac({"platform": "Sentinel-3A"}),
+                (None, "sentinel-3a", None),
+            ),
+            (
+                "dedl",
+                "S5P_L1B_IR_ALL",
+                stac({"constellation": "SENTINEL-5P", "processing:level": "L1B"}),
+                ("sentinel-5p", None, "L1B"),
+            ),
         ):
             with self.subTest(provider=provider, collection=collection):
                 plugin = self.get_search_plugin(collection, provider)
@@ -8249,6 +8309,14 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                     ),
                     expected,
                 )
+
+    def test_wekeo_sentinel3_eum_constellation_is_not_a_satellite(self):
+        """`constellation` is sentinel-3 for both satellites, it must not be sent as `sat`"""
+        plugin = self.get_search_plugin("S3_EFR", "wekeo_main")
+        query_params, _ = plugin.build_query_string(
+            "S3_EFR", {"constellation": "sentinel-3"}
+        )
+        self.assertNotIn("sat", query_params)
 
     def test_other_providers_harmonized_query(self):
         """Queries to the other providers must use the values they store"""
@@ -8308,6 +8376,87 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 {"platform": "sentinel-1c"},
                 ("search", "missionId"),
                 "S1C",
+            ),
+            (
+                # the satellite name is sent as `sat`, and it is case sensitive
+                "wekeo_main",
+                "S3_EFR",
+                {"platform": "sentinel-3a"},
+                ("sat",),
+                "Sentinel-3A",
+            ),
+            (
+                # the short spelling returned before keeps working
+                "wekeo_main",
+                "S3_EFR",
+                {"platform": "S3A"},
+                ("sat",),
+                "Sentinel-3A",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"constellation": "sentinel-1"},
+                ("query", "constellation", "eq"),
+                "SENTINEL-1",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                # values already in the provider syntax are kept as they are
+                "dedl",
+                "S1_SAR_GRD",
+                {"platform": "S1A"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"processing:level": "L1"},
+                ("query", "processing:level", "eq"),
+                "LEVEL1",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                {"processing:level": "L1"},
+                ("query", "processing:level", "eq"),
+                "S2MSI1C",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                {"processing:level": "L2"},
+                ("query", "processing:level", "eq"),
+                "S2MSI2A",
+            ),
+            (
+                # EUMETSAT datasets of DEDL store the full name, other ones S3A
+                "dedl",
+                "S3_EFR",
+                {"platform": "sentinel-3a"},
+                ("query", "platform", "eq"),
+                "Sentinel-3A",
+            ),
+            (
+                "dedl",
+                "S3_OLCI_L2LFR",
+                {"platform": "sentinel-3a"},
+                ("query", "platform", "eq"),
+                "S3A",
+            ),
+            (
+                "dedl",
+                "S5P_L2_IR_ALL",
+                {"processing:level": "L2"},
+                ("query", "processing:level", "eq"),
+                "L2",
             ),
         ):
             with self.subTest(provider=provider, collection=collection, params=params):
