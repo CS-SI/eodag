@@ -682,6 +682,28 @@ class TestPluginCrunch(unittest.TestCase):
             mocked_intersection.assert_called_once()
             self.assertEqual(len(filtered_result), 0)
 
+    def test_crunch_filter_overlap_geometry_differs_from_search(self):
+        """Crunch FilterOverlap must use its own geometry, not the searched one"""
+        for search_geometry in (None, geometry.box(20, 20, 30, 30)):
+            search_results = SearchResult(
+                [
+                    EOProduct(
+                        provider="fake_provider",
+                        properties={
+                            "id": "fake",
+                            "geometry": geometry.box(20, 20, 30, 30),
+                        },
+                        collection="fake_collection",
+                        geometry=search_geometry,
+                    )
+                ]
+            )
+
+            filtered_result = search_results.filter_overlap(
+                geometry=geometry.box(0, 0, 1, 1), minimum_overlap=50
+            )
+            self.assertEqual(len(filtered_result), 0)
+
     def test_crunch_property(self):
         """Crunch FilterProperty test"""
 

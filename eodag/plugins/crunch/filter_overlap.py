@@ -98,31 +98,28 @@ class FilterOverlap(Crunch):
         else:
             for product in products:
                 logger.debug("Uncovered extent area: %s", search_geom.area)
-                if product.search_intersection:
-                    intersection = product.search_intersection
-                    product_geometry = product.geometry
-                else:  # Product geometry may be invalid
-                    if not product.geometry.is_valid:
-                        logger.debug(
-                            "Trying our best to deal with invalid geometry on product: %r",
-                            product,
-                        )
-                        product_geometry = product.geometry.buffer(0)
-                        try:
-                            intersection = search_geom.intersection(product_geometry)
-                        except ShapelyError:
-                            logger.debug(
-                                "Product geometry still invalid. Overlap test restricted to containment"
-                            )
-                            if search_geom.contains(product_geometry):
-                                logger.debug(
-                                    "Product %r overlaps the search extent. Adding it to filtered results"
-                                )
-                                add_to_filtered(product)
-                            continue
-                    else:
-                        product_geometry = product.geometry
+                # Product geometry may be invalid
+                if not product.geometry.is_valid:
+                    logger.debug(
+                        "Trying our best to deal with invalid geometry on product: %r",
+                        product,
+                    )
+                    product_geometry = product.geometry.buffer(0)
+                    try:
                         intersection = search_geom.intersection(product_geometry)
+                    except ShapelyError:
+                        logger.debug(
+                            "Product geometry still invalid. Overlap test restricted to containment"
+                        )
+                        if search_geom.contains(product_geometry):
+                            logger.debug(
+                                "Product %r overlaps the search extent. Adding it to filtered results"
+                            )
+                            add_to_filtered(product)
+                        continue
+                else:
+                    product_geometry = product.geometry
+                    intersection = search_geom.intersection(product_geometry)
 
                 if (
                     (contains and product_geometry.contains(search_geom))
