@@ -459,7 +459,7 @@ class EODataAccessGateway:
         cql2_json: dict[str, Any] | None = None,
         sortby: list[dict[str, str]] | None = None,
     ) -> CollectionsList:
-        """Search and list collections matching the given filters.
+        """Search the local collections database and list matching collections.
 
         :param geometry: (optional) Search area as a Shapely geometry, a bounding-box
                          dict, or a WKT string
@@ -468,12 +468,16 @@ class EODataAccessGateway:
                          ``"../2021-06-01T00:00:00Z"``, ``"2022-01-01T00:00:00Z/.."``).
         :param limit: (optional) Maximum number of collections to return
         :param q: (optional) Free-text search terms (STAC ``q`` parameter)
+        :param ids: (optional) Collection identifiers to include
+        :param providers: (optional) Provider names to filter by
         :param cql2_text: (optional) CQL2 text filter expression
         :param cql2_json: (optional) CQL2 JSON filter expression
         :param sortby: (optional) STAC sort extension objects, e.g.
                        ``[{"field": "datetime", "direction": "desc"}]``
         :returns: A :class:`~eodag.api.collection.CollectionsList` of matching
-                  collections with a ``number_matched`` attribute.
+              collections with a ``number_matched`` attribute. This method only queries
+              the local catalog; call :meth:`fetch_collections_list` to synchronize
+              collections from providers.
         :raises ValidationError: If both ``cql2_text`` and ``cql2_json`` are provided,
                             or if ``sortby`` contains invalid fields/directions.
         :raises: :class:`~eodag.utils.exceptions.UnsupportedProvider`
@@ -509,7 +513,7 @@ class EODataAccessGateway:
         )
 
     def fetch_collections_list(self, provider: str | None = None) -> None:
-        """Fetch collections list and update if needed.
+        """Fetch provider collections and synchronize the local collections database.
 
         If strict mode is enabled (by setting the ``EODAG_STRICT_COLLECTIONS`` environment variable
         to a truthy value), this method will not fetch or update collections and will return immediately.

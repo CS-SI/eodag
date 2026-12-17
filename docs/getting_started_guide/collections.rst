@@ -8,7 +8,10 @@ given an identifier (e.g. ``S2_MSI_L2A``) that should then be used by users to s
 of product.
 
 This catalog is saved as a YAML file that can be viewed `here <https://github.com/CS-SI/eodag/blob/develop/eodag/resources/collections.yml>`_.
-The example below shows the catalog entry for the collection *Sentinel 2 Level-2A*.
+When an  ``EODataAccessGateway`` is initialized, these definitions and provider configurations are loaded into a local SQLite database
+at ``<cfg_dir>/eodag.db`` (by default, ``~/.config/eodag/eodag.db``). Collections discovered from providers are also stored in this
+database. Set ``EODAG_CFG_DIR`` to choose a different configuration directory. The example below shows the bundled YAML entry
+for the collection *Sentinel 2 Level-2A*.
 
 .. code-block:: yaml
 
@@ -71,7 +74,7 @@ The catalog is used in different ways by ``eodag``:
   already mapped or not for the provider used to search for products.
 
 The catalog is saved as a YAML file and distributed alongside ``eodag``.
-Click on the link below to display its full content.
+Click on the link below to display its full content. The runtime catalog is queried from the local SQLite database.
 
 .. raw:: html
 

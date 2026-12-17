@@ -140,7 +140,7 @@ Collections
 
 .. command-output:: eodag list --help
 
-* To list all available collection identifiers, one per line:
+* To list collections currently available in EODAG's local catalog, one per line:
 
 .. code-block:: console
 
@@ -153,18 +153,16 @@ Collections
         eodag list --json
         eodag list --yaml
 
-* To list available collections on a specified supported provider:
+* To list available collections on a specified supported provider. This queries the local catalog without fetching from providers.
 
 .. code-block:: console
 
         eodag list -p creodias
 
-* By default, ``list`` command will also fetch for new collections, which may be slow depending on the network status.
-  To skip fetching, use the following option:
+.. warning::
 
-.. code-block:: console
-
-        eodag list --no-fetch
+   Since EODAG v5.0.0, ``eodag list --no-fetch`` no longer exists. The ``eodag list`` command
+   always queries the local collections catalog and does not fetch provider collections.
 
 * EODAG can fetch providers (all or only a given one) to discover available collections, using the following command.
   It will store result in a JSON file (defaults to `ext_collections.json`):
@@ -179,7 +177,8 @@ Examples:
         eodag discover -p planetary_computer
         eodag discover -p planetary_computer --storage my_collections_conf.json
 
-This file can then be used in EODAG using the environment variable ``EODAG_EXT_COLLECTIONS_CFG_FILE``.
+This file can then be used in EODAG by setting ``EODAG_EXT_COLLECTIONS_CFG_URI`` to its URI or path.
+The older ``EODAG_EXT_COLLECTIONS_CFG_FILE`` environment variable is still accepted but deprecated.
 
 Please note that if you did not customize EODAG with new providers settings, this command should not be useful.
 For more information on the collections discovery mechanism, please see

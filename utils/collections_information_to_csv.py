@@ -61,7 +61,7 @@ def collections_info_to_csv(
             os.environ.pop(k)
     os.environ.update(eodag_env_backup)
 
-    collections = dag.list_collections(fetch_providers=False)
+    collections = dag.list_collections()
     collections_names: list[str] = [collection.id for collection in collections]
     metadata_params = [
         alias
