@@ -16,7 +16,7 @@ eumetsat_ds:
   anchor_platform: &platform
     platform:
       - 'sat={platform#to_upper#replace_str(r"^METOP", "Metop")#replace_str(r"^MULTI[ -]PLATFORM$", "multi platform")}'
-      - '{$.properties.acquisitionInformation[0].platform.platformShortName#to_lower#replace_str(r"\s+", "-")}'
+      - '{$.properties.acquisitionInformation[0].platform.platformShortName#to_lower#replace_str(r"^multi\s+platform$", "multi-platform")}'
   search:
     type: EumetsatDsSearch
     api_endpoint: 'https://api.eumetsat.int/data/search-products/2.0.0/os'
@@ -75,7 +75,7 @@ eumetsat_ds:
       product:type:
         - type
         - '$.properties.productInformation.productType'
-      platform: '{$.properties.acquisitionInformation[0].platform.platformShortName#to_lower#replace_str(r"\s+", "-")}'
+      platform: '{$.properties.acquisitionInformation[0].platform.platformShortName#to_lower#replace_str(r"^multi\s+platform$", "multi-platform")}'
       instruments: '{$.properties.acquisitionInformation[0].instrument.instrumentShortName#split( )}'
       # INSPIRE obligated OpenSearch Parameters for Collection Search (Table 4)
       title: '{$.properties.title#sanitize}'

@@ -51,6 +51,12 @@ earth_search:
         gsd: properties.gsd
         eo:cloud_cover: properties.eo:cloud_cover
     metadata_mapping:
+      constellation:
+        - '{{"query":{{"constellation":{{"eq":"{constellation#to_lower#replace_str(r"^sentinel-?([1-6]p?)$", r"sentinel-\1")}"}}}}}}'
+        - '$.properties.constellation'
+      platform:
+        - '{{"query":{{"platform":{{"eq":"{platform#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")#replace_str(r"^l([1-9])$", r"landsat-\1")}"}}}}}}'
+        - '$.properties.platform'
       grid:code:
         - '{{"query":{{"grid:code":{{"eq":"{grid:code}"}}}}}}'
         - '$.properties.grid:code'
