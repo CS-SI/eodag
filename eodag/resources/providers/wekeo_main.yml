@@ -146,7 +146,7 @@ wekeo_main:
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.properties.metadata.relativeOrbitNumber'
-        constellation: '$.properties.metadata.platformShortName'
+        constellation: '{$.properties.metadata.platformShortName#to_lower#replace_str(r"^sentinel[ _-]?([1-6]p?)$", r"sentinel-\1")}'
     S1_SAR_RAW:
       _collection: EO:ESA:DAT:SENTINEL-1
       product:type: RAW
@@ -183,7 +183,7 @@ wekeo_main:
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.properties.metadata.relativeOrbitNumber'
-        constellation: '$.properties.metadata.platformShortName'
+        constellation: '{$.properties.metadata.platformShortName#to_lower#replace_str(r"^sentinel[ _-]?([1-6]p?)$", r"sentinel-\1")}'
         eo:cloud_cover:
           - '{{"cloudCover": "{eo:cloud_cover}"}}'
           - '$.properties.metadata.cloudCover'
@@ -216,7 +216,7 @@ wekeo_main:
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.properties.metadata.relativeOrbitNumber'
-        constellation: '$.properties.metadata.platformShortName'
+        constellation: '{$.properties.metadata.platformShortName#to_lower#replace_str(r"^sentinel[ _-]?([1-6]p?)$", r"sentinel-\1")}'
         eo:cloud_cover:
           - '{{"cloudCover": "{eo:cloud_cover}"}}'
           - '$.properties.metadata.cloudCover'
@@ -254,7 +254,7 @@ wekeo_main:
         constellation:
           - '{{"sat": "{constellation}"}}'
           - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`'
+        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.null'
@@ -292,7 +292,7 @@ wekeo_main:
         constellation:
           - '{{"sat": "{constellation}"}}'
           - '$.id.`sub(/^[^_]([^_]+)_.*/, Sentinel-\\1)`'
-        platform: '$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`'
+        platform: '{$.id.`sub(/^[^_]([^_]+)_.*/, S\\1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         sat:relative_orbit:
           - '{{"relativeOrbitNumber": "{sat:relative_orbit}"}}'
           - '$.null'

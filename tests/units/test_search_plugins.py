@@ -8138,3 +8138,182 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 with self.subTest(provider=provider, params=params):
                     query_params, _ = plugin.build_query_string("S1_SAR_GRD", params)
                     self.assertIn(expected, str(query_params["$filter"]))
+
+    def test_other_providers_harmonized_properties(self):
+        """Results of the other providers must expose best-practices identifiers"""
+        s2_id = "S2B_MSIL1C_20240101T000000_N0510_R000_T31TCJ_20240101T000000"
+        stac = lambda props, **kw: {  # noqa: E731
+            "id": kw.get("id", "foo"),
+            "properties": props,
+            "geometry": None,
+            "assets": {},
+        }
+        for provider, collection, raw_result, expected in (
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "Sentinel-1",
+                        "platform": "sentinel-1a",
+                        "s1:processing_level": "1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                stac({"constellation": "Sentinel 2", "platform": "Sentinel-2A"}),
+                ("sentinel-2", "sentinel-2a", None),
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                stac(
+                    {"constellation": "sentinel-2", "platform": "sentinel-2c"}, id=s2_id
+                ),
+                ("sentinel-2", "sentinel-2c", None),
+            ),
+            (
+                "earth_search_gcs",
+                "S2_MSI_L1C",
+                stac({}, id=s2_id),
+                (None, "sentinel-2b", None),
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                stac({"platform": "S1A", "processing:level": "L1"}),
+                (None, "sentinel-1a", "L1"),
+            ),
+            (
+                "eumetsat_ds",
+                "S3_EFR",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [
+                            {"platform": {"platformShortName": "Sentinel-3A"}}
+                        ],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, "sentinel-3a", None),
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_UTH_CM_14712",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [
+                            {"platform": {"platformShortName": "multi platform"}}
+                        ],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, "multi-platform", None),
+            ),
+            (
+                "wekeo_main",
+                "S1_SAR_GRD",
+                {
+                    "id": "S1A_IW_GRDH_1SDV_20240101T000000_20240101T000025_051234_0630C8_ABCD",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-1",
+                            "platformSerialIdentifier": "A",
+                        }
+                    },
+                },
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "aws_eos",
+                "S1_SAR_GRD",
+                {"sceneID": "foo", "missionId": "S1C"},
+                (None, "sentinel-1c", None),
+            ),
+        ):
+            with self.subTest(provider=provider, collection=collection):
+                plugin = self.get_search_plugin(collection, provider)
+                with mock.patch.object(type(plugin), "_set_availability", create=True):
+                    properties = plugin.normalize_results(
+                        [raw_result], collection=collection
+                    )[0].properties
+                self.assertEqual(
+                    tuple(
+                        properties.get(key)
+                        for key in ("constellation", "platform", "processing:level")
+                    ),
+                    expected,
+                )
+
+    def test_other_providers_harmonized_query(self):
+        """Queries to the other providers must use the values they store"""
+        for provider, collection, params, path, expected in (
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"constellation": "sentinel-1"},
+                ("query", "constellation", "eq"),
+                "Sentinel-1",
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"constellation": "sentinel-2"},
+                ("query", "constellation", "eq"),
+                "sentinel-2",
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                {"platform": "S1A"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "eumetsat_ds",
+                "METOP_AVHRDUAL0100",
+                {"platform": "metop-b"},
+                ("sat",),
+                "Metop-B",
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_AVHGAC1C0100",
+                {"platform": "noaa-18"},
+                ("sat",),
+                "NOAA-18",
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_UTH_CM_14712",
+                {"platform": "multi-platform"},
+                ("sat",),
+                "multi platform",
+            ),
+            (
+                "aws_eos",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1c"},
+                ("search", "missionId"),
+                "S1C",
+            ),
+        ):
+            with self.subTest(provider=provider, collection=collection, params=params):
+                plugin = self.get_search_plugin(collection, provider)
+                query_params, _ = plugin.build_query_string(collection, dict(params))
+                actual = query_params
+                for key in path:
+                    actual = actual[key]
+                self.assertEqual(actual, expected)
