@@ -440,9 +440,10 @@ class SQLiteDatabase(Database):
         where_clauses: list[str] = ["enabled = 0"]
         params: dict[str, Any] = {}
         if names:
-            placeholders = ",".join(f":{name}" for name in names)
+            name_params = {f"fb_name_{index}": name for index, name in enumerate(names)}
+            placeholders = ", ".join(f":{param_name}" for param_name in name_params)
+            params.update(name_params)
             where_clauses.append(f"name IN ({placeholders})")
-            params = {name: name for name in names}
 
         with self._con:
             sql = f"SELECT name FROM federation_backends WHERE {' AND '.join(where_clauses)}"
@@ -604,10 +605,10 @@ class SQLiteDatabase(Database):
             )
 
         if names:
-            placeholders = ",".join(f":{name}" for name in names)
+            name_params = {f"fb_name_{index}": name for index, name in enumerate(names)}
+            placeholders = ", ".join(f":{param_name}" for param_name in name_params)
+            params.update(name_params)
             where_clauses.append(f"fb.name IN ({placeholders})")
-            for name in names:
-                params[name] = name
 
         if where_clauses:
             sql += " WHERE " + " AND ".join(where_clauses)
