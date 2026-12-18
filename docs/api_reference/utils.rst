@@ -28,11 +28,6 @@ Dates
 .. automodule:: eodag.utils.dates
    :members:
 
-Free text search
-----------------
-
-.. autofunction:: eodag.utils.free_text_search.compile_free_text_query
-
 Notebook
 --------
 
@@ -67,6 +62,8 @@ Misc
       JSONPATH_MATCH, WORKABLE_JSONPATH_MATCH, ARRAY_FIELD_MATCH, DEFAULT_PAGE, DEFAULT_LIMIT,
       DEFAULT_MAX_LIMIT, DEFAULT_MISSION_START_DATE, DEFAULT_SHAPELY_GEOMETRY,
       DEFAULT_TOKEN_EXPIRATION_MARGIN, KNOWN_NEXT_PAGE_TOKEN_KEYS, ONLINE_STATUS, STAC_VERSION
+
+   .. autofunction:: eodag.utils.free_text_search.compile_free_text_query
 
 Constants: Core
 ---------------

@@ -1072,7 +1072,7 @@ class EOProduct:
         })</summary>{self.assets._repr_html_(embeded=True)}</details>
                         {links_details}
                     </td>
-                    <td {geom_style} title='geometry'>geometry<br />{
+                    <td {geom_style} title='geometry'>geometry<br/>{
             self.geometry._repr_svg_()
         }</td>
                     <td {thumbnail_style} title='properties[&quot;thumbnail&quot;]'>{
@@ -1128,7 +1128,7 @@ class EOProduct:
         """Import a STAC item from a EODAG serialized EOProduct.
 
         :param feature: A STAC item as a dictionary
-        :param plugins_manager: The EODAG plugin manager instance
+        :param plugins_manager: The EODAG plugins manager instance
         :returns: An EOProduct created from the STAC item
         :raises: :class:`~eodag.utils.exceptions.ValidationError`
         """
@@ -1183,7 +1183,7 @@ class EOProduct:
         """Create a SearchResult from a STAC item.
 
         :param feature: A STAC item as a dictionary
-        :param plugins_manager: The EODAG plugin manager instance
+        :param plugins_manager: The EODAG plugins manager instance
         :provider: (optional) The provider to which the STAC item belongs, if known. If not provided, the method will
                    try to determine it from the STAC item properties.
         :param raise_errors: (optional) Whether to raise exceptions in case of errors during the deserialize process.
