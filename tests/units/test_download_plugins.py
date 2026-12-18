@@ -31,6 +31,7 @@ from types import SimpleNamespace
 from typing import Any
 from unittest import mock
 
+import requests
 import responses
 from requests.structures import CaseInsensitiveDict
 
@@ -39,6 +40,7 @@ from eodag.utils.exceptions import (
     DownloadError,
     MisconfiguredError,
     QuotaExceededError,
+    TimeOutError,
     ValidationError,
 )
 from tests import TEST_RESOURCES_PATH
@@ -726,6 +728,35 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         self.assertEqual(
             [call.args[0] for call in sleep_mock.call_args_list], [0.5, 4, 8]
         )
+
+    @responses.activate
+    def test_plugins_download_http_request_errors(self):
+        """Errors raised while requesting the stream are wrapped in eodag exceptions."""
+        download_url = "https://zipper.creodias.eu/odata/v1/Products(test)/$value"
+        cases = (
+            (requests.exceptions.ConnectTimeout(), TimeOutError),
+            (requests.exceptions.ReadTimeout(), TimeOutError),
+            (requests.exceptions.ConnectionError(), DownloadError),
+        )
+        for request_error, expected_error in cases:
+            with self.subTest(request_error=type(request_error).__name__):
+                responses.upsert(responses.GET, download_url, body=request_error)
+                product = self._dummy_downloadable_product(
+                    "creodias",
+                    {
+                        "id": "test",
+                        "geometry": None,
+                        "collection": "S2_MSI_L1C",
+                        "title": "test",
+                        "eodag:download_link": download_url,
+                    },
+                    "S2_MSI_L1C",
+                )
+
+                with self.assertRaises(expected_error):
+                    product.download(wait=0, timeout=1)
+                with self.assertRaises(expected_error):
+                    product.stream_download(wait=0, timeout=1)
 
     @mock.patch(
         "eodag.plugins.download.http.HTTPDownload._raw_stream_download", autospec=True
