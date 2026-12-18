@@ -7,7 +7,7 @@ Provider
 .. autoclass:: Provider
    :members:
 
-.. autoclass:: ProviderConfig
+.. autoclass:: eodag.config.ProviderConfig
    :members:
 
 .. autoclass:: ProvidersDict
