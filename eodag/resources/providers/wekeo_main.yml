@@ -63,6 +63,9 @@ wekeo_main:
       collection_fetch_url: 'https://gateway.prod.wekeo2.eu/hda-broker/api/v1/dataaccess/queryable/{provider_collection}'
       result_type: json
       results_entry: '$.properties'
+    discover_metadata:
+      auto_discovery: true
+      search_param: '{metadata}'
     metadata_mapping:
       _collection:
         - '{{"dataset_id": "{_collection}"}}'

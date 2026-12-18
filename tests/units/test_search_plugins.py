@@ -6398,6 +6398,16 @@ class TestSearchPluginWekeoSearch(BaseSearchPluginTest):
         mock_stacsearch_discover_queryables.assert_called()
         mock_postjsonsearch_discover_queryables.assert_not_called()
 
+    def test_plugins_search_wekeosearch_discover_metadata_native_filter(self):
+        """Native search filters on wekeo_main must be formatted as top-level key/value pairs,
+        not wrapped in STAC query eq syntax"""
+        query_params, _ = self.wekeomain_search_plugin.build_query_string(
+            "S2_MSI_L1C",
+            {"processingLevel": "S2MSI1C"},
+        )
+        self.assertEqual(query_params.get("processingLevel"), "S2MSI1C")
+        self.assertNotIn("query", query_params)
+
     @mock.patch(
         "eodag.plugins.search.qssearch.StacSearch.discover_queryables",
         autospec=True,
