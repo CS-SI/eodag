@@ -682,6 +682,23 @@ class TestPluginCrunch(unittest.TestCase):
             mocked_intersection.assert_called_once()
             self.assertEqual(len(filtered_result), 0)
 
+    def test_crunch_overlap_zero_area_product_geometry(self):
+        """FilterOverlap must not raise ZeroDivisionError on zero-area product geometries."""
+        search_geom = geometry.box(10, 20, 15, 30)
+        search_results = self.__fake_search_result(
+            [
+                {"geometry": geometry.Point(12, 25)},
+                {"geometry": geometry.Point(0, 0)},
+                {"geometry": geometry.LineString([(5, 25), (12, 25)])},
+            ]
+        )
+        filtered_result = search_results.crunch(
+            FilterOverlap({"minimum_overlap": 50}),
+            geometry=search_geom,
+        )
+        self.assertEqual(len(filtered_result), 1)
+        self.assertEqual(filtered_result[0].geometry, geometry.Point(12, 25))
+
     def test_crunch_property(self):
         """Crunch FilterProperty test"""
 
