@@ -94,14 +94,24 @@ class FilterLatestIntersect(Crunch):
             try:
                 search_intersection = product.geometry.intersection(search_extent)
             except ShapelyError:
-                search_intersection = None
+                logger.debug(
+                    "Invalid geometry on product %r, skipping it",
+                    product,
+                )
+                continue
             if search_intersection:
                 logger.debug(
                     "Product %r intersects the requested extent. Adding it to the final result",
                     product,
                 )
                 add_to_filtered(product)
-            search_extent = search_extent.difference(product.geometry)
+                try:
+                    search_extent = search_extent.difference(product.geometry)
+                except ShapelyError:
+                    logger.debug(
+                        "Could not subtract product %r geometry from remaining extent",
+                        product,
+                    )
             if search_extent.is_empty:
                 logger.debug(
                     "The requested extent is now entirely covered by the search result"
