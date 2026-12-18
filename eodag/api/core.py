@@ -1755,10 +1755,33 @@ class EODataAccessGateway:
         # Add collections_config to plugin config. This dict contains product
         # type metadata that will also be stored in each product's properties.
         for search_plugin in search_plugins:
-            if collection is not None:
-                self._attach_collection_config(search_plugin, collection)
+            collection_for_config = collection
+            if collection_for_config is None:
+                collection_for_config = search_plugin.get_generic_provider_collection(
+                    self._normalize_search_params(search_plugin.provider, kwargs)
+                )
+                if not collection_for_config:
+                    continue
+
+            self._attach_collection_config(search_plugin, collection_for_config)
 
         return search_plugins, kwargs
+
+    @staticmethod
+    def _normalize_search_params(
+        provider: str, params: dict[str, Any]
+    ) -> dict[str, Any]:
+        search_params = {}
+        queryables_fields = Queryables.from_stac_models().model_fields
+        for param, value in params.items():
+            if value is None:
+                continue
+            if param in queryables_fields:
+                param_alias = queryables_fields[param].alias or param
+                search_params[param_alias] = value
+            else:
+                search_params[re.sub(r"^" + provider + r"[_:]", "", param)] = value
+        return search_params
 
     def _do_search(
         self,
@@ -1828,20 +1851,9 @@ class EODataAccessGateway:
                     + search_plugin.config.pagination.get("start_page", DEFAULT_PAGE)
                 )
 
-            # remove None values and convert param names to their pydantic alias if any
-            search_params = {}
-            queryables_fields = Queryables.from_stac_models().model_fields
-            for param, value in kwargs.items():
-                if value is None:
-                    continue
-                if param in queryables_fields:
-                    param_alias = queryables_fields[param].alias or param
-                    search_params[param_alias] = value
-                else:
-                    # remove `provider:` or `provider_` prefix if any
-                    search_params[
-                        re.sub(r"^" + search_plugin.provider + r"[_:]", "", param)
-                    ] = value
+            search_params = self._normalize_search_params(
+                search_plugin.provider, kwargs
+            )
 
             if validate:
                 search_plugin.validate(search_params, prep.auth)

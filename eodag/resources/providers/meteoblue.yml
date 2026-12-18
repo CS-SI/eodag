@@ -25,7 +25,6 @@ meteoblue:
         - '{{"geometry": {geometry#to_geojson} }}'
         - '$.geometry'
       eodag:default_geometry: 'POLYGON((180 -90, 180 90, -180 90, -180 -90, 180 -90))'
-      _collection: '$.queries[0].domain'
       qs: $.qs
       # Meteoblue specific parameters
       datapoints: '$.datapoints'
