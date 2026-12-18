@@ -4246,7 +4246,7 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
         )
         self.assertEqual(
             somewhere_asset["file:local_path"],
-            os.path.join(path, "somewhere/something/a.tif"),
+            os.path.join(path, "somewhere", "something", "a.tif"),
         )
         # asset whose only chunk was skipped: no statement written
         elsewhere_asset = self.product.assets["elsewhere"]
