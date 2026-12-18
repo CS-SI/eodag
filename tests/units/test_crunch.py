@@ -324,6 +324,30 @@ class TestPluginCrunch(unittest.TestCase):
         )
         self.assertEqual(len(filtered_result), 0)
 
+    def test_crunch_latest_intersect_invalid_product_geometry(self):
+        """FilterLatestIntersect skips products whose geometry raises ShapelyError"""
+        invalid_geom = Polygon([(0, 0), (2, 2), (2, 0), (0, 2), (0, 0)])
+        valid_geom = geometry.box(0, 0, 2, 2)
+        search_results = self.__fake_search_result(
+            [
+                {
+                    "id": "invalid",
+                    "geometry": invalid_geom,
+                    "start_datetime": "2025-01-18",
+                },
+                {
+                    "id": "valid",
+                    "geometry": valid_geom,
+                    "start_datetime": "2025-01-17",
+                },
+            ]
+        )
+        filtered_result = search_results.crunch(
+            FilterLatestIntersect(), geometry=geometry.box(0, 0, 2, 2)
+        )
+        self.assertEqual(len(filtered_result), 1)
+        self.assertEqual(filtered_result[0].properties["id"], "valid")
+
     def test_crunch_latest_intersect_sort(self):
         """Crunch FilterLatestIntersect.sort_product_by_start_date test"""
 
