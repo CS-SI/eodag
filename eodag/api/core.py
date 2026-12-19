@@ -139,7 +139,7 @@ def _normalize_identifier(value: str, is_platform: bool = False) -> str:
     value = value.lower()
     if is_platform:
         value = re.sub(r"\bs(?=[1-6]|\?[a-d]?(?!\w))", "sentinel", value)
-        value = re.sub(r"\bl(?=[\d?](?![\w?*]))", "landsat", value)
+        value = re.sub(r"\bl(?=[\d?](?![\w?]))", "landsat", value)
     return value.replace("-", "").replace("_", "").replace("+", ",")
 
 
@@ -157,6 +157,12 @@ def _searchable_values(name: str, value: Any) -> dict[str, Any]:
         # keep the original too, so that words of "digital-twin" still match
         text = ",".join(value) if isinstance(value, list) else value
         values["normalized"] = _normalize_identifier(text, name == "platform")
+    elif name == "processing:level" and value:
+        # a level also matches its sub-levels: L2 finds L2A and L2B, L2A only itself
+        levels = value if isinstance(value, list) else [value]
+        values["parents"] = ",".join(
+            re.sub(r"^(L[0-9]+)[A-Z]+$", r"\1", str(level).strip()) for level in levels
+        )
     return values
 
 

@@ -3569,22 +3569,31 @@ class TestCoreSearch(TestCoreBase):
         self.assertGreaterEqual(checked, 8)
 
     def test_guess_collection_processing_level_sub_levels(self):
-        """processing_level matches exactly: sub-levels are not matched by their parent"""
-        self.assertEqual(
-            [col.id for col in self.dag.guess_collection(processing_level="L2B")],
-            ["S2_MSI_L2B_MAJA_SNOW", "S2_MSI_L2B_MAJA_WATER"],
-        )
-        self.assertIn(
-            "S2_MSI_L1C",
-            [col.id for col in self.dag.guess_collection(processing_level="L1C")],
-        )
-        self.assertFalse(
-            [
-                col.id
-                for col in self.dag.guess_collection(processing_level="L1")
-                if col.id.startswith("S2_")
-            ]
-        )
+        """a processing level matches its sub-levels, a sub-level only itself"""
+
+        def ids(level: str) -> list[str]:
+            return [col.id for col in self.dag.guess_collection(processing_level=level)]
+
+        self.assertEqual(ids("L2B"), ["S2_MSI_L2B_MAJA_SNOW", "S2_MSI_L2B_MAJA_WATER"])
+        self.assertIn("S2_MSI_L1C", ids("L1C"))
+        self.assertNotIn("S2_MSI_L2A", ids("L2B"))
+        self.assertNotIn("S2_MSI_L1C", ids("L2A"))
+        for level, collection in (
+            ("L1", "S2_MSI_L1C"),
+            ("L2", "S2_MSI_L2A"),
+            ("L2", "S2_MSI_L2B_MAJA_SNOW"),
+        ):
+            with self.subTest(level=level, collection=collection):
+                self.assertIn(collection, ids(level))
+
+    def test_guess_collection_processing_level_keeps_ranking(self):
+        """the Sentinel-2 collections stay the best guess for a platform and a level"""
+        for platform, level in (("S2A", "L2"), ("sentinel-2a", "L2A"), ("S2B", "L1")):
+            with self.subTest(platform=platform, level=level):
+                best = self.dag.guess_collection(
+                    platform=platform, processing_level=level
+                )[0]
+                self.assertTrue(best.id.startswith("S2_MSI_"), best.id)
 
     def test_guess_collection_identifier_spellings(self):
         """guess_collection must match short, hyphenless and lowercase spellings alike"""
@@ -3597,6 +3606,7 @@ class TestCoreSearch(TestCoreBase):
             ("platform", ("sentinel-2*", "S2*")),
             ("platform", ("sentinel-?a", "S?A")),
             ("platform", ("landsat-?", "L?")),
+            ("platform", ("landsat-8*", "L8*")),
             ("constellation", ("terra,aqua", "Terra+Aqua")),
         ):
             expected = [

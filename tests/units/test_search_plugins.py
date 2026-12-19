@@ -8590,7 +8590,7 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 "S2MSI1C",
             ),
             (
-                # the short spelling returned before keeps working
+                # the query mapping converts the short spelling too
                 "wekeo_main",
                 "S2_MSI_L2A",
                 {"processing:level": "L2"},

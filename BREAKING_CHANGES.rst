@@ -136,9 +136,10 @@ Search parameters are converted to the values expected by each provider, and
 :meth:`~eodag.api.core.EODataAccessGateway.guess_collection` ignores case, ``-`` and ``_`` for ``constellation`` and
 ``platform`` and still accepts short platform names such as ``S2A``, so existing searches keep working. Code comparing
 these properties with the previous values (e.g. ``product.properties["platform"] == "S2A"``) must be updated.
-``processing_level`` is matched exactly, so ``guess_collection(processing_level="L1")`` no longer returns the
-Sentinel-2 collections: use ``L1C``, ``L2A`` or ``L2B``. The Copernicus providers and ``dedl`` still accept ``L1``
-and ``L2`` in Sentinel-2 searches.
+A ``processing_level`` also matches its sub-levels, so ``guess_collection(processing_level="L2")`` still returns the
+Sentinel-2 L2A and L2B collections, while ``"L2A"`` only returns the L2A ones. The Copernicus providers and ``dedl`` still
+accept ``L1`` and ``L2`` in Sentinel-2 searches. ``wekeo_main`` searches only accept its own values, ``S2MSI1C`` and
+``S2MSI2A``, as before.
 
 On ``wekeo_main``, the ``constellation`` of Sentinel-3 EUMETSAT products is now ``sentinel-3`` instead of the satellite
 name (``Sentinel-3A``). Use ``platform`` to search for one satellite.
