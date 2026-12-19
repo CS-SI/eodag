@@ -1386,6 +1386,30 @@ class TestSearchPluginQueryStringSearch(BaseSearchPluginTest):
             ],
         )
 
+    @mock.patch("eodag.plugins.search.qssearch.HTTPAdapter.build_response")
+    @mock.patch("eodag.plugins.search.qssearch.urlopen")
+    def test_plugins_search_querystringsearch_request_dont_quote_preserves_auth_headers(
+        self, mock_urlopen, mock_build_response
+    ):
+        """QueryStringSearch._request with dont_quote must forward auth headers to urllib."""
+        self.sara_search_plugin.config.need_auth = True
+        self.sara_search_plugin.config.dont_quote = ["[", "]"]
+
+        def fake_auth(request):
+            request.headers["Authorization"] = "Bearer secret-token"
+            return request
+
+        prep = PreparedSearch(auth=fake_auth)
+        prep.url = "https://example.com/search?q=[a,b]"
+        mock_build_response.return_value = mock.Mock()
+
+        self.sara_search_plugin._request(prep)
+
+        mock_urlopen.assert_called_once()
+        urllib_req = mock_urlopen.call_args[0][0]
+        self.assertEqual(urllib_req.get_header("Authorization"), "Bearer secret-token")
+        self.assertIsNotNone(urllib_req.get_header("User-agent"))
+
 
 class TestSearchPluginPostJsonSearch(BaseSearchPluginTest):
     def setUp(self):
