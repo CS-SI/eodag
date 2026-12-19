@@ -1076,6 +1076,14 @@ class HTTPDownload(Download):
             except requests.exceptions.MissingSchema:
                 # location is not a valid url -> product is not available yet
                 raise NotAvailableError("Product is not available yet") from None
+            except requests.exceptions.Timeout as exc:
+                raise TimeOutError(
+                    exc, timeout=DEFAULT_STREAM_REQUESTS_TIMEOUT
+                ) from exc
+            except RequestException as e:
+                self._process_exception(e, product, ordered_message)
+                msg = f"download of {product.properties.get('id', 'unknown')} failed"
+                raise DownloadError(msg) from e
             try:
                 product._stream.raise_for_status()
             except requests.exceptions.Timeout as exc:
