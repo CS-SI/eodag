@@ -8385,6 +8385,34 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                     expected,
                 )
 
+    def test_wekeo_sentinel5p_keeps_the_l1b_sub_level(self):
+        """`L1B` is known for S5P_L1B_IR_ALL: reported as such, and sent unchanged"""
+        plugin = self.get_search_plugin("S5P_L1B_IR_ALL", "wekeo_main")
+        raw_result = {
+            "id": (
+                "S5P_OFFL_L1B_IR_UVN_20240101T000000_20240101T000000_"
+                "31000_03_020100_20240101T000000"
+            ),
+            "properties": {"metadata": {"processingLevel": "L1B"}},
+        }
+        with mock.patch.object(type(plugin), "_set_availability", create=True):
+            product = plugin.normalize_results(
+                [raw_result], collection="S5P_L1B_IR_ALL"
+            )[0]
+        self.assertEqual(product.properties["processing:level"], "L1B")
+
+        for level in ("L1B", "L1"):
+            with self.subTest(level=level):
+                query_params, _ = plugin.build_query_string(
+                    "S5P_L1B_IR_ALL", {"processing:level": level}
+                )
+                self.assertEqual(query_params["processingLevel"], "L1B")
+
+        self.assertEqual(
+            plugin.get_collection_def_params("S5P_L1B_IR_ALL")["processing:level"],
+            "L1B",
+        )
+
     def test_wekeo_sentinel3_eum_constellation_is_not_a_satellite(self):
         """`constellation` is sentinel-3 for both satellites, it must not be sent as `sat`"""
         plugin = self.get_search_plugin("S3_EFR", "wekeo_main")

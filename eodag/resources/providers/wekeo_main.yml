@@ -312,7 +312,7 @@ wekeo_main:
           - '{$.id#remove_extension}'
     S5P_L1B_IR_ALL:
       _collection: EO:ESA:DAT:SENTINEL-5P
-      processing:level: L1
+      processing:level: L1B
       metadata_mapping:
         id:
             - |
@@ -322,8 +322,8 @@ wekeo_main:
               }}
             - '{$.id#remove_extension}'
         processing:level:
-          - '{{"processingLevel": "{processing:level#replace_str("L1", "L1B")}"}}'
-          - '{$.properties.metadata.processingLevel#replace_str("L1B", "L1")}'
+          - '{{"processingLevel": "{processing:level#replace_str(r"^L1$", r"L1B")}"}}'
+          - '$.properties.metadata.processingLevel'
         instruments:
           - '{{"instrumentShortName": "{instruments#csv_list}"}}'
           - '{$.properties.metadata.instrumentShortName#split(,)}'

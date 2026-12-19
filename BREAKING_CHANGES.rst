@@ -143,6 +143,7 @@ accept ``L1`` and ``L2`` in Sentinel-2 searches. ``wekeo_main`` searches only ac
 
 On ``wekeo_main``, the ``constellation`` of Sentinel-3 EUMETSAT products is now ``sentinel-3`` instead of the satellite
 name (``Sentinel-3A``). Use ``platform`` to search for one satellite.
+Its Sentinel-5P level 1B products are now reported as ``L1B`` instead of ``L1``.
 
 v4.12.0
 +++++++
