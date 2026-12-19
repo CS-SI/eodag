@@ -275,6 +275,8 @@ class EODataAccessGateway:
             conf_update = dict_conf
         elif yaml_conf is not None:
             conf_update = yaml.safe_load(yaml_conf)
+            if conf_update is None:
+                return None
         else:
             return None
 
