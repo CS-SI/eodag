@@ -1515,7 +1515,7 @@ class QueryStringSearch(Search):
                 # send urllib req
                 if info_message:
                     logger.info(info_message.replace(url, req_prep.url))
-                urllib_req = Request(req_prep.url, headers=USER_AGENT)
+                urllib_req = Request(req_prep.url, headers=dict(req_prep.headers))
                 urllib_response = urlopen(urllib_req, timeout=timeout, context=ssl_ctx)
                 # build Response
                 adapter = HTTPAdapter()
