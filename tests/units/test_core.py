@@ -1966,6 +1966,15 @@ class TestCore(TestCoreBase):
         # run a 2nd time: check that it does not raise an error
         self.dag.update_providers_config(new_config)
 
+    def test_update_providers_config_empty_yaml(self):
+        """update_providers_config must ignore empty or comment-only YAML"""
+        providers_before = set(self.dag.available_providers())
+
+        self.dag.update_providers_config("")
+        self.dag.update_providers_config("# comment only\n")
+
+        self.assertEqual(set(self.dag.available_providers()), providers_before)
+
     @mock.patch(
         "eodag.utils.requests.requests.sessions.Session.get",
         autospec=True,
