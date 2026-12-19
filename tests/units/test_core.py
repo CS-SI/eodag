@@ -22,6 +22,7 @@ import glob
 import json
 import logging
 import os
+import re
 import shutil
 import tempfile
 import unittest
@@ -3553,6 +3554,37 @@ class TestCoreSearch(TestCoreBase):
                 if value := conf.get(key):
                     with self.subTest(collection=collection_id, key=key):
                         self.assertRegex(value, identifiers)
+
+    def test_collections_sentinel2_processing_levels(self):
+        """Sentinel-2 collections keep the processing sub-level of their identifier"""
+        path = res_files("eodag") / "resources" / "collections.yml"
+        with path.open(encoding="utf-8") as f:
+            collections = yaml.safe_load(f)
+        checked = 0
+        for collection_id, conf in collections.items():
+            if match := re.match(r"^S2_MSI_(L[0-9][A-C])", collection_id):
+                checked += 1
+                with self.subTest(collection=collection_id):
+                    self.assertEqual(conf.get("processing:level"), match.group(1))
+        self.assertGreaterEqual(checked, 8)
+
+    def test_guess_collection_processing_level_sub_levels(self):
+        """processing_level matches exactly: sub-levels are not matched by their parent"""
+        self.assertEqual(
+            [col.id for col in self.dag.guess_collection(processing_level="L2B")],
+            ["S2_MSI_L2B_MAJA_SNOW", "S2_MSI_L2B_MAJA_WATER"],
+        )
+        self.assertIn(
+            "S2_MSI_L1C",
+            [col.id for col in self.dag.guess_collection(processing_level="L1C")],
+        )
+        self.assertFalse(
+            [
+                col.id
+                for col in self.dag.guess_collection(processing_level="L1")
+                if col.id.startswith("S2_")
+            ]
+        )
 
     def test_guess_collection_identifier_spellings(self):
         """guess_collection must match short, hyphenless and lowercase spellings alike"""

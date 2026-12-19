@@ -743,7 +743,7 @@ S2_MSI_L1C:
     - licensor
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L1
+  processing:level: L1C
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L1", "L1C", "SAFE"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -769,7 +769,7 @@ S2_MSI_L1C_JP2:
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L1
+  processing:level: L1C
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L1C", "JP2"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -794,7 +794,7 @@ S2_MSI_L2A:
     - licensor
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2A
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "SAFE"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -815,7 +815,7 @@ S2_MSI_L2A_JP2:
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2A
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "JP2"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -831,7 +831,7 @@ S2_MSI_L2A_COG:
   providers: [{"url":"https://earth.esa.int","name":"European Space Agency (ESA)","roles":["producer","processor","licensor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2A
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "COG"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -848,7 +848,7 @@ S2_MSI_L2A_MAJA:
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2A
   keywords: ["MSI", "SENTINEL", "SENTINEL2", "S2", "S2A", "S2B", "S2C", "L2", "L2A", "MAJA"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -865,7 +865,7 @@ S2_MSI_L2B_MAJA_SNOW:
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2B
   keywords: ["MSI", "MAJA", "SENTINEL", "sentinel2", "S2", "S2A", "S2B", "S2C", "L2", "L2B", "SNOW"]
   eodag:sensor_type: OPTICAL
   license: other
@@ -880,7 +880,7 @@ S2_MSI_L2B_MAJA_WATER:
   providers: [{"url":"https://www.cnes.fr","name":"Centre National d'Etudes Spatiales (CNES)","roles":["processor"]}]
   constellation: sentinel-2
   platform: sentinel-2a,sentinel-2b,sentinel-2c
-  processing:level: L2
+  processing:level: L2B
   keywords: ["MSI", "MAJA", "SENTINEL", "sentinel2", "S2", "S2A", "S2B", "S2C", "L2", "L2B", "WATER"]
   eodag:sensor_type: OPTICAL
   license: other

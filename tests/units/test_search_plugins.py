@@ -8047,7 +8047,12 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 (
                     "S2_MSI_L1C",
                     ("SENTINEL-2", "B", "S2MSI1C"),
-                    ("sentinel-2", "sentinel-2b", "L1"),
+                    ("sentinel-2", "sentinel-2b", "L1C"),
+                ),
+                (
+                    "S2_MSI_L2A",
+                    ("SENTINEL-2", "B", "S2MSI2A"),
+                    ("sentinel-2", "sentinel-2b", "L2A"),
                 ),
                 (
                     "S3_EFR",
@@ -8133,6 +8138,14 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 (
                     {"processing:level": "L2"},
                     levels("L2", "LEVEL2", "2", "S2MSI2A"),
+                ),
+                (
+                    {"processing:level": "L1C"},
+                    levels("L1C", "L1C", "L1C", "S2MSI1C"),
+                ),
+                (
+                    {"processing:level": "L2A"},
+                    levels("L2A", "L2A", "L2A", "S2MSI2A"),
                 ),
                 (
                     {"processing:level": "L1B"},
@@ -8301,7 +8314,49 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                         "processing:level": "S2MSI2A",
                     }
                 ),
-                ("sentinel-2", "sentinel-2b", "L2"),
+                ("sentinel-2", "sentinel-2b", "L2A"),
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                stac(
+                    {
+                        "constellation": "SENTINEL-2",
+                        "platform": "S2A",
+                        "processing:level": "S2MSI1C",
+                    }
+                ),
+                ("sentinel-2", "sentinel-2a", "L1C"),
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L1C",
+                {
+                    "id": "S2A_MSIL1C_20240101T000000_N0510_R000_T31TCJ_20240101T000000.SAFE",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-2",
+                            "platformSerialIdentifier": "A",
+                            "processingLevel": "S2MSI1C",
+                        }
+                    },
+                },
+                ("sentinel-2", "sentinel-2a", "L1C"),
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L2A",
+                {
+                    "id": "S2B_MSIL2A_20240101T000000_N0510_R000_T31TCJ_20240101T000000.SAFE",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-2",
+                            "platformSerialIdentifier": "B",
+                            "processingLevel": "S2MSI2A",
+                        }
+                    },
+                },
+                ("sentinel-2", "sentinel-2b", "L2A"),
             ),
             (
                 "dedl",
@@ -8511,6 +8566,35 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 "S2_MSI_L2A",
                 {"processing:level": "L2"},
                 ("query", "processing:level", "eq"),
+                "S2MSI2A",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                {"processing:level": "L1C"},
+                ("query", "processing:level", "eq"),
+                "S2MSI1C",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                {"processing:level": "L2A"},
+                ("query", "processing:level", "eq"),
+                "S2MSI2A",
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L1C",
+                {"processing:level": "L1C"},
+                ("processingLevel",),
+                "S2MSI1C",
+            ),
+            (
+                # the short spelling returned before keeps working
+                "wekeo_main",
+                "S2_MSI_L2A",
+                {"processing:level": "L2"},
+                ("processingLevel",),
                 "S2MSI2A",
             ),
             (

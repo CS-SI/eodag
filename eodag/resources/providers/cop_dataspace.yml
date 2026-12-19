@@ -131,7 +131,7 @@ cop_dataspace:
         - '{$.Attributes.instrumentShortName#split( )}'
       processing:level:
         - null
-        - '{$.Attributes.processingLevel#replace_str(r"^(LEVEL|S2MSI)?([0-9])[AC]?$", r"L\2")}'
+        - '{$.Attributes.processingLevel#replace_str(r"^S2MSI([0-9][A-C])$", r"L\1")#replace_str(r"^(LEVEL)?([0-9])$", r"L\2")}'
       processing:datetime:
         - null
         - '$.Attributes.processingDate'
