@@ -549,7 +549,10 @@ class TestCoreCollectionsConfig(TestCase):
                 k.lower(): v
                 for k, v in mock_urlopen.call_args_list[0][0][0].headers.items()
             },
-            {k.lower(): v for k, v in USER_AGENT.items()},
+            {
+                **{k.lower(): v for k, v in USER_AGENT.items()},
+                "authorization": "Apikey my-api-key",
+            },
         )
 
         call_args, call_kwargs = mock_requests_get.call_args
