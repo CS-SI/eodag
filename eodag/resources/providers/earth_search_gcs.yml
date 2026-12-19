@@ -42,7 +42,7 @@ earth_search_gcs:
       _collection: sentinel-s2-l1c
       metadata_mapping:
         title: '$.properties."sentinel:product_id"'
-        platform: '$.id.`split(_, 0, -1)`'
+        platform: '{$.id.`split(_, 0, -1)`#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         mgrs:utm_zone: '$.properties."sentinel:utm_zone"'
         mgrs:latitude_band: '$.properties."sentinel:latitude_band"'
         mgrs:grid_square: '$.properties."sentinel:grid_square"'

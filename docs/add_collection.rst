@@ -19,8 +19,8 @@ example:
         China-Brazil Earth Resources Satellite, CBERS-4 AWFI camera Level-2 product. System corrected images, expect
         some translation error.
       instruments: ["AWFI"]
-      constellation: CBERS
-      platform: CBERS-4
+      constellation: cbers
+      platform: cbers-4
       processing:level: L2
       keywords: ["AWFI", "CBERS", "CBERS-4", "L2"]
       eodag:sensor_type: OPTICAL
@@ -37,7 +37,8 @@ The following lines need to be indented because they make a dictionary of
 configuration information for the collection we are defining. Each bit of
 information can usually be found on the provider's catalog. Note how the value
 used for the ``keywords`` entry brings together values from other entries such
-as ``instruments``, ``processing:level``, ``constellation``, etc.
+as ``instruments``, ``processing:level``, ``constellation``, etc. The values of ``constellation`` and
+``platform`` only contain lowercase characters, numbers, ``_`` and ``-`` (several values are separated by commas).
 
 Add collection to a provider
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -122,6 +122,30 @@ the download method's returned path for the output directory. New saved results
 preserve URLs and local paths in assets; v5 still converts the legacy
 ``eodag:download_link`` product property when importing old saved results.
 
+STAC identifiers for constellation, platform and processing level
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``constellation`` and ``platform`` properties of collections, and of the products returned by most providers, now follow the
+`STAC best practices <https://github.com/radiantearth/stac-best-practices/blob/main/best-practices-item.md#searchable-identifiers>`_:
+they only contain lowercase characters, numbers, ``_`` and ``-`` (e.g. ``sentinel-1`` and ``sentinel-1a`` instead of
+``SENTINEL1`` and ``S1A``). ``processing:level`` uses its short form (``L1`` instead of ``LEVEL1``), and keeps the
+sub-level when there is one: the Sentinel-2 collections and products are ``L1C``, ``L2A`` or ``L2B`` instead of ``L1``
+or ``L2``.
+
+Search parameters are converted to the values expected by each provider, and
+:meth:`~eodag.api.core.EODataAccessGateway.guess_collection` ignores case, ``-`` and ``_`` for ``constellation`` and
+``platform`` and still accepts short platform names such as ``S2A``, so most existing searches keep working. Code comparing
+these properties with the previous values (e.g. ``product.properties["platform"] == "S2A"``) must be updated.
+A ``processing_level`` also matches its sub-levels, so ``guess_collection(processing_level="L2")`` still returns the
+Sentinel-2 L2A and L2B collections, while ``"L2A"`` only returns the L2A ones. The Copernicus providers and ``dedl`` still
+accept ``L1`` and ``L2`` in Sentinel-2 searches. ``wekeo_main`` searches only accept its own values, ``S2MSI1C`` and
+``S2MSI2A``, as before.
+
+On ``wekeo_main``, the ``constellation`` of Sentinel-3 EUMETSAT products is now ``sentinel-3`` instead of the satellite
+name (``Sentinel-3A``). A search such as ``constellation="Sentinel-3A"`` no longer selects one satellite: use
+``platform="sentinel-3a"`` instead.
+Its Sentinel-5P level 1B products are now reported as ``L1B`` instead of ``L1``.
+
 v4.12.0
 +++++++
 

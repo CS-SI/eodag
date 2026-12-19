@@ -280,8 +280,8 @@ aws_eos:
         eo:cloud_cover: '{$.cloudCoverage#not_available}'
         # OpenSearch Parameters for Collection Search (Table 3)
         platform:
-          - '{{"search":{{"missionId":"{platform}" }} }}'
-          - '$.missionId'
+          - '{{"search":{{"missionId":"{platform#to_lower#replace_str(r"^sentinel-([1-6][a-z]?)$", r"s\1")#to_upper}" }} }}'
+          - '{$.missionId#to_lower#replace_str(r"^s([1-6][a-z]?)$", r"sentinel-\1")}'
         # INSPIRE obligated OpenSearch Parameters for Collection Search (Table 4)
         title:
           - '{{"search":{{"sceneID":"{title}" }} }}'

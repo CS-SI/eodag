@@ -8026,3 +8026,640 @@ class TestSearchPluginStacListAssets(BaseSearchPluginTest):
         with self.assertRaises(RequestError):
             product.register_downloader(downloader, mock.Mock())
         mock_update_assets_from_s3.assert_called_once()
+
+
+class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
+    """constellation, platform and processing:level follow STAC best practices in
+    results, and are converted back to each provider syntax in queries."""
+
+    ODATA_PROVIDERS = ("cop_dataspace", "cop_dataspace_s3", "creodias", "creodias_s3")
+
+    def test_odata_harmonized_properties(self):
+        """Copernicus results must expose best-practices identifiers"""
+        for provider in self.ODATA_PROVIDERS:
+            plugin = self.get_search_plugin("S1_SAR_GRD", provider)
+            for collection, native, expected in (
+                (
+                    "S1_SAR_GRD",
+                    ("SENTINEL-1", "A", "LEVEL1"),
+                    ("sentinel-1", "sentinel-1a", "L1"),
+                ),
+                (
+                    "S2_MSI_L1C",
+                    ("SENTINEL-2", "B", "S2MSI1C"),
+                    ("sentinel-2", "sentinel-2b", "L1C"),
+                ),
+                (
+                    "S2_MSI_L2A",
+                    ("SENTINEL-2", "B", "S2MSI2A"),
+                    ("sentinel-2", "sentinel-2b", "L2A"),
+                ),
+                (
+                    "S3_EFR",
+                    ("SENTINEL-3", "A", "1"),
+                    ("sentinel-3", "sentinel-3a", "L1"),
+                ),
+                (
+                    "S5P_L1B_RA_BD1",
+                    ("SENTINEL-5P", None, "L1B"),
+                    ("sentinel-5p", None, "L1B"),
+                ),
+            ):
+                names = (
+                    "platformShortName",
+                    "platformSerialIdentifier",
+                    "processingLevel",
+                )
+                raw_result = {
+                    "Id": "foo",
+                    "Name": "foo",
+                    "Attributes": [
+                        {"Name": name, "Value": value}
+                        for name, value in zip(names, native, strict=False)
+                        if value is not None
+                    ],
+                }
+                with self.subTest(provider=provider, collection=collection):
+                    properties = plugin.normalize_results(
+                        [raw_result], collection=collection
+                    )[0].properties
+                    self.assertEqual(
+                        tuple(
+                            properties.get(key)
+                            for key in (
+                                "constellation",
+                                "platform",
+                                "processing:level",
+                            )
+                        ),
+                        expected,
+                    )
+
+    def test_odata_harmonized_query(self):
+        """Copernicus queries must send the values as the provider spells them"""
+        attribute = (
+            "Attributes/OData.CSC.StringAttribute/any(att:att/Name eq '{}' and "
+            "att/OData.CSC.StringAttribute/Value eq '{}')"
+        )
+
+        def levels(*values):
+            clauses = " or ".join(
+                attribute.format("processingLevel", value) for value in values
+            )
+            return f"({clauses})"
+
+        for provider in self.ODATA_PROVIDERS:
+            plugin = self.get_search_plugin("S1_SAR_GRD", provider)
+            for params, expected in (
+                (
+                    {"constellation": "sentinel-5p"},
+                    attribute.format("platformShortName", "SENTINEL-5P"),
+                ),
+                (
+                    {"constellation": "SENTINEL1"},
+                    attribute.format("platformShortName", "SENTINEL-1"),
+                ),
+                (
+                    {"constellation": "Landsat-8"},
+                    attribute.format("platformShortName", "Landsat-8"),
+                ),
+                (
+                    {"platform": "sentinel-1a"},
+                    attribute.format("platformSerialIdentifier", "A"),
+                ),
+                (
+                    {"platform": "S1A"},
+                    attribute.format("platformSerialIdentifier", "A"),
+                ),
+                (
+                    {"processing:level": "L1"},
+                    levels("L1", "LEVEL1", "1", "S2MSI1C"),
+                ),
+                (
+                    {"processing:level": "L2"},
+                    levels("L2", "LEVEL2", "2", "S2MSI2A"),
+                ),
+                (
+                    {"processing:level": "L1C"},
+                    levels("L1C", "L1C", "L1C", "S2MSI1C"),
+                ),
+                (
+                    {"processing:level": "L2A"},
+                    levels("L2A", "L2A", "L2A", "S2MSI2A"),
+                ),
+                (
+                    {"processing:level": "L1B"},
+                    levels("L1B", "L1B", "L1B", "L1B"),
+                ),
+                (
+                    {"processing:level": "LEVEL1"},
+                    levels("LEVEL1", "LEVEL1", "LEVEL1", "LEVEL1"),
+                ),
+            ):
+                with self.subTest(provider=provider, params=params):
+                    query_params, _ = plugin.build_query_string("S1_SAR_GRD", params)
+                    self.assertIn(expected, str(query_params["$filter"]))
+
+    def test_other_providers_harmonized_properties(self):
+        """Results of the other providers must expose best-practices identifiers"""
+        s2_id = "S2B_MSIL1C_20240101T000000_N0510_R000_T31TCJ_20240101T000000"
+        stac = lambda props, **kw: {  # noqa: E731
+            "id": kw.get("id", "foo"),
+            "properties": props,
+            "geometry": None,
+            "assets": {},
+        }
+        for provider, collection, raw_result, expected in (
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "Sentinel-1",
+                        "platform": "sentinel-1a",
+                        "s1:processing_level": "1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                stac({"constellation": "Sentinel 2", "platform": "Sentinel-2A"}),
+                ("sentinel-2", "sentinel-2a", None),
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                stac(
+                    {"constellation": "sentinel-2", "platform": "sentinel-2c"}, id=s2_id
+                ),
+                ("sentinel-2", "sentinel-2c", None),
+            ),
+            (
+                "earth_search_gcs",
+                "S2_MSI_L1C",
+                stac({}, id=s2_id),
+                (None, "sentinel-2b", None),
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                stac({"platform": "S1A", "processing:level": "L1"}),
+                (None, "sentinel-1a", "L1"),
+            ),
+            (
+                "eumetsat_ds",
+                "S3_EFR",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [
+                            {"platform": {"platformShortName": "Sentinel-3A"}}
+                        ],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, "sentinel-3a", None),
+            ),
+            (
+                "eumetsat_ds",
+                "S3_EFR",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [{"platform": {}}],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, None, None),
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_UTH_CM_14712",
+                {
+                    "id": "foo",
+                    "properties": {
+                        "acquisitionInformation": [
+                            {"platform": {"platformShortName": "multi platform"}}
+                        ],
+                        "links": {"sip-entries": []},
+                    },
+                },
+                (None, "multi-platform", None),
+            ),
+            (
+                "wekeo_main",
+                "S1_SAR_GRD",
+                {
+                    "id": "S1A_IW_GRDH_1SDV_20240101T000000_20240101T000025_051234_0630C8_ABCD",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-1",
+                            "platformSerialIdentifier": "A",
+                        }
+                    },
+                },
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "aws_eos",
+                "S1_SAR_GRD",
+                {"sceneID": "foo", "missionId": "S1C"},
+                (None, "sentinel-1c", None),
+            ),
+            (
+                "wekeo_main",
+                "S3_EFR",
+                {
+                    "id": (
+                        "S3A_OL_1_EFR____20240101T000000_20240101T000300_20240101T120000_"
+                        "0179_107_001_2160_PS1_O_NR_004"
+                    )
+                },
+                ("sentinel-3", "sentinel-3a", None),
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "SENTINEL-1",
+                        "platform": "S1C",
+                        "processing:level": "LEVEL1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1c", "L1"),
+            ),
+            (
+                # same collection, other backend of DEDL, already in lowercase
+                "dedl",
+                "S1_SAR_GRD",
+                stac(
+                    {
+                        "constellation": "SENTINEL-1",
+                        "platform": "sentinel-1a",
+                        "processing:level": "L1",
+                    }
+                ),
+                ("sentinel-1", "sentinel-1a", "L1"),
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                stac(
+                    {
+                        "constellation": "SENTINEL-2",
+                        "platform": "S2B",
+                        "processing:level": "S2MSI2A",
+                    }
+                ),
+                ("sentinel-2", "sentinel-2b", "L2A"),
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                stac(
+                    {
+                        "constellation": "SENTINEL-2",
+                        "platform": "S2A",
+                        "processing:level": "S2MSI1C",
+                    }
+                ),
+                ("sentinel-2", "sentinel-2a", "L1C"),
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L1C",
+                {
+                    "id": "S2A_MSIL1C_20240101T000000_N0510_R000_T31TCJ_20240101T000000.SAFE",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-2",
+                            "platformSerialIdentifier": "A",
+                            "processingLevel": "S2MSI1C",
+                        }
+                    },
+                },
+                ("sentinel-2", "sentinel-2a", "L1C"),
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L2A",
+                {
+                    "id": "S2B_MSIL2A_20240101T000000_N0510_R000_T31TCJ_20240101T000000.SAFE",
+                    "properties": {
+                        "metadata": {
+                            "platformShortName": "SENTINEL-2",
+                            "platformSerialIdentifier": "B",
+                            "processingLevel": "S2MSI2A",
+                        }
+                    },
+                },
+                ("sentinel-2", "sentinel-2b", "L2A"),
+            ),
+            (
+                "dedl",
+                "S3_EFR",
+                stac({"platform": "Sentinel-3A"}),
+                (None, "sentinel-3a", None),
+            ),
+            (
+                "dedl",
+                "S5P_L1B_IR_ALL",
+                stac({"constellation": "SENTINEL-5P", "processing:level": "L1B"}),
+                ("sentinel-5p", None, "L1B"),
+            ),
+        ):
+            with self.subTest(provider=provider, collection=collection):
+                plugin = self.get_search_plugin(collection, provider)
+                with mock.patch.object(type(plugin), "_set_availability", create=True):
+                    properties = plugin.normalize_results(
+                        [raw_result], collection=collection
+                    )[0].properties
+                self.assertEqual(
+                    tuple(
+                        properties.get(key)
+                        for key in ("constellation", "platform", "processing:level")
+                    ),
+                    expected,
+                )
+
+    def test_wekeo_sentinel5p_keeps_the_l1b_sub_level(self):
+        """`L1B` is known for S5P_L1B_IR_ALL: reported as such, and sent unchanged"""
+        plugin = self.get_search_plugin("S5P_L1B_IR_ALL", "wekeo_main")
+        raw_result = {
+            "id": (
+                "S5P_OFFL_L1B_IR_UVN_20240101T000000_20240101T000000_"
+                "31000_03_020100_20240101T000000"
+            ),
+            "properties": {"metadata": {"processingLevel": "L1B"}},
+        }
+        with mock.patch.object(type(plugin), "_set_availability", create=True):
+            product = plugin.normalize_results(
+                [raw_result], collection="S5P_L1B_IR_ALL"
+            )[0]
+        self.assertEqual(product.properties["processing:level"], "L1B")
+
+        for level in ("L1B", "L1"):
+            with self.subTest(level=level):
+                query_params, _ = plugin.build_query_string(
+                    "S5P_L1B_IR_ALL", {"processing:level": level}
+                )
+                self.assertEqual(query_params["processingLevel"], "L1B")
+
+        self.assertEqual(
+            plugin.get_collection_def_params("S5P_L1B_IR_ALL")["processing:level"],
+            "L1B",
+        )
+
+    def test_wekeo_sentinel3_eum_constellation_is_not_a_satellite(self):
+        """`constellation` is sentinel-3 for both satellites, it must not be sent as `sat`"""
+        plugin = self.get_search_plugin("S3_EFR", "wekeo_main")
+        query_params, _ = plugin.build_query_string(
+            "S3_EFR", {"constellation": "sentinel-3"}
+        )
+        self.assertNotIn("sat", query_params)
+
+    def test_other_providers_harmonized_query(self):
+        """Queries to the other providers must use the values they store"""
+        for provider, collection, params, path, expected in (
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"constellation": "sentinel-1"},
+                ("query", "constellation", "eq"),
+                "Sentinel-1",
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"constellation": "sentinel-2"},
+                ("query", "constellation", "eq"),
+                "Sentinel 2",
+            ),
+            (
+                # older items are stored in uppercase, newer ones in lowercase
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "in"),
+                ["sentinel-1a", "SENTINEL-1A"],
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"platform": "sentinel-2b"},
+                ("query", "platform", "in"),
+                ["sentinel-2b", "Sentinel-2B"],
+            ),
+            (
+                "planetary_computer",
+                "S2_MSI_L2A",
+                {"platform": "S2B"},
+                ("query", "platform", "in"),
+                ["sentinel-2b", "Sentinel-2B"],
+            ),
+            (
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"processing:level": "L1"},
+                ("query", "s1:processing_level", "eq"),
+                "1",
+            ),
+            (
+                # the spelling used by some providers, e.g. dedl
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"processing:level": "LEVEL1"},
+                ("query", "s1:processing_level", "eq"),
+                "1",
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                {"platform": "S2B"},
+                ("query", "platform", "eq"),
+                "sentinel-2b",
+            ),
+            (
+                "earth_search",
+                "S2_MSI_L1C",
+                {"constellation": "SENTINEL2"},
+                ("query", "constellation", "eq"),
+                "sentinel-2",
+            ),
+            (
+                "earth_search",
+                "LANDSAT_C2L2",
+                {"platform": "L8"},
+                ("query", "platform", "eq"),
+                "landsat-8",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"constellation": "SENTINEL1"},
+                ("query", "constellation", "eq"),
+                "SENTINEL-1",
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "geodes",
+                "S1_SAR_GRD",
+                {"platform": "S1A"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "eumetsat_ds",
+                "METOP_AVHRDUAL0100",
+                {"platform": "metop-b"},
+                ("sat",),
+                "Metop-B",
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_AVHGAC1C0100",
+                {"platform": "noaa-18"},
+                ("sat",),
+                "NOAA-18",
+            ),
+            (
+                "eumetsat_ds",
+                "MULT_UTH_CM_14712",
+                {"platform": "multi-platform"},
+                ("sat",),
+                "multi platform",
+            ),
+            (
+                "aws_eos",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1c"},
+                ("search", "missionId"),
+                "S1C",
+            ),
+            (
+                # the satellite name is sent as `sat`, and it is case sensitive
+                "wekeo_main",
+                "S3_EFR",
+                {"platform": "sentinel-3a"},
+                ("sat",),
+                "Sentinel-3A",
+            ),
+            (
+                # the short spelling returned before keeps working
+                "wekeo_main",
+                "S3_EFR",
+                {"platform": "S3A"},
+                ("sat",),
+                "Sentinel-3A",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"constellation": "sentinel-1"},
+                ("query", "constellation", "eq"),
+                "SENTINEL-1",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"platform": "sentinel-1a"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                # values already in the provider syntax are kept as they are
+                "dedl",
+                "S1_SAR_GRD",
+                {"platform": "S1A"},
+                ("query", "platform", "eq"),
+                "S1A",
+            ),
+            (
+                "dedl",
+                "S1_SAR_GRD",
+                {"processing:level": "L1"},
+                ("query", "processing:level", "eq"),
+                "LEVEL1",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                {"processing:level": "L1"},
+                ("query", "processing:level", "eq"),
+                "S2MSI1C",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                {"processing:level": "L2"},
+                ("query", "processing:level", "eq"),
+                "S2MSI2A",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L1C",
+                {"processing:level": "L1C"},
+                ("query", "processing:level", "eq"),
+                "S2MSI1C",
+            ),
+            (
+                "dedl",
+                "S2_MSI_L2A",
+                {"processing:level": "L2A"},
+                ("query", "processing:level", "eq"),
+                "S2MSI2A",
+            ),
+            (
+                "wekeo_main",
+                "S2_MSI_L1C",
+                {"processing:level": "L1C"},
+                ("processingLevel",),
+                "S2MSI1C",
+            ),
+            (
+                # the query mapping converts the short spelling too
+                "wekeo_main",
+                "S2_MSI_L2A",
+                {"processing:level": "L2"},
+                ("processingLevel",),
+                "S2MSI2A",
+            ),
+            (
+                # EUMETSAT datasets of DEDL store the full name, other ones S3A
+                "dedl",
+                "S3_EFR",
+                {"platform": "sentinel-3a"},
+                ("query", "platform", "eq"),
+                "Sentinel-3A",
+            ),
+            (
+                "dedl",
+                "S3_OLCI_L2LFR",
+                {"platform": "sentinel-3a"},
+                ("query", "platform", "eq"),
+                "S3A",
+            ),
+            (
+                "dedl",
+                "S5P_L2_IR_ALL",
+                {"processing:level": "L2"},
+                ("query", "processing:level", "eq"),
+                "L2",
+            ),
+        ):
+            with self.subTest(provider=provider, collection=collection, params=params):
+                plugin = self.get_search_plugin(collection, provider)
+                query_params, _ = plugin.build_query_string(collection, dict(params))
+                actual = query_params
+                for key in path:
+                    actual = actual[key]
+                self.assertEqual(actual, expected)

@@ -97,6 +97,11 @@ class TestEOProductDriverSentinel2Driver(EODagTestCase):
                 "match": True,
             },
             {
+                "label": "Test match driver sentinel 2 by harmonized property platform",
+                "product": make_product(properties={"platform": "sentinel-2a"}),
+                "match": True,
+            },
+            {
                 "label": "Test mismatch driver sentinel 2 by property platform",
                 "product": make_product(properties={"platform": "S3X"}),
                 "match": False,

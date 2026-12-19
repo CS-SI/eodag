@@ -133,7 +133,7 @@ class Sentinel2Driver(DatasetDriver):
             platform = product.properties.get("platform", None)
             if isinstance(platform, str):
                 platform = re.sub(r"([^a-z0-9]+)", "", platform.lower())
-                if re.match("s2[a-z]", platform):
+                if re.match("(s|sentinel)2[a-z]", platform):
                     return True
 
         return False
