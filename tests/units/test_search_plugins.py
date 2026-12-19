@@ -8468,6 +8468,14 @@ class TestSearchPluginHarmonizedProperties(BaseSearchPluginTest):
                 "1",
             ),
             (
+                # the spelling used by some providers, e.g. dedl
+                "planetary_computer",
+                "S1_SAR_GRD",
+                {"processing:level": "LEVEL1"},
+                ("query", "s1:processing_level", "eq"),
+                "1",
+            ),
+            (
                 "earth_search",
                 "S2_MSI_L1C",
                 {"platform": "S2B"},

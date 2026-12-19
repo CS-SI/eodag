@@ -53,7 +53,7 @@ planetary_computer:
           - '{{"query":{{"platform":{{"in":["{platform#to_lower#replace_str(r"^s1", r"sentinel-1")}","{platform#to_upper#replace_str(r"^(S|SENTINEL-)1", r"SENTINEL-1")}"]}}}}}}'
           - '{$.properties.platform#to_lower}'
         processing:level:
-          - '{{"query":{{"s1:processing_level":{{"eq":"{processing:level#replace_str(r"^L", r"")}"}}}}}}'
+          - '{{"query":{{"s1:processing_level":{{"eq":"{processing:level#replace_str(r"^(LEVEL|L)([0-9])$", r"\2")}"}}}}}}'
           - '{$.properties."s1:processing_level"#replace_str(r"^(.+)$",r"L\1")}'
     S2_MSI_L2A:
       _collection: sentinel-2-l2a
