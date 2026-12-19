@@ -135,7 +135,11 @@ class FilterOverlap(Crunch):
                     continue
 
                 ipos = (intersection.area / search_geom.area) * 100
-                ipop = (intersection.area / product_geometry.area) * 100
+                ipop = (
+                    (intersection.area / product_geometry.area) * 100
+                    if product_geometry.area > 0.0
+                    else 0.0
+                )
                 logger.debug(
                     "Intersection of product extent and search extent covers %f percent of the search extent area",
                     ipos,
