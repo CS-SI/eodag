@@ -134,11 +134,13 @@ class HTTPDownload(Download):
           default: ``False``
         * :attr:`~eodag.config.PluginConfig.timeout` (``int``): time to wait until request timeout in seconds;
           default: ``5``
-        * :attr:`~eodag.config.PluginConfig.retry_total` (``int``): number of retries for HTTP 429 responses;
-          default: ``3``
+        * :attr:`~eodag.config.PluginConfig.retry_total` (``int``): number of retries for HTTP 429 responses
+          or responses matching :attr:`~eodag.config.PluginConfig.retry_error_messages`; default: ``3``
         * :attr:`~eodag.config.PluginConfig.retry_backoff_factor` (``int``): factor for exponential fallback delays
           after the initial ``0.5`` second wait; default: ``2``. A valid ``Retry-After`` response header takes
           precedence; fallback delays are capped by urllib3.
+        * :attr:`~eodag.config.PluginConfig.retry_error_messages` (``str | list[str]``): error message substring(s)
+          (case-insensitive) in HTTP error responses (``reason`` or body) that should trigger a retry
         * :attr:`~eodag.config.PluginConfig.ssl_verify` (``bool``): if the ssl certificates should be verified in
           requests; default: ``True``
         * :attr:`~eodag.config.PluginConfig.no_auth_download` (``bool``): if the download should be done without
@@ -1083,7 +1085,7 @@ class HTTPDownload(Download):
                     exc, timeout=DEFAULT_STREAM_REQUESTS_TIMEOUT
                 ) from exc
             except RequestException as e:
-                if e.response is not None and e.response.status_code == 429:
+                if e.response is not None and self._should_retry_response(e.response):
                     if attempt + 1 == retry_tries:
                         self._process_exception(e, product, ordered_message)
                         msg = f"download of product {product.properties.get('id', 'unknown')} failed"
@@ -1157,14 +1159,34 @@ class HTTPDownload(Download):
         backoff = 0.5 if attempt == 0 else retry_backoff_factor * 2**attempt
         return min(backoff, retry_backoff_max)
 
+    def _should_retry_response(self, response: Response) -> bool:
+        """Check whether an HTTP download response should be retried."""
+        if response.status_code == 429:
+            return True
+        if response.status_code < 400:
+            return False
+        retry_error_messages = getattr(self.config, "retry_error_messages", None)
+        if not retry_error_messages:
+            return False
+        messages = (
+            [retry_error_messages]
+            if isinstance(retry_error_messages, str)
+            else list(retry_error_messages)
+        )
+        reason = (response.reason or "").lower()
+        text = (response.text or "").lower()
+        return any(
+            msg.lower() in reason or msg.lower() in text for msg in messages if msg
+        )
+
     def _get_asset_response(self, asset_href: str, **kwargs: Any) -> Response:
-        """Stream an asset with a GET request, retrying HTTP 429 responses."""
-        # HTTP 429 can indicate rate limiting or a temporary session cap;
-        # retry before quota handling.
+        """Stream an asset with a GET request, retrying HTTP 429 and configured error responses."""
+        # HTTP 429 or configured quota error messages can indicate rate limiting
+        # or a temporary session cap; retry before quota handling.
         retry_tries = getattr(self.config, "retry_total", REQ_RETRY_TOTAL) + 1
         for attempt in range(retry_tries):
             response = requests.get(asset_href, stream=True, **kwargs)
-            if response.status_code != 429 or attempt + 1 == retry_tries:
+            if not self._should_retry_response(response) or attempt + 1 == retry_tries:
                 break
             response.close()
             sleep(self._get_429_retry_delay(response, attempt))

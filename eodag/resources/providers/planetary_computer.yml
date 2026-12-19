@@ -46,6 +46,8 @@ planetary_computer:
     type: HTTPDownload
     auth_error_code: 403
     ssl_verify: true
+    retry_error_messages:
+      - "Operations per second is over the account limit"
   auth:
     type: SASAuth
     matching_url: https://[-\w\.]+.blob.core.windows.net
