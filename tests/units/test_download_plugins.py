@@ -1307,6 +1307,7 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         plugin.config.retry_error_messages = [
             "Operations per second is over the account limit"
         ]
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
         self.product.location = self.product.remote_location = "http://somewhere"
         self.product.properties["id"] = "someproduct"
         self.product.assets.clear()
@@ -1341,6 +1342,7 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         plugin.config.retry_error_messages = (
             "operations per second is over the account limit"
         )
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
         self.product.location = self.product.remote_location = (
             "http://somewhere/direct.bin"
         )
@@ -1394,6 +1396,7 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         plugin.config.retry_error_messages = [
             "Operations per second is over the account limit"
         ]
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
         self.product.location = self.product.remote_location = (
             "http://somewhere/direct.bin"
         )

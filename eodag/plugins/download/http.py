@@ -1163,10 +1163,8 @@ class HTTPDownload(Download):
         """Check whether an HTTP download response should be retried."""
         if response.status_code == 429:
             return True
-        if response.status_code < 400:
-            return False
         retry_error_messages = getattr(self.config, "retry_error_messages", None)
-        if not retry_error_messages:
+        if not retry_error_messages or response.status_code < 400:
             return False
         messages = (
             [retry_error_messages]
