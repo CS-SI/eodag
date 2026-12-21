@@ -8,6 +8,7 @@ import textwrap
 import threading
 import unittest
 from unittest.mock import Mock
+from weakref import WeakSet
 
 from eodag.utils import StreamResponse, StreamResponseContent
 
@@ -159,7 +160,7 @@ class StreamResponseSignalHandlersTest(unittest.TestCase):
         self._handlers = StreamResponseContent._StreamResponseContent__signal_handlers
         self._instances = StreamResponseContent._StreamResponseContent__instances
         StreamResponseContent._StreamResponseContent__signal_handlers = {}
-        StreamResponseContent._StreamResponseContent__instances = []
+        StreamResponseContent._StreamResponseContent__instances = WeakSet()
 
     def tearDown(self):
         signal.signal(signal.SIGINT, self._sigint)

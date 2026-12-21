@@ -24,6 +24,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, ClassVar, Iterable, Iterator, Mapping
+from weakref import WeakSet
 
 if TYPE_CHECKING:
     from types import FrameType
@@ -45,7 +46,7 @@ class StreamResponseContent(Iterable[bytes]):
     """
 
     __signal_handlers: ClassVar[dict[int, Callable[[int, FrameType | None], None]]] = {}
-    __instances: list["StreamResponseContent"] = []
+    __instances: WeakSet[StreamResponseContent] = WeakSet()
 
     @staticmethod
     def install_signal_handlers() -> bool:
@@ -83,10 +84,7 @@ class StreamResponseContent(Iterable[bytes]):
         sig: int,
         frame: FrameType | None,
     ) -> None:
-        streams, StreamResponseContent.__instances = (
-            StreamResponseContent.__instances,
-            [],
-        )
+        streams = tuple(StreamResponseContent.__instances)
         try:
             for stream in streams:
                 stream.interrupt()
@@ -101,7 +99,7 @@ class StreamResponseContent(Iterable[bytes]):
     def __init__(self, content: Iterable[bytes] | bytes):
         self.buffer: bytes = b""
         self.interrupted: bool = False
-        StreamResponseContent.__instances.append(self)
+        StreamResponseContent.__instances.add(self)
         if isinstance(content, bytes):
             content = [content]
         self.iterator: Iterator[bytes] = iter(content)
