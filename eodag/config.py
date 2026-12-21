@@ -595,6 +595,9 @@ class PluginConfig(yaml.YAMLObject):
     #: :class:`~eodag.plugins.base.PluginTopic` :class:`urllib3.util.Retry` ``status_forcelist`` parameter,
     #: list of integer HTTP status codes that we should force a retry on
     retry_status_forcelist: list[int]
+    #: :class:`~eodag.plugins.base.PluginTopic` Error message substring(s) in HTTP error responses
+    #: (reason or body) that should trigger a retry
+    retry_error_messages: str | list[str]
 
     # search & api -----------------------------------------------------------------------------------------------------
     # copied from ProviderConfig in PluginManager.get_search_plugins()

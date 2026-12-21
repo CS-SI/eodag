@@ -1299,6 +1299,133 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         with open(os.path.join(path, "something"), "rb") as fh:
             self.assertEqual(fh.read(), b"some content")
 
+    @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
+    @responses.activate
+    def test_plugins_download_http_assets_retries_error_messages(self, mock_asset_size):
+        """HTTPDownload.download() must retry an asset download on matching retry_error_messages."""
+        plugin = self.get_download_plugin(self.product)
+        plugin.config.retry_error_messages = [
+            "Operations per second is over the account limit"
+        ]
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.properties["id"] = "someproduct"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": "http://somewhere/something"}})
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            status=503,
+            body="Operations per second is over the account limit.",
+        )
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            body=b"some content",
+            status=200,
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            path = plugin.download(self.product, output_dir=self.output_dir)
+
+        self.assertEqual(len(responses.calls), 2)
+        sleep_mock.assert_called_once_with(0.5)
+        with open(os.path.join(path, "something"), "rb") as fh:
+            self.assertEqual(fh.read(), b"some content")
+
+    @responses.activate
+    def test_plugins_download_http_direct_retries_error_messages_in_reason_and_body(
+        self,
+    ):
+        """HTTPDownload.download() must retry direct download on retry_error_messages in reason or body."""
+        plugin = self.get_download_plugin(self.product)
+        plugin.config.retry_error_messages = (
+            "operations per second is over the account limit"
+        )
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
+        self.product.location = self.product.remote_location = (
+            "http://somewhere/direct.bin"
+        )
+        self.product.properties["id"] = "someproduct"
+        self.product.assets.clear()
+
+        # First attempt: 503 with matching message in body (case-insensitive)
+        responses.add(
+            responses.GET,
+            "http://somewhere/direct.bin",
+            status=503,
+            body="Operations per second is over the account limit.",
+        )
+        # Second attempt: 503 with matching message in reason
+        from requests import Response
+
+        reason_resp = Response()
+        reason_resp.status_code = 503
+        reason_resp.reason = "Operations per second is over the account limit."
+        reason_resp.url = "http://somewhere/direct.bin"
+        reason_resp._content = b""
+
+        responses.add(
+            responses.GET,
+            "http://somewhere/direct.bin",
+            status=200,
+            body=b"direct content",
+        )
+
+        # Test reason matching via _should_retry_response directly and end-to-end body retry
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            chunks = list(plugin._raw_stream_download(self.product))
+
+        self.assertEqual(len(responses.calls), 2)
+        sleep_mock.assert_called_once_with(0.5)
+        self.assertEqual(b"".join(chunks), b"direct content")
+
+        self.assertTrue(plugin._should_retry_response(reason_resp))
+
+        # 200 OK response must not consume/read .text
+        stream_ok = mock.MagicMock(spec=Response)
+        stream_ok.status_code = 200
+        self.assertFalse(plugin._should_retry_response(stream_ok))
+        # Verify .text was never accessed on 200 OK
+        self.assertNotIn("text", [c[0] for c in stream_ok.mock_calls])
+
+    @responses.activate
+    def test_plugins_download_http_no_retry_on_unmatched_503(self):
+        """HTTPDownload.download() must not retry a 503 whose message does not match retry_error_messages."""
+        plugin = self.get_download_plugin(self.product)
+        plugin.config.retry_error_messages = [
+            "Operations per second is over the account limit"
+        ]
+        self.addCleanup(delattr, plugin.config, "retry_error_messages")
+        self.product.location = self.product.remote_location = (
+            "http://somewhere/direct.bin"
+        )
+        self.product.properties["id"] = "someproduct"
+        self.product.assets.clear()
+        responses.add(
+            responses.GET,
+            "http://somewhere/direct.bin",
+            status=503,
+            body="Service temporarily unavailable",
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            with self.assertRaises(DownloadError):
+                plugin.download(self.product, output_dir=self.output_dir)
+
+        self.assertEqual(len(responses.calls), 1)
+        sleep_mock.assert_not_called()
+
+    def test_planetary_computer_retry_error_messages_config(self):
+        """planetary_computer download config must configure retry_error_messages for quota errors."""
+        from eodag.config import load_provider_configs
+
+        pc_conf = load_provider_configs()["planetary_computer"].download
+        self.assertIn(
+            "Operations per second is over the account limit",
+            getattr(pc_conf, "retry_error_messages", []),
+        )
+
     def test_plugins_download_http_stream_dict_misconfigured(self):
         """HTTPDownload.stream_download() must raise an error if misconfigured."""
         plugin = self.get_download_plugin(self.product)
