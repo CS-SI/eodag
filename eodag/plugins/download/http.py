@@ -1127,7 +1127,15 @@ class HTTPDownload(Download):
         product.size = stream_size
 
         product.filename = filename
-        return product._stream.iter_content(chunk_size=64 * 1024)
+        response = product._stream
+
+        def iter_chunks() -> Iterator[bytes]:
+            try:
+                yield from response.iter_content(chunk_size=64 * 1024)
+            finally:
+                response.close()
+
+        return iter_chunks()
 
     def _get_429_retry_delay(self, response: Response, attempt: int) -> float:
         """Get the delay to wait before retrying a request that got an HTTP 429."""
