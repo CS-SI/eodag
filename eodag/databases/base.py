@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import shapely
 
@@ -31,6 +31,9 @@ if TYPE_CHECKING:
 
     from eodag.api.collection import CollectionsDict
     from eodag.config import ProviderConfig
+
+
+_WhereResult = TypeVar("_WhereResult", str, tuple[str, list[Any]])
 
 
 # ---------------------------------------------------------------------------
@@ -167,17 +170,18 @@ def stac_sortby_to_order_by(sortby: list[dict[str, str]]) -> list[str]:
 
 
 def stac_search_to_where(
-    cql2_json_to_sql: Callable[[dict[str, Any]], str],
+    cql2_json_to_sql: Callable[[dict[str, Any]], _WhereResult],
     geometry: str | dict[str, float] | BaseGeometry | None = None,
     datetime: str | None = None,
     ids: list[str] | None = None,
     federation_backends: list[str] | None = None,
     cql2_json: dict[str, Any] | None = None,
-) -> str:
+) -> str | _WhereResult:
     """Build the WHERE clause for a collections search query.
 
     The actual SQL syntax is delegated to ``cql2_json_to_sql`` so the same logic
-    can serve any backend.
+    can serve any backend. Parameterized translators may return ``(sql, params)``;
+    translators returning plain SQL strings remain supported.
     """
     cql2_conditions: list[dict[str, Any]] = []
 

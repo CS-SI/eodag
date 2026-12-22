@@ -98,6 +98,76 @@ jobs:
         name: unit-test-results-min-deps-python3.10-ubuntu-latest
         path: test-reports/min-deps/
 
+  sqlite-compat:
+    name: Tests different sqlite versions
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        sqlite:
+          - year: "2023"
+            source_id: "3440000"
+            expected: "3.44.0"
+          - year: "2024"
+            source_id: "3450000"
+            expected: "3.45.0"
+          - year: "2026"
+            source_id: "3550000"
+            expected: "3.55.0"
+    steps:
+    # Keep your checkout and setup-uv steps
+    - name: Checkout the repo
+      uses: actions/checkout@v4
+      with:
+        # Get history and tags for SCM versioning to work
+        fetch-depth: 0
+    - name: Install the latest version of uv with cache enabled
+      uses: astral-sh/setup-uv@v9.0.0
+      with:
+        version: "latest"
+        enable-cache: true
+        cache-dependency-glob: |
+          pyproject.toml
+          tox.ini
+        cache-suffix: tests-sqlite-${{ matrix.sqlite.expected }}
+    - name: Build SQLite ${{ matrix.sqlite.expected }}
+      run: |
+        curl -fsSLo sqlite.tar.gz \
+          "https://www.sqlite.org/${{ matrix.sqlite.year }}/sqlite-autoconf-${{ matrix.sqlite.source_id }}.tar.gz"
+        mkdir sqlite-src
+        tar -xzf sqlite.tar.gz --strip-components=1 -C sqlite-src
+        cd sqlite-src
+        CFLAGS="-DSQLITE_ENABLE_RTREE -DSQLITE_ENABLE_FTS5" ./configure --prefix="$RUNNER_TEMP/sqlite"
+        make -j2
+        make install
+        echo "LD_LIBRARY_PATH=$RUNNER_TEMP/sqlite/lib" >> "$GITHUB_ENV"
+    - name: Verify SQLite used by Python
+      run: |
+        uv run --python-preference system --python 3.12 --no-project python - <<'PY'
+        import sqlite3
+
+        print(sqlite3.sqlite_version, flush=True)
+        assert sqlite3.sqlite_version == "${{ matrix.sqlite.expected }}"
+        sqlite3.connect(":memory:").execute(
+            "CREATE VIRTUAL TABLE rtree_check USING rtree(id, min_x, max_x)"
+        )
+        sqlite3.connect(":memory:").execute(
+            "CREATE VIRTUAL TABLE fts5_check USING fts5(content)"
+        )
+        PY
+    - name: Run tests
+      env:
+        UV_PYTHON_PREFERENCE: system
+        PYTEST_REPORT_ARGS: --junitxml=test-reports/sqlite-versions/junit-report.xml
+      run: |
+        mkdir -p test-reports/sqlite-versions
+        uvx --python-preference system --python 3.12 --with tox-uv tox -e py312
+    - name: Upload Sqlite Versions Unit Test Results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: unit-test-results-python312-sqlite-${{ matrix.sqlite.expected }}
+        path: test-reports/sqlite-versions/
+
   publish-test-results:
     name: "Publish Unit Tests Results"
     needs: [tests, min-deps]

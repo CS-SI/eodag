@@ -440,9 +440,10 @@ class SQLiteDatabase(Database):
         where_clauses: list[str] = ["enabled = 0"]
         params: dict[str, Any] = {}
         if names:
-            placeholders = ",".join(f":{name}" for name in names)
+            name_params = {f"fb_name_{index}": name for index, name in enumerate(names)}
+            placeholders = ", ".join(f":{param_name}" for param_name in name_params)
+            params.update(name_params)
             where_clauses.append(f"name IN ({placeholders})")
-            params = {name: name for name in names}
 
         with self._con:
             sql = f"SELECT name FROM federation_backends WHERE {' AND '.join(where_clauses)}"
@@ -497,7 +498,7 @@ class SQLiteDatabase(Database):
         if cql2_text:
             cql2_json = cql2.parse_text(cql2_text).to_json()
 
-        where = stac_search_to_where(
+        where_result = stac_search_to_where(
             cql2_json_to_sql,
             geometry,
             datetime,
@@ -505,6 +506,10 @@ class SQLiteDatabase(Database):
             federation_backends,
             cql2_json,
         )
+        if isinstance(where_result, tuple):
+            where, where_params = where_result
+        else:
+            where, where_params = where_result, []
 
         from_clause = "FROM collections c"
         where_parts = (
@@ -516,7 +521,7 @@ class SQLiteDatabase(Database):
             if with_fbs_only
             else [where]
         )
-        params: list[Any] = []
+        params: list[Any] = list(where_params)
         order_terms: list[str] = []
         select_score = ""
 
@@ -600,10 +605,10 @@ class SQLiteDatabase(Database):
             )
 
         if names:
-            placeholders = ",".join(f":{name}" for name in names)
+            name_params = {f"fb_name_{index}": name for index, name in enumerate(names)}
+            placeholders = ", ".join(f":{param_name}" for param_name in name_params)
+            params.update(name_params)
             where_clauses.append(f"fb.name IN ({placeholders})")
-            for name in names:
-                params[name] = name
 
         if where_clauses:
             sql += " WHERE " + " AND ".join(where_clauses)
@@ -721,12 +726,11 @@ def _convert_collection(coll_bytes: bytes) -> dict[str, Any]:
     return data
 
 
-def _adapt_dict(data: dict[str, Any]) -> bytes | str:
+def _adapt_dict(data: dict[str, Any]) -> str:
     """An adapter to automatically convert from a dictionary to an
-    SQLite-compatible type (here a string) when injected to queries
+    SQLite-compatible JSON string when injected to queries.
     """
-    data_bytes = orjson.dumps(data)
-    return data_bytes if _HAS_JSONB else data_bytes.decode()
+    return orjson.dumps(data).decode()
 
 
 def _convert_dict(dict_bytes: bytes) -> dict[str, Any]:
