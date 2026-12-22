@@ -98,6 +98,47 @@ jobs:
         name: unit-test-results-min-deps-python3.10-ubuntu-latest
         path: test-reports/min-deps/
 
+  sqlite-compat:
+    name: Tests different sqlite versions
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sqlite:
+          - year: "2023"
+            source_id: "3440000"
+            expected: "3.44.0"
+          - year: "2024"
+            source_id: "3450000"
+            expected: "3.45.0"
+          - year: "2026"
+            source_id: "3550000"
+            expected: "3.55.0"
+    steps:
+    # Keep your checkout and setup-uv steps
+    - name: Build SQLite ${{ matrix.sqlite.expected }}
+      run: |
+        curl -fsSLo sqlite.tar.gz \
+          "https://www.sqlite.org/${{ matrix.sqlite.year }}/sqlite-autoconf-${{ matrix.sqlite.source_id }}.tar.gz"
+        mkdir sqlite-src
+        tar -xzf sqlite.tar.gz --strip-components=1 -C sqlite-src
+        cd sqlite-src
+        ./configure --prefix="$RUNNER_TEMP/sqlite"
+        make -j2
+        make install
+        echo "LD_LIBRARY_PATH=$RUNNER_TEMP/sqlite/lib" >> "$GITHUB_ENV"
+    - name: Verify SQLite used by Python
+      run: |
+        uv run --python 3.13 --no-project python -c \
+          "import sqlite3; print(sqlite3.sqlite_version); assert sqlite3.sqlite_version == '${{ matrix.sqlite.expected }}'"
+    - name: Run tests
+      run: uvx --python 3.13 --with tox-uv tox -e py313
+    - name: Upload Sqlite Versions Unit Test Results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: unit-test-results-python313-sqlite-${{ matrix.sqlite.expected }}
+        path: test-reports/sqlite-versions/
+
   publish-test-results:
     name: "Publish Unit Tests Results"
     needs: [tests, min-deps]
