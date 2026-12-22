@@ -6,6 +6,21 @@ Full changelog available in `Release history <changelog.html>`_.
 v5.0.0
 ++++++
 
+Collections catalog
+~~~~~~~~~~~~~~~~~~~
+
+The collections catalog is now stored in a local SQLite database under the EODAG configuration
+directory (``<cfg_dir>/eodag.db``). ``list_collections()`` only queries this local catalog and no
+longer fetches provider collections. To synchronize collections from providers, call
+``fetch_collections_list()`` explicitly before listing them.
+
+The ``list_collections()`` arguments have changed: the former ``provider`` argument is replaced by
+``providers`` (a list of provider names), and ``fetch_providers`` has been removed. For example,
+replace ``list_collections(provider="example", fetch_providers=False)`` with
+``list_collections(providers=["example"])``. The CLI ``eodag list`` also reads the local catalog;
+remove the obsolete ``--no-fetch`` option and use the Python API refresh method when provider
+synchronization is needed.
+
 Asset-based downloads
 ~~~~~~~~~~~~~~~~~~~~~
 

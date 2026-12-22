@@ -1347,6 +1347,29 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         with self.assertRaises(DownloadError):
             plugin.download(self.product, output_dir=self.output_dir)
 
+    @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
+    @mock.patch("eodag.plugins.download.http.requests.head", autospec=True)
+    @mock.patch("eodag.plugins.download.http.requests.get", autospec=True)
+    def test_plugins_download_http_single_asset_not_found(
+        self, mock_requests_get, mock_requests_head, mock_asset_size
+    ):
+        """A 404 on the only requested asset must name that asset's URL."""
+        plugin = self.get_download_plugin(self.product)
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.properties["id"] = "someproduct"
+        href = "http://somewhere/missing-asset"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": href}})
+        mock_requests_get.side_effect = MockResponse({"a": "a"}, 404)
+        mock_requests_head.return_value.headers = CaseInsensitiveDict(
+            {"Content-Disposition": ""}
+        )
+        with self.assertRaises(NotAvailableError) as cm:
+            plugin.download(self.product, output_dir=self.output_dir, asset="foo")
+        message = str(cm.exception)
+        self.assertIn(href, message)
+        self.assertNotIn("{asset", message)
+
     @mock.patch(
         "eodag.plugins.download.http.ProgressCallback.__call__",
         autospec=True,
@@ -1445,13 +1468,45 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         self.product.assets.clear()
         self.product.assets.update({"foo": {"href": "http://somewhere/something"}})
         self.product.assets.update({"bar": {"href": "http://somewhere/anotherthing"}})
-        res = MockResponse({"a": "a"}, 429)
-        mock_requests_get.side_effect = res
+        mock_requests_get.return_value = MockResponse({"a": "a"}, 429, headers={})
         mock_requests_head.return_value.headers = CaseInsensitiveDict(
             {"Content-Disposition": ""}
         )
-        with self.assertRaises(QuotaExceededError):
-            plugin.download(self.product, output_dir=self.output_dir)
+        with mock.patch("eodag.plugins.download.http.sleep"):
+            with self.assertRaises(QuotaExceededError):
+                plugin.download(self.product, output_dir=self.output_dir)
+
+    @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
+    @responses.activate
+    def test_plugins_download_http_assets_retries_too_many_requests(
+        self, mock_asset_size
+    ):
+        """HTTPDownload.download() must retry an asset download after a 429."""
+        plugin = self.get_download_plugin(self.product)
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.properties["id"] = "someproduct"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": "http://somewhere/something"}})
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            status=429,
+            headers={"Retry-After": "2"},
+        )
+        responses.add(
+            responses.GET,
+            "http://somewhere/something",
+            body=b"some content",
+            status=200,
+        )
+
+        with mock.patch("eodag.plugins.download.http.sleep") as sleep_mock:
+            path = plugin.download(self.product, output_dir=self.output_dir)
+
+        self.assertEqual(len(responses.calls), 2)
+        sleep_mock.assert_called_once_with(2)
+        with open(os.path.join(path, "something"), "rb") as fh:
+            self.assertEqual(fh.read(), b"some content")
 
     def test_plugins_download_http_stream_dict_misconfigured(self):
         """HTTPDownload.stream_download() must raise an error if misconfigured."""
@@ -3707,6 +3762,65 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                     self.assertTrue(zipfile.is_zipfile(result))
                     self.assertFalse(os.path.exists(product_path))
 
+    def test_plugins_download_aws_chunk_local_paths(self):
+        """Chunk keys must map to local paths, without common prefix if flattened."""
+        plugin = self.get_download_plugin(self.product)
+        auth_plugin = self.get_auth_plugin(plugin, self.product)
+        self.product.downloader_auth = auth_plugin
+        keys = ["path/to/some/product/file1.tif", "path/to/some/product/sub/file2.tif"]
+
+        def download_file(key, dest, **kwargs):
+            Path(dest).touch()
+
+        for flatten_top_dirs, existing_file, expected_rel_paths in (
+            (True, False, [["file1.tif"], ["sub", "file2.tif"]]),
+            (True, True, [key.split("/") for key in keys]),
+            (False, False, [key.split("/") for key in keys]),
+        ):
+            chunks = set()
+            for key in keys:
+                chunk = mock.Mock(key=key, bucket_name="somebucket", size=1)
+                chunk.Bucket.return_value.download_file.side_effect = download_file
+                chunks.add(chunk)
+            with (
+                self.subTest(
+                    flatten_top_dirs=flatten_top_dirs,
+                    existing_file=existing_file,
+                ),
+                TemporaryDirectory(dir=self.output_dir) as output_dir,
+                mock.patch.dict(
+                    plugin.config.products,
+                    {
+                        self.product.collection: {
+                            "build_safe": False,
+                            "flatten_top_dirs": flatten_top_dirs,
+                        }
+                    },
+                ),
+                mock.patch.object(auth_plugin, "authenticate_objects", return_value={}),
+                mock.patch.object(plugin, "_get_unique_products", return_value=chunks),
+            ):
+                if existing_file:
+                    product_dir = Path(output_dir, self.product.properties["title"])
+                    product_dir.mkdir()
+                    (product_dir / "file1.tif").touch()
+
+                product_path = plugin.download(self.product, output_dir=output_dir)
+
+                expected_paths = [
+                    os.path.join(product_path, *rel_path)
+                    for rel_path in expected_rel_paths
+                ]
+                self.assertCountEqual(
+                    [
+                        c.Bucket.return_value.download_file.call_args.args[1]
+                        for c in chunks
+                    ],
+                    expected_paths,
+                )
+                for path in expected_paths:
+                    self.assertTrue(os.path.isfile(path))
+
     def test_plugins_download_aws_extract_multiple_archives(self):
         """Multiple archives must keep separate extraction directories."""
         plugin = self.get_download_plugin(self.product)
@@ -4136,7 +4250,7 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
         )
         self.assertEqual(
             somewhere_asset["file:local_path"],
-            os.path.join(path, "somewhere/something/a.tif"),
+            os.path.join(path, "somewhere", "something", "a.tif"),
         )
         # asset whose only chunk was skipped: no statement written
         elsewhere_asset = self.product.assets["elsewhere"]
@@ -4791,3 +4905,48 @@ class TestDownloadPluginCreodiasS3(BaseDownloadPluginTest):
         self.assertEqual(mock_finalize_s2_safe_product.call_count, 0)
         self.assertEqual(mock_check_manifest_file_list.call_count, 0)
         self.assertEqual(mock_flatten_top_directories.call_count, 1)
+
+    def test_plugins_download_creodias_s3_without_key_prefix_dirs(self):
+        """Chunks must be written in the product directory without their key prefix.
+
+        Sentinel-3 keys end with the product title, which also names the product
+        directory. Recreating whole keys below it before flattening made paths longer
+        than Windows MAX_PATH, and ``os.makedirs`` raised ``WinError 3`` (#1407).
+        """
+        title = (
+            "S3B_OL_2_LFR____20230101T074319_20230101T074619_20230101T094239_"
+            "0179_074_263_2700_PS2_O_NR_002.SEN3"
+        )
+        prefix = f"Sentinel-3/OLCI/OL_2_LFR/2023/01/01/{title}"
+        product = EOProduct(
+            "creodias_s3",
+            dict(geometry="POINT (0 0)", title=title, id=title),
+            collection="S3_OLCI_L2LFR",
+        )
+        product.location = product.remote_location = f"s3://eodata/{prefix}"
+        plugin = self.get_download_plugin(product)
+        auth_plugin = self.get_auth_plugin(associated_plugin=plugin, product=product)
+        product.downloader_auth = auth_plugin
+
+        def download_file(key, dest, **kwargs):
+            Path(dest).touch()
+
+        filenames = ["Oa01_reflectance.nc", "xfdumanifest.xml"]
+        chunks = set()
+        for filename in filenames:
+            chunk = mock.Mock(key=f"{prefix}/{filename}", bucket_name="eodata", size=1)
+            chunk.Bucket.return_value.download_file.side_effect = download_file
+            chunks.add(chunk)
+
+        with (
+            mock.patch.object(auth_plugin, "authenticate_objects", return_value={}),
+            mock.patch.object(plugin, "_get_unique_products", return_value=chunks),
+        ):
+            product_path = plugin.download(product, output_dir=self.output_dir)
+
+        self.assertEqual(product_path, os.path.join(self.output_dir, title))
+        self.assertCountEqual(
+            [c.Bucket.return_value.download_file.call_args.args[1] for c in chunks],
+            [os.path.join(product_path, filename) for filename in filenames],
+        )
+        self.assertCountEqual(os.listdir(product_path), filenames)

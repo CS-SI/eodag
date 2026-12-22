@@ -22,10 +22,12 @@ from __future__ import annotations
 import os
 import sqlite3
 import unittest
+from contextlib import closing
 from typing import Any
 from unittest import mock
 
 import orjson
+import pytest
 import shapely.geometry
 
 from eodag.api.collection import Collection, CollectionsDict
@@ -433,7 +435,7 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "like",
                 {"op": "like", "args": [{"property": "id"}, "T%"]},
                 ["THREE", "TWO"],
-                "id LIKE 'T%'",
+                "id LIKE 'T%' ESCAPE '\\'",
             ),
             (
                 "between",
@@ -486,13 +488,13 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "like_lower",
                 _casei_cmp("like", "id", "t%"),
                 ["THREE", "TWO"],
-                "lower(id) LIKE lower('t%')",
+                "lower(id) LIKE lower('t%') ESCAPE '\\'",
             ),
             (
                 "like_upper",
                 _casei_cmp("like", "id", "T%"),
                 ["THREE", "TWO"],
-                "lower(id) LIKE lower('T%')",
+                "lower(id) LIKE lower('T%') ESCAPE '\\'",
             ),
         ]
         for name, cql2_json, ids, where in cases:
@@ -661,57 +663,90 @@ class TestCQL2JsonToSql(unittest.TestCase):
 
     # -- A.11 - Temporal Functions ----------------------------------------
 
+    # In this SQLite schema, `datetime` and `end_datetime` are separate
+    # timestamp-valued properties generated from the start and end of the STAC
+    # temporal extent, respectively. Thus `datetime` denotes an instant here;
+    # use INTERVAL(datetime, end_datetime) when a CQL2 interval is intended.
+    # This test and the next one cover the five operators that accept instant operands; the
+    # other ten temporal operators require intervals and are tested below.
     def test_a11_temporal_timestamp(self):
-        """A.11 - All 15 temporal operators with a timestamp literal (instant vs instant)."""
+        """A.11 - Operators that accept instant operands (instant vs instant)."""
         ts = "2021-01-01T00:00:00Z"
-        # fmt: off
         cases = [
-            ("t_after", _temporal("t_after", "datetime", ts), ["FOUR", "THREE"]),
-            ("t_before", _temporal("t_before", "datetime", ts), ["ONE"]),
-            ("t_equals", _temporal("t_equals", "datetime", ts), ["TWO"]),
-            ("t_meets", _temporal("t_meets", "datetime", ts), ["TWO"]),
-            ("t_metby", _temporal("t_metby", "datetime", ts), ["TWO"]),
-            ("t_intersects", _temporal("t_intersects", "datetime", ts), ["TWO"]),
-            ("t_disjoint", _temporal("t_disjoint", "datetime", ts), ["FOUR", "ONE", "THREE"]),
-            ("t_contains", _temporal("t_contains", "datetime", ts), []),
-            ("t_during", _temporal("t_during", "datetime", ts), []),
-            ("t_finishedby", _temporal("t_finishedby", "datetime", ts), []),
-            ("t_finishes", _temporal("t_finishes", "datetime", ts), []),
-            ("t_overlappedby", _temporal("t_overlappedby", "datetime", ts), []),
-            ("t_overlaps", _temporal("t_overlaps", "datetime", ts), []),
-            ("t_startedby", _temporal("t_startedby", "datetime", ts), []),
-            ("t_starts", _temporal("t_starts", "datetime", ts), []),
+            ("t_after", ["FOUR", "THREE"]),
+            ("t_before", ["ONE"]),
+            ("t_equals", ["TWO"]),
+            ("t_intersects", ["TWO"]),
+            ("t_disjoint", ["FOUR", "ONE", "THREE"]),
         ]
-        # fmt: on
-        for name, cql2_json, ids in cases:
-            with self.subTest(name):
-                self.assert_filter(cql2_json, ids)
+        for op, ids in cases:
+            with self.subTest(op=op):
+                self.assert_filter(_temporal(op, "datetime", ts), ids)
+
+    def test_a11_temporal_instant_vs_interval(self):
+        """The five mixed-operand operators compare a timestamp to an interval."""
+        iv = ["2020-06-01T00:00:00Z", "2021-06-01T00:00:00Z"]
+        # In this SQLite schema, datetime is the collection extent's start
+        # timestamp: a single instant, not the entire interval. The interval
+        # test combines it with end_datetime, the extent's end timestamp.
+        # CQL2 1.0 section 7.8.2 allows mixed instant/interval operands only
+        # for these five operators. The other temporal operators require two
+        # intervals and are exercised in test_a11_temporal_interval.
+        # https://docs.ogc.org/is/21-065r2/21-065r2.html#_temporal_functions
+        cases = [
+            ("t_after", ["FOUR", "THREE"]),
+            ("t_before", ["ONE"]),
+            ("t_disjoint", ["FOUR", "ONE", "THREE"]),
+            ("t_equals", []),
+            ("t_intersects", ["TWO"]),
+        ]
+        for op, ids in cases:
+            with self.subTest(op=op):
+                self.assert_filter(_temporal(op, "datetime", iv), ids)
 
     def test_a11_temporal_interval(self):
-        """A.11 - All 15 temporal operators with an interval literal (instant vs interval)."""
+        """A.11 - All 15 temporal operators applied to intervals."""
         iv = ["2020-06-01T00:00:00Z", "2021-06-01T00:00:00Z"]
+        query_interval = {"interval": iv}
+        collection_interval = {
+            "interval": [
+                {"property": "datetime"},
+                {"property": "end_datetime"},
+            ]
+        }
         # fmt: off
+        # By default the query interval is first; reverse=True swaps the operands.
+        # The query interval overlaps TWO, while TWO is overlapped by the query
+        # interval. With the same operand order, the opposite relation is false.
         cases = [
-            ("t_after", _temporal("t_after", "datetime", iv), ["FOUR", "THREE"]),
-            ("t_before", _temporal("t_before", "datetime", iv), ["ONE"]),
-            ("t_during", _temporal("t_during", "datetime", iv), ["TWO"]),
-            ("t_intersects", _temporal("t_intersects", "datetime", iv), ["TWO"]),
-            ("t_disjoint", _temporal("t_disjoint", "datetime", iv), ["FOUR", "ONE", "THREE"]),
-            ("t_overlaps", _temporal("t_overlaps", "datetime", iv), ["TWO"]),
-            ("t_contains", _temporal("t_contains", "datetime", iv), []),
-            ("t_equals", _temporal("t_equals", "datetime", iv), []),
-            ("t_finishedby", _temporal("t_finishedby", "datetime", iv), []),
-            ("t_finishes", _temporal("t_finishes", "datetime", iv), []),
-            ("t_meets", _temporal("t_meets", "datetime", iv), []),
-            ("t_metby", _temporal("t_metby", "datetime", iv), []),
-            ("t_overlappedby", _temporal("t_overlappedby", "datetime", iv), []),
-            ("t_startedby", _temporal("t_startedby", "datetime", iv), []),
-            ("t_starts", _temporal("t_starts", "datetime", iv), []),
+            ("t_after", False, []),
+            ("t_before", False, ["FOUR", "THREE"]),
+            ("t_contains", False, []),
+            ("t_disjoint", False, ["FOUR", "THREE"]),
+            ("t_during", False, ["ONE"]),
+            ("t_equals", False, []),
+            ("t_finishedby", False, []),
+            ("t_finishes", False, []),
+            ("t_intersects", False, ["ONE", "TWO"]),
+            ("t_meets", False, []),
+            ("t_metby", False, []),
+            ("t_overlappedby", False, []),
+            ("t_overlappedby", True, ["TWO"]),
+            ("t_overlaps", False, ["TWO"]),
+            ("t_overlaps", True, []),
+            ("t_startedby", False, []),
+            ("t_starts", False, []),
         ]
+
         # fmt: on
-        for name, cql2_json, ids in cases:
-            with self.subTest(name):
-                self.assert_filter(cql2_json, ids)
+        for op, reverse, ids in cases:
+            with self.subTest(op=op, reverse=reverse):
+                operands = (
+                    [collection_interval, query_interval]
+                    if reverse
+                    else [query_interval, collection_interval]
+                )
+                self.assert_filter({"op": op, "args": operands}, ids)
 
     # -- A.12 - Array Functions -------------------------------------------
 
@@ -779,6 +814,45 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 }
             )
         self.assertIn("Unsupported CQL2 operators", str(ctx.exception))
+
+
+@pytest.mark.parametrize(
+    "op,reverse", [("t_overlaps", False), ("t_overlappedby", True)]
+)
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason=(
+        "Interval-valued properties are not translated to their bounds; "
+        "see https://github.com/developmentseed/cql2-rs/issues/261"
+    ),
+)
+def test_cql2_temporal_interval_valued_property(op, reverse):
+    """A bare CQL2 property can represent an interval, not just an instant."""
+    # Model the property as a CQL2 JSON interval; unlike the generated scalar
+    # `datetime` column, both interval bounds belong to this single property.
+    # This tests the EODAG/cql2 integration, not cql2-rs in isolation: SQLite
+    # also needs to extract the bounds from this chosen JSON representation.
+    content = {
+        "validity": {"interval": ["2021-01-01T00:00:00Z", "2021-12-31T23:59:59Z"]}
+    }
+    query_interval = {"interval": ["2020-06-01T00:00:00Z", "2021-06-01T00:00:00Z"]}
+    property_interval = {"property": "validity"}
+    operands = (
+        [property_interval, query_interval]
+        if reverse
+        else [query_interval, property_interval]
+    )
+    where_sql = cql2_json_to_sql({"op": op, "args": operands})
+
+    with closing(sqlite3.connect(":memory:")) as con:
+        # A bound JSON document stands in for one row's interval property.
+        result = con.execute(
+            f"SELECT {where_sql} FROM (SELECT ? AS content)",
+            (orjson.dumps(content).decode(),),
+        ).fetchone()
+
+    assert result == (1,)
 
 
 # ===========================================================================

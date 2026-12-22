@@ -21,7 +21,17 @@ import logging
 import re
 from collections import UserDict, UserList
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, ClassVar, Iterator, List, Literal, Optional, cast
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Iterator,
+    List,
+    Literal,
+    cast,
+    get_args,
+    get_origin,
+)
 from urllib.parse import urljoin
 
 from pydantic import (
@@ -318,12 +328,15 @@ class Collection(StacCollection):
 
             # check the type of the field, if it a list or an optional list, convert the string into a list of strings
             annotation = cls.model_fields[field_from_alias].annotation
-            if annotation in [
-                list[str],
-                Optional[list[str]],
-                list[str] | None,
-                None | list[str],
-            ]:
+            annotation_args = get_args(annotation)
+            list_annotation = (
+                next(arg for arg in annotation_args if arg is not type(None))
+                if len(annotation_args) == 2 and type(None) in annotation_args
+                else annotation
+            )
+            if get_origin(list_annotation) is list and get_args(list_annotation) == (
+                str,
+            ):
                 data[field] = v.split(",")
 
         return data

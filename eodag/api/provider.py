@@ -44,7 +44,7 @@ class Provider:
     """Represents a data provider with its priority, enabled status, metadata and utility methods.
 
     Example:
-    -------
+    --------
     >>> from eodag.api.provider import Provider
     >>> content = {
     ...     'name': 'example_provider',
