@@ -31,6 +31,7 @@ import shapely.geometry
 from eodag.api.collection import Collection, CollectionsDict
 from eodag.config import ProviderConfig
 from eodag.databases.sqlite import (
+    _JSON_STORE,
     SQLiteDatabase,
     _adapt_collection,
     _adapt_dict,
@@ -249,11 +250,11 @@ class TestCQL2JsonToSql(unittest.TestCase):
         register_custom_functions(cls.conn)
         create_collections_table(cls.conn)
         cls.conn.executemany(
-            """
-            INSERT INTO collections (content) VALUES (jsonb(?))
+            f"""
+            INSERT INTO collections (content) VALUES ({_JSON_STORE}(?))
             ON CONFLICT(id) DO UPDATE SET content = excluded.content;
             """,
-            [(orjson.dumps(c),) for c in COLLECTIONS],
+            [(orjson.dumps(c).decode(),) for c in COLLECTIONS],
         )
         cls.conn.commit()
 
@@ -900,8 +901,8 @@ def _make_fts_conn(collections: list[dict[str, Any]]) -> sqlite3.Connection:
     register_custom_functions(conn)
     create_collections_table(conn)
     conn.executemany(
-        "INSERT INTO collections (content) VALUES (jsonb(?))",
-        [(orjson.dumps(c),) for c in collections],
+        f"INSERT INTO collections (content) VALUES ({_JSON_STORE}(?))",
+        [(orjson.dumps(c).decode(),) for c in collections],
     )
     conn.commit()
     return conn
@@ -1203,8 +1204,8 @@ class TestCollectionsSearch(unittest.TestCase):
         # Use a fresh in-memory SQLite DB (faster and isolated between tests)
         cls.db = SQLiteDatabase(":memory:")
         cls.db._con.executemany(
-            "INSERT INTO collections (content) VALUES (jsonb(?))",
-            [(orjson.dumps(c),) for c in COLLECTIONS],
+            f"INSERT INTO collections (content) VALUES ({_JSON_STORE}(?))",
+            [(orjson.dumps(c).decode(),) for c in COLLECTIONS],
         )
         cls.db._con.commit()
 
@@ -1490,8 +1491,8 @@ class TestCollectionsSearch(unittest.TestCase):
         # Use a fresh in-memory SQLite DB (faster and isolated between tests)
         db = SQLiteDatabase(":memory:")
         db._con.executemany(
-            "INSERT INTO collections (content) VALUES (jsonb(?))",
-            [(orjson.dumps(c),) for c in COLLECTIONS[:1]],  # only ONE
+            f"INSERT INTO collections (content) VALUES ({_JSON_STORE}(?))",
+            [(orjson.dumps(c).decode(),) for c in COLLECTIONS[:1]],  # only ONE
         )
         db._con.commit()
 
@@ -1588,6 +1589,24 @@ class TestSQLiteModuleHelpers(unittest.TestCase):
 
         self.assertDictEqual(_convert_dict(adapted_bytes), original)
 
+    @unittest.skipIf(
+        sqlite3.sqlite_version_info < (3, 45, 0),
+        "SQLite JSONB support is required",
+    )
+    def test__adapt_dict_can_be_inserted_as_jsonb(self):
+        """Adapted JSON text is accepted by SQLite's JSONB function."""
+        con = sqlite3.connect(":memory:")
+        original = {"search": {"type": "StacSearch"}, "priority": 1}
+        con.execute("CREATE TABLE configs (content JSONB)")
+
+        con.execute(
+            "INSERT INTO configs VALUES (jsonb(?))",
+            (_adapt_dict(original),),
+        )
+
+        stored = con.execute("SELECT json(content) FROM configs").fetchone()[0]
+        self.assertDictEqual(orjson.loads(stored), original)
+
     def test_text_and_spatial_helpers(self):
         """Text, envelope, and spatial helpers expose deterministic behavior."""
         envelope = _st_makeenvelope(0.0, 0.0, 10.0, 10.0)
@@ -1627,8 +1646,8 @@ class TestSQLiteModuleHelpers(unittest.TestCase):
 
             collection = dict(COLLECTIONS[0])
             con.execute(
-                "INSERT INTO collections (content) VALUES (jsonb(?))",
-                (orjson.dumps(collection),),
+                f"INSERT INTO collections (content) VALUES ({_JSON_STORE}(?))",
+                (orjson.dumps(collection).decode(),),
             )
 
             indexed_bbox_count = con.execute(
@@ -1648,8 +1667,8 @@ class TestSQLiteModuleHelpers(unittest.TestCase):
                 "temporal": collection["extent"]["temporal"],
             }
             con.execute(
-                "UPDATE collections SET content = jsonb(?) WHERE id = 'ONE'",
-                (orjson.dumps(updated),),
+                f"UPDATE collections SET content = {_JSON_STORE}(?) WHERE id = 'ONE'",
+                (orjson.dumps(updated).decode(),),
             )
 
             minx = con.execute("SELECT minx FROM collections_rtree").fetchone()[0]

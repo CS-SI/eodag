@@ -726,12 +726,11 @@ def _convert_collection(coll_bytes: bytes) -> dict[str, Any]:
     return data
 
 
-def _adapt_dict(data: dict[str, Any]) -> bytes | str:
+def _adapt_dict(data: dict[str, Any]) -> str:
     """An adapter to automatically convert from a dictionary to an
-    SQLite-compatible type (here a string) when injected to queries
+    SQLite-compatible JSON string when injected to queries.
     """
-    data_bytes = orjson.dumps(data)
-    return data_bytes if _HAS_JSONB else data_bytes.decode()
+    return orjson.dumps(data).decode()
 
 
 def _convert_dict(dict_bytes: bytes) -> dict[str, Any]:
