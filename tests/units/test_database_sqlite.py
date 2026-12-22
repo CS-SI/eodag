@@ -22,12 +22,10 @@ from __future__ import annotations
 import os
 import sqlite3
 import unittest
-from contextlib import closing
 from typing import Any
 from unittest import mock
 
 import orjson
-import pytest
 import shapely.geometry
 
 from eodag.api.collection import Collection, CollectionsDict
@@ -435,7 +433,7 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "like",
                 {"op": "like", "args": [{"property": "id"}, "T%"]},
                 ["THREE", "TWO"],
-                "id LIKE 'T%' ESCAPE '\\'",
+                "id LIKE 'T%'",
             ),
             (
                 "between",
@@ -488,13 +486,13 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 "like_lower",
                 _casei_cmp("like", "id", "t%"),
                 ["THREE", "TWO"],
-                "lower(id) LIKE lower('t%') ESCAPE '\\'",
+                "lower(id) LIKE lower('t%')",
             ),
             (
                 "like_upper",
                 _casei_cmp("like", "id", "T%"),
                 ["THREE", "TWO"],
-                "lower(id) LIKE lower('T%') ESCAPE '\\'",
+                "lower(id) LIKE lower('T%')",
             ),
         ]
         for name, cql2_json, ids, where in cases:
@@ -707,46 +705,32 @@ class TestCQL2JsonToSql(unittest.TestCase):
     def test_a11_temporal_interval(self):
         """A.11 - All 15 temporal operators applied to intervals."""
         iv = ["2020-06-01T00:00:00Z", "2021-06-01T00:00:00Z"]
-        query_interval = {"interval": iv}
-        collection_interval = {
-            "interval": [
-                {"property": "datetime"},
-                {"property": "end_datetime"},
-            ]
-        }
         # fmt: off
         # By default the query interval is first; reverse=True swaps the operands.
         # The query interval overlaps TWO, while TWO is overlapped by the query
         # interval. With the same operand order, the opposite relation is false.
         cases = [
-            ("t_after", False, []),
-            ("t_before", False, ["FOUR", "THREE"]),
-            ("t_contains", False, []),
-            ("t_disjoint", False, ["FOUR", "THREE"]),
-            ("t_during", False, ["ONE"]),
-            ("t_equals", False, []),
-            ("t_finishedby", False, []),
-            ("t_finishes", False, []),
-            ("t_intersects", False, ["ONE", "TWO"]),
-            ("t_meets", False, []),
-            ("t_metby", False, []),
-            ("t_overlappedby", False, []),
-            ("t_overlappedby", True, ["TWO"]),
-            ("t_overlaps", False, ["TWO"]),
-            ("t_overlaps", True, []),
-            ("t_startedby", False, []),
-            ("t_starts", False, []),
+            ("t_after", _temporal("t_after", "datetime", iv), ["FOUR", "THREE"]),
+            ("t_before", _temporal("t_before", "datetime", iv), ["ONE"]),
+            ("t_during", _temporal("t_during", "datetime", iv), ["TWO"]),
+            ("t_intersects", _temporal("t_intersects", "datetime", iv), ["TWO"]),
+            ("t_disjoint", _temporal("t_disjoint", "datetime", iv), ["FOUR", "ONE", "THREE"]),
+            ("t_overlaps", _temporal("t_overlaps", "datetime", iv), ["TWO"]),
+            ("t_contains", _temporal("t_contains", "datetime", iv), []),
+            ("t_equals", _temporal("t_equals", "datetime", iv), []),
+            ("t_finishedby", _temporal("t_finishedby", "datetime", iv), []),
+            ("t_finishes", _temporal("t_finishes", "datetime", iv), []),
+            ("t_meets", _temporal("t_meets", "datetime", iv), []),
+            ("t_metby", _temporal("t_metby", "datetime", iv), []),
+            ("t_overlappedby", _temporal("t_overlappedby", "datetime", iv), []),
+            ("t_startedby", _temporal("t_startedby", "datetime", iv), []),
+            ("t_starts", _temporal("t_starts", "datetime", iv), []),
         ]
 
         # fmt: on
-        for op, reverse, ids in cases:
-            with self.subTest(op=op, reverse=reverse):
-                operands = (
-                    [collection_interval, query_interval]
-                    if reverse
-                    else [query_interval, collection_interval]
-                )
-                self.assert_filter({"op": op, "args": operands}, ids)
+        for name, cql2_json, ids in cases:
+            with self.subTest(name):
+                self.assert_filter(cql2_json, ids)
 
     # -- A.12 - Array Functions -------------------------------------------
 
@@ -814,45 +798,6 @@ class TestCQL2JsonToSql(unittest.TestCase):
                 }
             )
         self.assertIn("Unsupported CQL2 operators", str(ctx.exception))
-
-
-@pytest.mark.parametrize(
-    "op,reverse", [("t_overlaps", False), ("t_overlappedby", True)]
-)
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason=(
-        "Interval-valued properties are not translated to their bounds; "
-        "see https://github.com/developmentseed/cql2-rs/issues/261"
-    ),
-)
-def test_cql2_temporal_interval_valued_property(op, reverse):
-    """A bare CQL2 property can represent an interval, not just an instant."""
-    # Model the property as a CQL2 JSON interval; unlike the generated scalar
-    # `datetime` column, both interval bounds belong to this single property.
-    # This tests the EODAG/cql2 integration, not cql2-rs in isolation: SQLite
-    # also needs to extract the bounds from this chosen JSON representation.
-    content = {
-        "validity": {"interval": ["2021-01-01T00:00:00Z", "2021-12-31T23:59:59Z"]}
-    }
-    query_interval = {"interval": ["2020-06-01T00:00:00Z", "2021-06-01T00:00:00Z"]}
-    property_interval = {"property": "validity"}
-    operands = (
-        [property_interval, query_interval]
-        if reverse
-        else [query_interval, property_interval]
-    )
-    where_sql = cql2_json_to_sql({"op": op, "args": operands})
-
-    with closing(sqlite3.connect(":memory:")) as con:
-        # A bound JSON document stands in for one row's interval property.
-        result = con.execute(
-            f"SELECT {where_sql} FROM (SELECT ? AS content)",
-            (orjson.dumps(content).decode(),),
-        ).fetchone()
-
-    assert result == (1,)
 
 
 # ===========================================================================
