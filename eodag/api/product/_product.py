@@ -1055,7 +1055,11 @@ class EOProduct:
                 % e.args[0]
             ) from e
         obj = cls(provider, properties, collection=collection)
-        obj.search_intersection = geometry.shape(search_intersection)
+        obj.search_intersection = (
+            geometry.shape(search_intersection)
+            if search_intersection is not None
+            else None
+        )
         obj.assets.update(feature.get("assets", {}))
         obj.links = feature.get("links", [])
 

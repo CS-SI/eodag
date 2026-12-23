@@ -121,6 +121,16 @@ class TestEOProduct(EODagTestBase):
         )
         self.assertIsNone(product.search_intersection)
 
+    def test_eoproduct_from_dict_null_search_intersection(self):
+        """EOProduct.from_dict must restore a serialized None search_intersection"""
+        product = self._dummy_product()
+        product.search_intersection = None
+        feature = geojson.loads(geojson.dumps(product))
+        self.assertIsNone(feature["properties"]["eodag:search_intersection"])
+
+        same_product = EOProduct.from_dict(feature)
+        self.assertIsNone(same_product.search_intersection)
+
     def test_eoproduct_default_driver_unsupported_collection(self):
         """EOProduct driver attr must be set even if its collection is not supported"""
         product = self._dummy_product(collection=self.NOT_ASSOCIATED_COLLECTION)
