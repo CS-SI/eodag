@@ -324,6 +324,65 @@ class TestPluginCrunch(unittest.TestCase):
         )
         self.assertEqual(len(filtered_result), 0)
 
+    def test_crunch_latest_intersect_invalid_product_geometry(self):
+        """FilterLatestIntersect skips products whose geometry raises ShapelyError"""
+        invalid_geom = Polygon([(0, 0), (2, 2), (2, 0), (0, 2), (0, 0)])
+        valid_geom = geometry.box(0, 0, 2, 2)
+        search_results = self.__fake_search_result(
+            [
+                {
+                    "id": "invalid",
+                    "geometry": invalid_geom,
+                    "start_datetime": "2025-01-18",
+                },
+                {
+                    "id": "valid",
+                    "geometry": valid_geom,
+                    "start_datetime": "2025-01-17",
+                },
+            ]
+        )
+        filtered_result = search_results.crunch(
+            FilterLatestIntersect(), geometry=geometry.box(0, 0, 2, 2)
+        )
+        self.assertEqual(len(filtered_result), 1)
+        self.assertEqual(filtered_result[0].properties["id"], "valid")
+
+    def test_crunch_latest_intersect_invalid_search_geometry(self):
+        """FilterLatestIntersect repairs a self-intersecting search extent"""
+        # two triangles touching at (5, 5): one on the left, one on the right
+        invalid_extent = Polygon([(0, 0), (10, 10), (10, 0), (0, 10), (0, 0)])
+        search_results = self.__fake_search_result(
+            [
+                {
+                    "id": "outside",
+                    "geometry": geometry.box(4, 8, 6, 10),
+                    "start_datetime": "2025-01-19",
+                },
+                {
+                    "id": "left",
+                    "geometry": geometry.box(0, 0, 5, 10),
+                    "start_datetime": "2025-01-18",
+                },
+                {
+                    "id": "right",
+                    "geometry": geometry.box(5, 0, 10, 10),
+                    "start_datetime": "2025-01-17",
+                },
+                {
+                    "id": "already_covered",
+                    "geometry": geometry.box(0, 0, 10, 10),
+                    "start_datetime": "2025-01-16",
+                },
+            ]
+        )
+        filtered_result = search_results.crunch(
+            FilterLatestIntersect(), geometry=invalid_extent
+        )
+        self.assertEqual(
+            [p.properties["id"] for p in filtered_result], ["left", "right"]
+        )
+
     def test_crunch_latest_intersect_sort(self):
         """Crunch FilterLatestIntersect.sort_product_by_start_date test"""
 

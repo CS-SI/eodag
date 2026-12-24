@@ -21,6 +21,7 @@ import datetime as dt
 import logging
 from typing import TYPE_CHECKING, Any
 
+from shapely import make_valid
 from shapely.errors import ShapelyError
 from shapely.geometry.base import BaseGeometry
 
@@ -79,6 +80,10 @@ class FilterLatestIntersect(Crunch):
             return products
         try:
             search_extent = get_geometry_from_various(geometry=footprint)
+            if search_extent is not None and not search_extent.is_valid:
+                # otherwise every product intersecting it would be skipped as invalid
+                logger.debug("Invalid search extent, trying to repair it")
+                search_extent = make_valid(search_extent)
         except (ShapelyError, TypeError):
             logger.warning(
                 "geometry found in cruncher arguments did not match the expected format."
@@ -94,14 +99,24 @@ class FilterLatestIntersect(Crunch):
             try:
                 search_intersection = product.geometry.intersection(search_extent)
             except ShapelyError:
-                search_intersection = None
+                logger.debug(
+                    "Invalid geometry on product %r, skipping it",
+                    product,
+                )
+                continue
             if search_intersection:
                 logger.debug(
                     "Product %r intersects the requested extent. Adding it to the final result",
                     product,
                 )
                 add_to_filtered(product)
-            search_extent = search_extent.difference(product.geometry)
+                try:
+                    search_extent = search_extent.difference(product.geometry)
+                except ShapelyError:
+                    logger.debug(
+                        "Could not subtract product %r geometry from remaining extent",
+                        product,
+                    )
             if search_extent.is_empty:
                 logger.debug(
                     "The requested extent is now entirely covered by the search result"
