@@ -1550,25 +1550,28 @@ class HTTPDownload(Download):
 
                 if not getattr(asset, "size", 0):
                     # GET request for size
-                    with requests.get(
-                        asset["href"],
-                        stream=True,
-                        auth=auth,
-                        params=params,
-                        headers=USER_AGENT,
-                        timeout=DEFAULT_STREAM_REQUESTS_TIMEOUT,
-                        verify=ssl_verify,
-                    ) as stream:
-                        # size from GET header / Content-length
-                        asset.size = int(stream.headers.get("Content-Length", 0))
-                        if not getattr(asset, "size", 0):
-                            # size from GET header / Content-Disposition / size
-                            size_str = str(
-                                parse_header(
-                                    stream.headers.get("Content-Disposition", "")
-                                ).get_param("size", 0)
-                            )
-                            asset.size = int(size_str) if size_str.isdigit() else 0
+                    try:
+                        with requests.get(
+                            asset["href"],
+                            stream=True,
+                            auth=auth,
+                            params=params,
+                            headers=USER_AGENT,
+                            timeout=DEFAULT_STREAM_REQUESTS_TIMEOUT,
+                            verify=ssl_verify,
+                        ) as stream:
+                            # size from GET header / Content-length
+                            asset.size = int(stream.headers.get("Content-Length", 0))
+                            if not getattr(asset, "size", 0):
+                                # size from GET header / Content-Disposition / size
+                                size_str = str(
+                                    parse_header(
+                                        stream.headers.get("Content-Disposition", "")
+                                    ).get_param("size", 0)
+                                )
+                                asset.size = int(size_str) if size_str.isdigit() else 0
+                    except RequestException as e:
+                        logger.debug(f"GET request for size failed: {str(e)}")
 
                 total_size += asset.size
 

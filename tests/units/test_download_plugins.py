@@ -1167,6 +1167,50 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         with self.assertRaises(DownloadError):
             plugin.download(self.product, output_dir=self.output_dir)
 
+    @responses.activate
+    def test_plugins_download_http_assets_request_errors(self):
+        """Errors raised while requesting assets are wrapped in eodag exceptions."""
+        plugin = self.get_download_plugin(self.product)
+        asset_url = "http://somewhere/something"
+        cases = (
+            (requests.exceptions.ConnectTimeout(), TimeOutError),
+            (requests.exceptions.ReadTimeout(), TimeOutError),
+            (requests.exceptions.ConnectionError(), DownloadError),
+        )
+        for request_error, expected_error in cases:
+            for method in (plugin.download, plugin.stream_download):
+                with self.subTest(
+                    request_error=type(request_error).__name__, method=method.__name__
+                ):
+                    responses.upsert(responses.HEAD, asset_url, body=request_error)
+                    responses.upsert(responses.GET, asset_url, body=request_error)
+                    self.product.location = self.product.remote_location = (
+                        "http://somewhere"
+                    )
+                    self.product.assets.clear()
+                    self.product.assets.update({"foo": {"href": asset_url}})
+
+                    with self.assertRaises(expected_error):
+                        method(self.product, output_dir=self.output_dir)
+
+    @responses.activate
+    def test_plugins_download_http_assets_size_request_error(self):
+        """A failing asset size request must not prevent the asset download."""
+        plugin = self.get_download_plugin(self.product)
+        asset_url = "http://somewhere/something"
+        self.product.location = self.product.remote_location = "http://somewhere"
+        self.product.assets.clear()
+        self.product.assets.update({"foo": {"href": asset_url}})
+        responses.add(responses.HEAD, asset_url, status=405)
+        # first GET is for the size, second one for the download
+        responses.add(responses.GET, asset_url, body=requests.exceptions.ReadTimeout())
+        responses.add(responses.GET, asset_url, body=b"some content")
+
+        path = plugin.download(self.product, output_dir=self.output_dir)
+
+        with open(os.path.join(path, "something"), "rb") as f:
+            self.assertEqual(f.read(), b"some content")
+
     @mock.patch("eodag.plugins.download.http.HTTPDownload._get_asset_sizes")
     @mock.patch("eodag.plugins.download.http.requests.head", autospec=True)
     @mock.patch("eodag.plugins.download.http.requests.get", autospec=True)
