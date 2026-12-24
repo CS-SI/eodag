@@ -21,6 +21,7 @@ import datetime as dt
 import logging
 from typing import TYPE_CHECKING, Any
 
+from shapely import make_valid
 from shapely.errors import ShapelyError
 from shapely.geometry.base import BaseGeometry
 
@@ -79,6 +80,10 @@ class FilterLatestIntersect(Crunch):
             return products
         try:
             search_extent = get_geometry_from_various(geometry=footprint)
+            if search_extent is not None and not search_extent.is_valid:
+                # otherwise every product intersecting it would be skipped as invalid
+                logger.debug("Invalid search extent, trying to repair it")
+                search_extent = make_valid(search_extent)
         except (ShapelyError, TypeError):
             logger.warning(
                 "geometry found in cruncher arguments did not match the expected format."
