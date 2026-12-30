@@ -293,6 +293,29 @@ class TestDownloadPluginBase(BaseDownloadPluginTest):
                     fs_path, str(Path(output_dir) / "title_to_sanitize-id_also")
                 )
 
+    def test_plugins_download_base_prepare_download_record_file_dotted_title(self):
+        """Download._prepare_download must return the existing dir if the title contains dots."""
+        title = "MCD43A4.A2024001.h18v04.061.2024010040519"
+        self.product.properties["title"] = self.product.properties["id"] = title
+        self.product.location = self.product.remote_location = "http://foo.bar"
+        self.product.collection = "foo"
+        plugin = self.get_download_plugin(self.product)
+
+        product_path_dir = Path(self.output_dir) / title
+        product_path_dir.mkdir()
+        (product_path_dir / "foo").touch()
+        recordfile_dir = Path(self.output_dir) / ".downloaded"
+        recordfile_dir.mkdir()
+        (recordfile_dir / plugin.generate_record_hash(self.product)).touch()
+
+        with self.assertLogs(level="INFO") as cm:
+            fs_path, record_filename = plugin._prepare_download(
+                self.product, output_dir=self.output_dir
+            )
+        self.assertIn("Product already downloaded", str(cm.output))
+        self.assertEqual(fs_path, str(product_path_dir))
+        self.assertIsNone(record_filename)
+
     def test_plugins_download_base_prepare_download_no_url(self):
         """Download._prepare_download must return None when no download url."""
         self.assertEqual(self.product.remote_location, "")
