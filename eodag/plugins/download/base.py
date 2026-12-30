@@ -398,7 +398,10 @@ class Download(PluginTopic):
             if delete_archive is not None
             else getattr(self.config, "delete_archive", True)
         )
-        product_path, _ = os.path.splitext(fs_path)
+        # only an archive has an extension, dots in a directory name are part of the title
+        product_path = (
+            fs_path if os.path.isdir(fs_path) else os.path.splitext(fs_path)[0]
+        )
         product_path_exists = os.path.exists(product_path)
         if product_path_exists and os.path.isfile(product_path):
             logger.info(
