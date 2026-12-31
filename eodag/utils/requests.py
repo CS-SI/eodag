@@ -26,6 +26,7 @@ from requests.adapters import BaseAdapter
 from requests.auth import AuthBase
 
 from eodag.utils import HTTP_REQ_TIMEOUT, USER_AGENT, path_to_uri, uri_to_path
+from eodag.utils.cache import cache_read_lock
 from eodag.utils.exceptions import RequestError, TimeOutError
 
 logger = logging.getLogger("eodag.utils.requests")
@@ -68,6 +69,42 @@ def fetch_json(
         raise RequestError.from_error(exc, f"Unable to fetch {url}") from exc
     else:
         return res.json()
+
+
+class _LockedLocalFile:
+    """File wrapper releasing a cache read lock when closed."""
+
+    def __init__(self, fhandle: Any, lock: Any) -> None:
+        self._fhandle = fhandle
+        self._lock = lock
+        self._closed = False
+
+    def read(self, *args: Any, **kwargs: Any) -> Any:
+        return self._fhandle.read(*args, **kwargs)
+
+    def readline(self, *args: Any, **kwargs: Any) -> Any:
+        return self._fhandle.readline(*args, **kwargs)
+
+    def __iter__(self) -> Any:
+        return iter(self._fhandle)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._fhandle, name)
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        try:
+            self._fhandle.close()
+        finally:
+            self._lock.close()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:  # pragma: no cover - defensive
+            pass
 
 
 class LocalFileAdapter(BaseAdapter):
@@ -115,11 +152,16 @@ class LocalFileAdapter(BaseAdapter):
 
         response.status_code, response.reason = self._chkpath(request.method, path_url)
         if response.status_code == 200 and request.method.lower() != "head":
+            lock = cache_read_lock(path_url)
+            lock.__enter__()
             try:
-                response.raw = open(path_url, "rb")
+                raw_file = open(path_url, "rb")
             except OSError as err:
+                lock.close()
                 response.status_code = 500
                 response.reason = str(err)
+            else:
+                response.raw = _LockedLocalFile(raw_file, lock)
         response.url = request.url
         response.request = request
 

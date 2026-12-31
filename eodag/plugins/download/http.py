@@ -22,6 +22,8 @@ import os
 import re
 import shutil
 import tarfile
+import tempfile
+import threading
 import zipfile
 from email.message import Message
 from itertools import chain
@@ -52,7 +54,11 @@ from eodag.api.product.metadata_mapping import (
     properties_from_json,
     properties_from_xml,
 )
-from eodag.plugins.download.base import Download
+from eodag.plugins.download.base import (
+    Download,
+    _cache_transaction,
+    _get_current_cache_transaction,
+)
 from eodag.utils import (
     DEFAULT_DOWNLOAD_TIMEOUT,
     DEFAULT_DOWNLOAD_WAIT,
@@ -71,6 +77,12 @@ from eodag.utils import (
     rename_with_version,
     sanitize,
     uri_to_path,
+)
+from eodag.utils.cache import (
+    AtomicFile,
+    atomic_open,
+    atomic_replace_directory,
+    cache_write_lock,
 )
 from eodag.utils.exceptions import (
     AuthenticationError,
@@ -623,7 +635,8 @@ class HTTPDownload(Download):
         else:
             self.order_response_process(response, product)
 
-    def download(
+    @_cache_transaction
+    def download(  # noqa: C901
         self,
         product: EOProduct,
         auth: AuthBase | S3ServiceResource | None = None,
@@ -648,6 +661,7 @@ class HTTPDownload(Download):
             )
             progress_callback = ProgressCallback(disable=True)
 
+        cache_tx = _get_current_cache_transaction()
         has_asset_filter = self._has_asset_filter(kwargs)
         should_download_assets = len(product.assets) > 0 and (
             not self._should_ignore_assets(product) or has_asset_filter
@@ -704,20 +718,34 @@ class HTTPDownload(Download):
                 path = Path(fs_path).with_suffix(ext)
                 if "ORDERABLE" in path.stem and product.properties.get("title"):
                     path = path.with_stem(sanitize(product.properties["title"]))
-
-                with open(path, "wb") as fhandle:
-                    for chunk in chunk_iterator:
-                        is_empty = False
-                        progress_callback(len(chunk))
-                        fhandle.write(chunk)
-                product._stream.close()  # Closing response stream
-
-                if is_empty:
-                    raise DownloadError(f"product {product.properties['id']} is empty")
-                else:
-                    # make sure storage status is online
-                    product.properties["order:status"] = ONLINE_STATUS
-
+                final_path = str(path)
+                if cache_tx is not None:
+                    cache_tx.add_key(final_path)
+                try:
+                    with atomic_open(
+                        final_path,
+                        "wb",
+                        before_replace=(
+                            cache_tx.wait_for_readers if cache_tx is not None else None
+                        ),
+                    ) as fhandle:
+                        for chunk in chunk_iterator:
+                            is_empty = False
+                            progress_callback(len(chunk))
+                            fhandle.write(chunk)
+                        if is_empty:
+                            raise DownloadError(
+                                f"product {product.properties['id']} is empty"
+                            )
+                finally:
+                    stream = getattr(product, "_stream", None)
+                    if stream is not None:
+                        try:
+                            stream.close()
+                        except Exception:  # pragma: no cover - defensive
+                            pass
+                # make sure storage status is online
+                product.properties["order:status"] = ONLINE_STATUS
                 return path
             else:
                 raise DownloadError(
@@ -727,31 +755,47 @@ class HTTPDownload(Download):
         path = download_request(
             product, auth, progress_callback, wait, timeout, **kwargs
         )
+        str_path = str(path)
 
-        with open(record_filename, "w") as fh:
-            fh.write(url)
-        logger.debug("Download recorded in %s", record_filename)
-
-        if os.path.isfile(path) and not (
-            zipfile.is_zipfile(path) or tarfile.is_tarfile(path)
+        if os.path.isfile(str_path) and not (
+            zipfile.is_zipfile(str_path) or tarfile.is_tarfile(str_path)
         ):
             new_fs_path = os.path.join(
-                os.path.dirname(path),
+                os.path.dirname(str_path),
                 sanitize(product.properties["title"]),
             )
-            if os.path.isfile(new_fs_path):
+            if cache_tx is not None:
+                cache_tx.add_keys([str_path, new_fs_path])
+                cache_tx.wait_for_readers()
+            if os.path.abspath(new_fs_path) != os.path.abspath(str_path) and (
+                os.path.isfile(new_fs_path)
+            ):
                 rename_with_version(new_fs_path)
-            if not os.path.isdir(new_fs_path):
-                os.makedirs(new_fs_path)
-            shutil.move(path, new_fs_path)
-            product.location = path_to_uri(new_fs_path)
-            return new_fs_path
+            staging_parent = os.path.dirname(new_fs_path) or os.curdir
+            os.makedirs(staging_parent, exist_ok=True)
+            staging_dir = tempfile.mkdtemp(
+                prefix=".eodag-",
+                suffix=".tmp",
+                dir=staging_parent,
+            )
+            try:
+                staged_file = os.path.join(staging_dir, os.path.basename(str_path))
+                os.replace(str_path, staged_file)
+                atomic_replace_directory(staging_dir, new_fs_path)
+            except BaseException:
+                shutil.rmtree(staging_dir, ignore_errors=True)
+                raise
+            product_path = new_fs_path
+            self._write_record(record_filename, url)
+            product.location = path_to_uri(product_path)
+            return product_path
 
         product_path = self._finalize(
-            str(path),
+            str_path,
             progress_callback=progress_callback,
             **kwargs,
         )
+        self._write_record(record_filename, url)
         product.location = path_to_uri(product_path)
         return product_path
 
@@ -829,11 +873,20 @@ class HTTPDownload(Download):
         if len(product.assets) > 0 and (
             not self._should_ignore_assets(product) or kwargs.get("asset") is not None
         ):
-            executor = ThreadPoolExecutor(
-                max_workers=getattr(self.config, "max_workers", None)
-            )
             try:
                 assets_values = product.assets.get_values(kwargs.get("asset") or "")
+                local_response = self._try_stream_local_cached(
+                    product,
+                    assets_values=assets_values,
+                    byte_range=byte_range,
+                    compress=compress,
+                    **kwargs,
+                )
+                if local_response is not None:
+                    return local_response
+                executor = ThreadPoolExecutor(
+                    max_workers=getattr(self.config, "max_workers", None)
+                )
                 with executor:
                     assets_stream_list = self._raw_stream_download_assets(
                         product,
@@ -885,6 +938,16 @@ class HTTPDownload(Download):
                     raise NotAvailableError(e).with_traceback(e.__traceback__) from e
                 else:
                     pass
+
+        local_response = self._try_stream_local_cached(
+            product,
+            assets_values=None,
+            byte_range=byte_range,
+            compress=compress,
+            **kwargs,
+        )
+        if local_response is not None:
+            return local_response
 
         chunk_iterator = self._raw_stream_download(product, auth, None, **kwargs)
 
@@ -1341,122 +1404,185 @@ class HTTPDownload(Download):
         )
         self._config_executor(executor)
 
-        assets_urls = [
-            a["href"] for a in getattr(product, "assets", {}).values() if "href" in a
-        ]
-        if not assets_urls:
-            raise NotAvailableError("No assets available for %s" % product)
+        cache_tx = _get_current_cache_transaction()
+        owns_tx = False
+        try:
+            assets_urls = [
+                a["href"]
+                for a in getattr(product, "assets", {}).values()
+                if "href" in a
+            ]
+            if not assets_urls:
+                raise NotAvailableError("No assets available for %s" % product)
 
-        assets_values = product.assets.get_values(
-            kwargs.get("asset") or "", roles=kwargs.get("roles")
-        )
+            assets_values = product.assets.get_values(
+                kwargs.get("asset") or "", roles=kwargs.get("roles")
+            )
 
-        assets_stream_list = self._raw_stream_download_assets(
-            product, executor, auth, progress_callback, assets_values, **kwargs
-        )
+            assets_stream_list = self._raw_stream_download_assets(
+                product, executor, auth, progress_callback, assets_values, **kwargs
+            )
 
-        # remove existing incomplete file
-        if os.path.isfile(fs_dir_path):
-            os.remove(fs_dir_path)
-        # create product dest dir
-        if not os.path.isdir(fs_dir_path):
-            os.makedirs(fs_dir_path)
+            if cache_tx is None:
+                cache_tx = cache_write_lock(
+                    [fs_dir_path, record_filename], wait_for_readers=True
+                )
+                cache_tx.__enter__()
+                owns_tx = True
 
-        # product conf overrides provider conf for "flatten_top_dirs"
-        product_conf = getattr(self.config, "products", {}).get(product.collection, {})
-        flatten_top_dirs = product_conf.get(
-            "flatten_top_dirs", getattr(self.config, "flatten_top_dirs", True)
-        )
+            created_root = not os.path.exists(fs_dir_path)
+            # remove existing incomplete file
+            if os.path.isfile(fs_dir_path):
+                cache_tx.wait_for_readers()
+                os.remove(fs_dir_path)
+            # create product dest dir
+            if not os.path.isdir(fs_dir_path):
+                os.makedirs(fs_dir_path)
 
-        # count local assets
-        local_assets_count = 0
-        for asset in assets_values:
-            if asset["href"].startswith("file:"):
-                local_assets_count += 1
-                continue
+            # product conf overrides provider conf for "flatten_top_dirs"
+            product_conf = getattr(self.config, "products", {}).get(
+                product.collection, {}
+            )
+            flatten_top_dirs = product_conf.get(
+                "flatten_top_dirs", getattr(self.config, "flatten_top_dirs", True)
+            )
 
-        def download_asset(asset_stream: StreamResponse) -> None:
-            asset_chunks = asset_stream.content
-            asset_path = cast(str, asset_stream.arcname)
-            asset_abs_path = os.path.join(fs_dir_path, asset_path)
-            asset_abs_path_temp = asset_abs_path + "~"
-            # create asset subdir if not exist
-            asset_abs_path_dir = os.path.dirname(asset_abs_path)
-            os.makedirs(asset_abs_path_dir, exist_ok=True)
-            # remove temporary file
-            if os.path.isfile(asset_abs_path_temp):
-                os.remove(asset_abs_path_temp)
-            if not os.path.isfile(asset_abs_path):
-                logger.debug("Downloading to temporary file '%s'", asset_abs_path_temp)
-                with open(asset_abs_path_temp, "wb") as fhandle:
+            # count local assets
+            local_assets_count = 0
+            for asset in assets_values:
+                if str(asset.get("href", "")).startswith("file:"):
+                    local_assets_count += 1
+
+            pending: list[AtomicFile] = []
+            pending_lock = threading.Lock()
+
+            def download_asset(asset_stream: StreamResponse) -> None:
+                asset_chunks = asset_stream.content
+                asset_path = cast(str, asset_stream.arcname)
+                asset_abs_path = os.path.join(fs_dir_path, asset_path)
+                asset_abs_path_dir = os.path.dirname(asset_abs_path)
+                os.makedirs(asset_abs_path_dir, exist_ok=True)
+                legacy_temp = asset_abs_path + "~"
+                if os.path.isfile(legacy_temp):
+                    try:
+                        os.remove(legacy_temp)
+                    except OSError:
+                        pass
+                logger.debug(
+                    "Downloading asset to unique temporary file in '%s'",
+                    asset_abs_path_dir,
+                )
+                atomic_file = AtomicFile(asset_abs_path, "wb")
+                try:
                     for chunk in asset_chunks:
                         if chunk:
-                            fhandle.write(chunk)
-                logger.debug(
-                    "Download completed. Renaming temporary file '%s' to '%s'",
-                    os.path.basename(asset_abs_path_temp),
-                    os.path.basename(asset_abs_path),
-                )
-                os.rename(asset_abs_path_temp, asset_abs_path)
-            else:
-                skipped_size = os.path.getsize(asset_abs_path)
-                logger.debug(
-                    "Asset already exists at '%s', skipping download", asset_abs_path
-                )
-                progress_callback(skipped_size)
-            return
+                            atomic_file.write(chunk)
+                    atomic_file.close()
+                except BaseException:
+                    atomic_file.abort()
+                    raise
+                with pending_lock:
+                    pending.append(atomic_file)
 
-        # use parallelization if possible
-        # when products are already downloaded in parallel but the executor has only one worker,
-        # we avoid submitting nested tasks to the executor to prevent deadlocks
-        if (
-            executor._thread_name_prefix == "eodag-download-all"
-            and executor._max_workers == 1
-        ):
-            for asset_stream in assets_stream_list:
-                download_asset(asset_stream)
-        else:
-            futures = (
-                executor.submit(download_asset, asset_stream)
-                for asset_stream in assets_stream_list
-            )
-            [f.result() for f in as_completed(futures)]
+            try:
+                tasks: list[StreamResponse] = []
+                for idx, asset_stream in enumerate(assets_stream_list):
+                    asset = assets_values[idx] if idx < len(assets_values) else None
+                    href = asset.get("href", "") if asset is not None else ""
+                    if isinstance(href, str) and href.startswith("file:"):
+                        continue
+                    tasks.append(asset_stream)
+                    cache_tx.add_key(
+                        os.path.join(fs_dir_path, cast(str, asset_stream.arcname))
+                    )
 
-        if shutdown_executor:
-            executor.shutdown(wait=True)
+                # use parallelization if possible
+                # when products are already downloaded in parallel but the executor has only one worker,
+                # we avoid submitting nested tasks to the executor to prevent deadlocks
+                if (
+                    executor._thread_name_prefix == "eodag-download-all"
+                    and executor._max_workers == 1
+                ):
+                    for asset_stream in tasks:
+                        download_asset(asset_stream)
+                else:
+                    futures = [
+                        executor.submit(download_asset, asset_stream)
+                        for asset_stream in tasks
+                    ]
+                    first_error: BaseException | None = None
+                    for future in futures:
+                        try:
+                            future.result()
+                        except BaseException as exc:
+                            if first_error is None:
+                                first_error = exc
+                    if first_error is not None:
+                        raise first_error
 
-        # only one local asset
-        if local_assets_count == len(assets_urls) and local_assets_count == 1:
-            # remove empty {fs_dir_path}
-            shutil.rmtree(fs_dir_path)
-            # and return assets_urls[0] path
-            fs_dir_path = uri_to_path(assets_urls[0])
-            # do not flatten dir
-            flatten_top_dirs = False
-        # several local assets
-        elif local_assets_count == len(assets_urls) and local_assets_count > 0:
-            common_path = os.path.commonpath([uri_to_path(uri) for uri in assets_urls])
-            # remove empty {fs_dir_path}
-            shutil.rmtree(fs_dir_path)
-            # and return assets_urls common path
-            fs_dir_path = common_path
-            # do not flatten dir
-            flatten_top_dirs = False
-        # no assets downloaded but some should have been
-        elif len(os.listdir(fs_dir_path)) == 0:
-            raise NotAvailableError("No assets could be downloaded")
+                # Wait for active readers before atomically publishing assets
+                cache_tx.wait_for_readers()
+                for atomic_file in pending:
+                    logger.debug(
+                        "Download completed. Renaming temporary file '%s' to '%s'",
+                        os.path.basename(atomic_file.temp_path or ""),
+                        os.path.basename(atomic_file.target),
+                    )
+                    atomic_file.commit()
 
-        # flatten directory structure
-        if flatten_top_dirs:
-            flatten_top_directories(fs_dir_path)
+                # only one local asset
+                if local_assets_count == len(assets_urls) and local_assets_count == 1:
+                    # remove empty {fs_dir_path}
+                    shutil.rmtree(fs_dir_path)
+                    # and return assets_urls[0] path
+                    fs_dir_path = uri_to_path(assets_urls[0])
+                    # do not flatten dir
+                    flatten_top_dirs = False
+                # several local assets
+                elif local_assets_count == len(assets_urls) and local_assets_count > 0:
+                    common_path = os.path.commonpath(
+                        [uri_to_path(uri) for uri in assets_urls]
+                    )
+                    # remove empty {fs_dir_path}
+                    shutil.rmtree(fs_dir_path)
+                    # and return assets_urls common path
+                    fs_dir_path = common_path
+                    # do not flatten dir
+                    flatten_top_dirs = False
+                # no assets downloaded but some should have been
+                elif len(os.listdir(fs_dir_path)) == 0:
+                    raise NotAvailableError("No assets could be downloaded")
 
-        if not self._has_asset_filter(kwargs):
-            # save hash/record file
-            with open(record_filename, "w") as fh:
-                fh.write(product.remote_location)
-            logger.debug("Download recorded in %s", record_filename)
+                # flatten directory structure
+                if flatten_top_dirs:
+                    flatten_top_directories(fs_dir_path)
 
-        return fs_dir_path
+                if not self._has_asset_filter(kwargs):
+                    # save hash/record file
+                    self._write_record(record_filename, product.remote_location)
+
+                return fs_dir_path
+            except BaseException:
+                for atomic_file in pending:
+                    atomic_file.abort()
+                if created_root:
+                    shutil.rmtree(fs_dir_path, ignore_errors=True)
+                elif os.path.isdir(fs_dir_path):
+                    for root, _dirs, _files in os.walk(fs_dir_path, topdown=False):
+                        if root != fs_dir_path and os.path.isdir(root):
+                            try:
+                                if not os.listdir(root):
+                                    os.rmdir(root)
+                            except OSError:
+                                pass
+                raise
+        finally:
+            try:
+                if owns_tx and cache_tx is not None:
+                    cache_tx.close()
+            finally:
+                if shutdown_executor:
+                    executor.shutdown(wait=True)
 
     def _handle_asset_exception(
         self, e: RequestException, asset: Asset, is_single_asset: bool

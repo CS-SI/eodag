@@ -20,6 +20,7 @@ from __future__ import annotations
 import os
 import signal
 import threading
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import partial
@@ -45,7 +46,7 @@ class StreamResponseContent(Iterable[bytes]):
     """
 
     __signal_handlers: ClassVar[dict[int, Callable[[int, FrameType | None], None]]] = {}
-    __instances: list["StreamResponseContent"] = []
+    __instances: list["weakref.ReferenceType[StreamResponseContent]"] = []
 
     @staticmethod
     def install_signal_handlers() -> bool:
@@ -88,8 +89,14 @@ class StreamResponseContent(Iterable[bytes]):
             [],
         )
         try:
-            for stream in streams:
-                stream.interrupt()
+            for stream_ref in streams:
+                stream = (
+                    stream_ref()
+                    if isinstance(stream_ref, weakref.ReferenceType)
+                    else stream_ref
+                )
+                if stream is not None:
+                    stream.interrupt()
         finally:
             # A failed interruption must not prevent the server from shutting down.
             if callable(previous_handler):
@@ -101,17 +108,47 @@ class StreamResponseContent(Iterable[bytes]):
     def __init__(self, content: Iterable[bytes] | bytes):
         self.buffer: bytes = b""
         self.interrupted: bool = False
-        StreamResponseContent.__instances.append(self)
+        self._closed: bool = False
+        StreamResponseContent.__instances.append(weakref.ref(self))
         if isinstance(content, bytes):
             content = [content]
         self.iterator: Iterator[bytes] = iter(content)
 
     def __iter__(self) -> Iterator[bytes]:
-        return self.iterator
+        if self.interrupted:
+            raise InterruptedError()
+        try:
+            for chunk in self.iterator:
+                if self.interrupted:
+                    raise InterruptedError()
+                yield chunk
+        finally:
+            self.close()
+
+    def close(self) -> None:
+        """Close the underlying iterator and release its resources."""
+        if self._closed:
+            return
+        self._closed = True
+        close_method = getattr(self.iterator, "close", None)
+        if callable(close_method):
+            try:
+                close_method()
+            except Exception:  # pragma: no cover - defensive
+                pass
+        try:
+            StreamResponseContent.__instances = [
+                ref
+                for ref in StreamResponseContent.__instances
+                if ref() is not None and ref() is not self
+            ]
+        except Exception:  # pragma: no cover - defensive
+            pass
 
     def interrupt(self):
         if not self.interrupted:
             self.interrupted = True
+            self.close()
 
     def read(self, size=-1) -> bytes:
         # Fill the buffer with enough bytes to fulfil the request.
@@ -120,6 +157,7 @@ class StreamResponseContent(Iterable[bytes]):
                 chunk = next(self.iterator)
                 self.buffer = self.buffer + chunk
             except StopIteration:
+                self.close()
                 break
 
         if self.interrupted:
@@ -132,6 +170,12 @@ class StreamResponseContent(Iterable[bytes]):
             result, self.buffer = self.buffer[:size], self.buffer[size:]
 
         return result
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:  # pragma: no cover - defensive
+            pass
 
 
 @dataclass

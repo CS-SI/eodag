@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import logging
 import os
-import shutil
 import tarfile
 import zipfile
 from typing import TYPE_CHECKING, Any, cast
@@ -37,6 +36,10 @@ from eodag.api.product.metadata_mapping import (
 )
 from eodag.api.search_result import SearchResult
 from eodag.plugins.apis.base import Api
+from eodag.plugins.download.base import (
+    _cache_transaction,
+    _get_current_cache_transaction,
+)
 from eodag.plugins.search import PreparedSearch
 from eodag.utils import (
     DEFAULT_DOWNLOAD_TIMEOUT,
@@ -49,6 +52,7 @@ from eodag.utils import (
     format_dict_items,
     path_to_uri,
 )
+from eodag.utils.cache import atomic_open, atomic_replace_file
 from eodag.utils.exceptions import (
     AuthenticationError,
     NoMatchingCollection,
@@ -289,6 +293,7 @@ class UsgsApi(Api):
         )
         return formated_result
 
+    @_cache_transaction
     def download(  # noqa: C901
         self,
         product: EOProduct,
@@ -375,6 +380,9 @@ class UsgsApi(Api):
         progress_callback.reset()
         logger.debug(f"Downloading {req_url}")
         ssl_verify = getattr(self.config, "ssl_verify", True)
+        cache_tx = _get_current_cache_transaction()
+        if cache_tx is not None:
+            cache_tx.add_key(fs_path)
 
         @self._order_download_retry(product, wait, timeout)
         def download_request(
@@ -406,7 +414,15 @@ class UsgsApi(Api):
                             int(stream.headers.get("Content-Length", 0)) or None
                         )
                         progress_callback.reset(total=stream_size)
-                        with open(fs_path, "wb") as fhandle:
+                        with atomic_open(
+                            fs_path,
+                            "wb",
+                            before_replace=(
+                                cache_tx.wait_for_readers
+                                if cache_tx is not None
+                                else None
+                            ),
+                        ) as fhandle:
                             for chunk in stream.iter_content(chunk_size=64 * 1024):
                                 if chunk:
                                     fhandle.write(chunk)
@@ -420,11 +436,16 @@ class UsgsApi(Api):
 
         download_request(product, fs_path, progress_callback, **kwargs)
 
-        with open(record_filename, "w") as fh:
-            fh.write(product.properties["eodag:download_link"])
-        logger.debug(f"Download recorded in {record_filename}")
-
         api.logout()
+
+        def _rename_downloaded(new_fs_path: str) -> str:
+            if os.path.abspath(new_fs_path) == os.path.abspath(fs_path):
+                return new_fs_path
+            if cache_tx is not None:
+                cache_tx.add_key(new_fs_path)
+                cache_tx.wait_for_readers()
+            atomic_replace_file(fs_path, new_fs_path)
+            return new_fs_path
 
         # Check downloaded file format
         if (
@@ -435,29 +456,25 @@ class UsgsApi(Api):
                 progress_callback=progress_callback,
                 **kwargs,
             )
-            product.location = path_to_uri(product_path)
-            return product_path
         elif tarfile.is_tarfile(fs_path):
             logger.info(
                 "Downloaded product detected as a tar File, but was was expected to be a zip file"
             )
             new_fs_path = fs_path[: fs_path.index(output_extension)] + ".tar.gz"
-            shutil.move(fs_path, new_fs_path)
-            product.location = path_to_uri(new_fs_path)
-            return new_fs_path
+            product_path = _rename_downloaded(new_fs_path)
         elif zipfile.is_zipfile(fs_path):
             logger.info(
                 "Downloaded product detected as a zip File, but was was expected to be a tar file"
             )
             new_fs_path = fs_path[: fs_path.index(output_extension)] + ".zip"
-            shutil.move(fs_path, new_fs_path)
-            product.location = path_to_uri(new_fs_path)
-            return new_fs_path
+            product_path = _rename_downloaded(new_fs_path)
         else:
             logger.warning(
                 "Downloaded product is not a tar or a zip File. Please check its file type before using it"
             )
             new_fs_path = fs_path[: fs_path.index(output_extension)]
-            shutil.move(fs_path, new_fs_path)
-            product.location = path_to_uri(new_fs_path)
-            return new_fs_path
+            product_path = _rename_downloaded(new_fs_path)
+
+        self._write_record(record_filename, product.properties["eodag:download_link"])
+        product.location = path_to_uri(product_path)
+        return product_path

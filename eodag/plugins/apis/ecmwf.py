@@ -28,6 +28,10 @@ from pydantic.fields import FieldInfo
 
 from eodag.api.search_result import RawSearchResult
 from eodag.plugins.apis.base import Api
+from eodag.plugins.download.base import (
+    _cache_transaction,
+    _get_current_cache_transaction,
+)
 from eodag.plugins.search import PreparedSearch
 from eodag.plugins.search.base import Search
 from eodag.plugins.search.build_search_result import ECMWFSearch, ecmwf_mtd
@@ -39,6 +43,7 @@ from eodag.utils import (
     sanitize,
     urlsplit,
 )
+from eodag.utils.cache import atomic_external_temp_path
 from eodag.utils.exceptions import AuthenticationError, DownloadError
 from eodag.utils.logging import get_logging_verbose
 
@@ -171,6 +176,7 @@ class EcmwfApi(Api, ECMWFSearch):
 
         return {"key": key, "url": url, "email": email}
 
+    @_cache_transaction
     def download(
         self,
         product: EOProduct,
@@ -203,9 +209,13 @@ class EcmwfApi(Api, ECMWFSearch):
         new_fs_path = os.path.join(
             os.path.dirname(fs_path), sanitize(product.properties["title"])
         )
-        if not os.path.isdir(new_fs_path):
+        created_new_dir = not os.path.isdir(new_fs_path)
+        if created_new_dir:
             os.makedirs(new_fs_path)
         fs_path = os.path.join(new_fs_path, os.path.basename(fs_path))
+        cache_tx = _get_current_cache_transaction()
+        if cache_tx is not None:
+            cache_tx.add_key(fs_path)
 
         # get download request dict from product.location/eodag:download_link url query string
         # separate url & parameters
@@ -227,28 +237,44 @@ class EcmwfApi(Api, ECMWFSearch):
         # Send download request to ECMWF web API
         logger.info("Request download on ECMWF: %s" % download_request)
         try:
-            if "dataset" in download_request and not download_request[
-                "dataset"
-            ].startswith("mars_"):
-                # Public dataset
-                ecmwf_server = ECMWFDataServer(
-                    verbose=ecmwf_verbose, log=ecmwf_log, **auth_dict
-                )
-                ecmwf_server.retrieve(dict(download_request, **{"target": fs_path}))
-            else:
-                # Operational Archive
-                ecmwf_server = ECMWFService(
-                    service="mars", verbose=ecmwf_verbose, log=ecmwf_log, **auth_dict
-                )
-                download_request.pop("dataset", None)
-                ecmwf_server.execute(download_request, fs_path)
-        except APIException as e:
-            logger.error(e)
-            raise DownloadError(e) from e
-
-        with open(record_filename, "w") as fh:
-            fh.write(product.properties["eodag:download_link"])
-        logger.debug("Download recorded in %s", record_filename)
+            try:
+                with atomic_external_temp_path(
+                    fs_path,
+                    before_replace=(
+                        cache_tx.wait_for_readers if cache_tx is not None else None
+                    ),
+                ) as target_path:
+                    if "dataset" in download_request and not download_request[
+                        "dataset"
+                    ].startswith("mars_"):
+                        # Public dataset
+                        ecmwf_server = ECMWFDataServer(
+                            verbose=ecmwf_verbose, log=ecmwf_log, **auth_dict
+                        )
+                        ecmwf_server.retrieve(
+                            dict(download_request, **{"target": target_path})
+                        )
+                    else:
+                        # Operational Archive
+                        ecmwf_server = ECMWFService(
+                            service="mars",
+                            verbose=ecmwf_verbose,
+                            log=ecmwf_log,
+                            **auth_dict,
+                        )
+                        download_request.pop("dataset", None)
+                        ecmwf_server.execute(download_request, target_path)
+            except APIException as e:
+                logger.error(e)
+                raise DownloadError(e) from e
+        except BaseException:
+            if created_new_dir and os.path.isdir(new_fs_path):
+                try:
+                    if not os.listdir(new_fs_path):
+                        os.rmdir(new_fs_path)
+                except OSError:
+                    pass
+            raise
 
         # do not try to extract a directory
         kwargs["extract"] = False
@@ -258,6 +284,7 @@ class EcmwfApi(Api, ECMWFSearch):
             progress_callback=progress_callback,
             **kwargs,
         )
+        self._write_record(record_filename, product.properties["eodag:download_link"])
         product.location = path_to_uri(product_path)
         return product_path
 
