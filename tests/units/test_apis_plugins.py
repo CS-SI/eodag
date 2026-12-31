@@ -283,13 +283,19 @@ class TestApisPluginEcmwfApi(BaseApisPluginTest):
         )
         path = eoproduct.download(output_dir=output_data_path)
         mock_ecmwfservice_execute.assert_not_called()
-        mock_ecmwfdataserver_retrieve.assert_called_once_with(
-            mock.ANY,  # ECMWFDataServer instance
-            dict(
-                target=arg_path,
-                **geojson.loads(urlsplit(eoproduct.remote_location).query),
-            ),
+        mock_ecmwfdataserver_retrieve.assert_called_once()
+        retrieve_args = mock_ecmwfdataserver_retrieve.call_args.args
+        retrieve_kwargs = retrieve_args[1]
+        temp_target = retrieve_kwargs.pop("target")
+        self.assertNotEqual(temp_target, arg_path)
+        self.assertEqual(os.path.dirname(temp_target), os.path.dirname(arg_path))
+        self.assertTrue(os.path.basename(temp_target).startswith("."))
+        self.assertTrue(temp_target.endswith(".tmp"))
+        self.assertEqual(
+            retrieve_kwargs,
+            geojson.loads(urlsplit(eoproduct.remote_location).query),
         )
+        self.assertTrue(os.path.isfile(arg_path))
         assert path == expected_path
         assert path_to_uri(expected_path) == eoproduct.location
 
@@ -321,13 +327,15 @@ class TestApisPluginEcmwfApi(BaseApisPluginTest):
         path = eoproduct.download(output_dir=output_data_path)
         download_request = geojson.loads(urlsplit(eoproduct.remote_location).query)
         download_request.pop("dataset", None)
-        mock_ecmwfservice_execute.assert_called_once_with(
-            mock.ANY,  # ECMWFService instance
-            dict(
-                **download_request,
-            ),
-            arg_path,
-        )
+        mock_ecmwfservice_execute.assert_called_once()
+        execute_args = mock_ecmwfservice_execute.call_args.args
+        self.assertEqual(execute_args[1], dict(**download_request))
+        temp_target = execute_args[2]
+        self.assertNotEqual(temp_target, arg_path)
+        self.assertEqual(os.path.dirname(temp_target), os.path.dirname(arg_path))
+        self.assertTrue(os.path.basename(temp_target).startswith("."))
+        self.assertTrue(temp_target.endswith(".tmp"))
+        self.assertTrue(os.path.isfile(arg_path))
         mock_ecmwfdataserver_retrieve.assert_not_called()
         assert path == expected_path
         assert path_to_uri(expected_path) == eoproduct.location

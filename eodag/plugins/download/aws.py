@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -51,6 +52,7 @@ from eodag.utils import (
     rename_subfolder,
     sanitize,
 )
+from eodag.utils.cache import make_external_temp_path
 from eodag.utils.exceptions import (
     AuthenticationError,
     DownloadError,
@@ -65,7 +67,7 @@ from eodag.utils.s3 import (
     stream_download_from_s3,
 )
 
-from .base import Download
+from .base import Download, _cache_transaction, _get_current_cache_transaction
 
 if TYPE_CHECKING:
     from mypy_boto3_s3.service_resource import (
@@ -231,6 +233,7 @@ class AwsDownload(Download):
     def __init__(self, provider: str, config: PluginConfig) -> None:
         super(AwsDownload, self).__init__(provider, config)
 
+    @_cache_transaction
     def download(  # noqa: C901
         self,
         product: EOProduct,
@@ -393,6 +396,9 @@ class AwsDownload(Download):
         total_size = sum([p.size for p in unique_product_chunks]) or None
 
         # download
+        cache_tx = _get_current_cache_transaction()
+        pending_chunks: list[tuple[str, str]] = []
+        pending_chunks_lock = threading.Lock()
         if len(unique_product_chunks) > 0:
             progress_callback.reset(total=total_size)
         try:
@@ -423,36 +429,80 @@ class AwsDownload(Download):
                     if bucket_objects
                     else {}
                 )
-                if not os.path.isfile(chunk_abs_path):
-                    transfer_config = TransferConfig(use_threads=False)
+                transfer_config = TransferConfig(use_threads=False)
+                temp_path = make_external_temp_path(chunk_abs_path)
+                try:
                     product_chunk.Bucket().download_file(
                         product_chunk.key,
-                        chunk_abs_path,
+                        temp_path,
                         ExtraArgs=extra_args,
                         Callback=progress_callback,
                         Config=transfer_config,
                     )
+                except BaseException:
+                    try:
+                        os.unlink(temp_path)
+                    except OSError:
+                        pass
+                    raise
+                if os.path.exists(temp_path):
+                    with pending_chunks_lock:
+                        pending_chunks.append((temp_path, chunk_abs_path))
                 return
 
             # use parallelization if possible.
             # when products are already downloaded in parallel but the executor has only one worker,
             # we avoid submitting nested tasks to the executor to prevent deadlocks
-            if (
-                executor._thread_name_prefix == "eodag-download-all"
-                and executor._max_workers == 1
-            ):
-                for product_chunk in unique_product_chunks:
-                    download_chunk(product_chunk)
-            else:
-                futures = (
-                    executor.submit(download_chunk, product_chunk)
-                    for product_chunk in unique_product_chunks
-                )
-                [f.result() for f in as_completed(futures)]
+            try:
+                if (
+                    executor._thread_name_prefix == "eodag-download-all"
+                    and executor._max_workers == 1
+                ):
+                    for product_chunk in unique_product_chunks:
+                        download_chunk(product_chunk)
+                else:
+                    futures = (
+                        executor.submit(download_chunk, product_chunk)
+                        for product_chunk in unique_product_chunks
+                    )
+                    [f.result() for f in as_completed(futures)]
+            except BaseException:
+                for temp_path, _ in pending_chunks:
+                    try:
+                        os.unlink(temp_path)
+                    except OSError:
+                        pass
+                raise
+
+            if pending_chunks:
+                if cache_tx is not None:
+                    for _, chunk_abs_path in pending_chunks:
+                        cache_tx.add_key(chunk_abs_path)
+                    cache_tx.wait_for_readers()
+                for index, (temp_path, chunk_abs_path) in enumerate(pending_chunks):
+                    try:
+                        os.replace(temp_path, chunk_abs_path)
+                    except BaseException:
+                        for remaining_temp, _ in pending_chunks[index:]:
+                            try:
+                                os.unlink(remaining_temp)
+                            except OSError:
+                                pass
+                        raise
 
         except AuthenticationError as e:
+            for temp_path, _ in pending_chunks:
+                try:
+                    os.unlink(temp_path)
+                except OSError:
+                    pass
             logger.warning("Unexpected error: %s" % e)
         except ClientError as e:
+            for temp_path, _ in pending_chunks:
+                try:
+                    os.unlink(temp_path)
+                except OSError:
+                    pass
             raise_if_auth_error(e, self.provider)
             logger.warning("Unexpected error: %s" % e)
 
@@ -485,9 +535,7 @@ class AwsDownload(Download):
 
         if asset_filter is None and roles is None:
             # save hash/record file
-            with open(record_filename, "w") as fh:
-                fh.write(product.remote_location)
-            logger.debug("Download recorded in %s", record_filename)
+            self._write_record(record_filename, product.remote_location)
 
             product.location = path_to_uri(product_path)
 
@@ -510,7 +558,7 @@ class AwsDownload(Download):
                         **kwargs,
                     )
 
-    def _download_file_in_zip(
+    def _download_file_in_zip(  # noqa: C901
         self,
         downloader_auth: AwsAuth,
         bucket_names_and_prefixes: list[tuple[str, str | None]],
@@ -525,9 +573,10 @@ class AwsDownload(Download):
 
         s3_client = downloader_auth.get_s3_client()
 
-        downloaded = []
+        downloaded: list[int] = []
+        pending_files: list[tuple[str, str]] = []
 
-        def process_zip_file(i: int, pack: tuple[str, str | None]) -> int | None:
+        def process_zip_file(i: int, pack: tuple[str, str | None]):
             bucket_name, prefix = pack
             if prefix is not None and ".zip!" in prefix:
                 splitted_path = prefix.split(".zip!")
@@ -540,20 +589,32 @@ class AwsDownload(Download):
                 zip_file = open_s3_zipped_object(
                     bucket_name, zip_prefix, s3_client, partial=False
                 )
-                with zip_file:
-                    # file size
-                    file_info = zip_file.getinfo(rel_path)
-                    progress_callback.reset(total=file_info.file_size)
-                    with (
-                        zip_file.open(rel_path) as extracted,
-                        open(dest_file, "wb") as output_file,
-                    ):
-                        # Read in 1MB chunks
-                        for zchunk in iter(lambda: extracted.read(1024 * 1024), b""):
-                            output_file.write(zchunk)
-                            progress_callback(len(zchunk))
+                temp_path = make_external_temp_path(dest_file)
+                try:
+                    with zip_file:
+                        # file size
+                        file_info = zip_file.getinfo(rel_path)
+                        progress_callback.reset(total=file_info.file_size)
+                        with (
+                            zip_file.open(rel_path) as extracted,
+                            open(temp_path, "wb") as output_file,
+                        ):
+                            # Read in 1MB chunks
+                            for zchunk in iter(
+                                lambda: extracted.read(1024 * 1024), b""
+                            ):
+                                output_file.write(zchunk)
+                                progress_callback(len(zchunk))
+                except BaseException:
+                    try:
+                        os.unlink(temp_path)
+                    except OSError:
+                        pass
+                    raise
 
-                return i
+                if not os.path.exists(temp_path):
+                    return i, dest_file, ""
+                return i, dest_file, temp_path
             return None
 
         # use parallelization if possible
@@ -566,7 +627,8 @@ class AwsDownload(Download):
             for i, pack in enumerate(bucket_names_and_prefixes):
                 result = process_zip_file(i, pack)
                 if result is not None:
-                    downloaded.append(result)
+                    downloaded.append(result[0])
+                    pending_files.append((result[1], result[2]))
         else:
             futures = (
                 executor.submit(process_zip_file, i, pack)
@@ -576,7 +638,29 @@ class AwsDownload(Download):
             for future in as_completed(futures):
                 result = future.result()
                 if result is not None:
-                    downloaded.append(result)
+                    downloaded.append(result[0])
+                    pending_files.append((result[1], result[2]))
+
+        if pending_files:
+            cache_tx = _get_current_cache_transaction()
+            if cache_tx is not None:
+                for dest_file, _ in pending_files:
+                    cache_tx.add_key(dest_file)
+                cache_tx.wait_for_readers()
+            for index, (dest_file, temp_path) in enumerate(pending_files):
+                if not temp_path or not os.path.exists(temp_path):
+                    continue
+                try:
+                    os.replace(temp_path, dest_file)
+                except BaseException:
+                    for _, remaining_temp in pending_files[index:]:
+                        if not remaining_temp:
+                            continue
+                        try:
+                            os.unlink(remaining_temp)
+                        except OSError:
+                            pass
+                    raise
 
         return [
             pack
@@ -835,6 +919,16 @@ class AwsDownload(Download):
         :returns: A `StreamResponse` object containing the streamed download and appropriate headers.
         """
         asset_regex = kwargs.get("asset")
+
+        local_response = self._try_stream_local_cached(
+            product,
+            assets_values=None,
+            byte_range=byte_range,
+            compress=compress,
+            **kwargs,
+        )
+        if local_response is not None:
+            return local_response
 
         product_conf = getattr(self.config, "products", {}).get(product.collection, {})
 

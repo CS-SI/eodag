@@ -1200,8 +1200,8 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
         # Product location not changed
         self.assertEqual(self.product.location, "http://somewhere")
         self.assertEqual(self.product.remote_location, "http://somewhere")
-        # Temp file created
-        self.assertTrue(
+        # Temporary file cleaned up on interruption (no fixed "~" temp file)
+        self.assertFalse(
             os.path.exists(
                 os.path.join(self.output_dir, "dummy_product", "somethingelse~")
             )
@@ -1212,6 +1212,14 @@ class TestDownloadPluginHttp(BaseDownloadPluginTest):
                 os.path.join(self.output_dir, "dummy_product", "somethingelse")
             )
         )
+        # No leftover temporary files in output_dir
+        leftovers = [
+            str(path)
+            for path in Path(self.output_dir).rglob("*")
+            if path.is_file()
+            and (path.name.endswith(".tmp") or path.name.endswith("~"))
+        ]
+        self.assertEqual(leftovers, [])
 
     @mock.patch(
         "eodag.plugins.download.http.ProgressCallback.__call__",
@@ -2965,15 +2973,30 @@ class TestDownloadPluginAws(BaseDownloadPluginTest):
                     os.path.join(product_path, *rel_path)
                     for rel_path in expected_rel_paths
                 ]
-                self.assertCountEqual(
-                    [
-                        c.Bucket.return_value.download_file.call_args.args[1]
-                        for c in chunks
-                    ],
-                    expected_paths,
-                )
+                destination_paths = [
+                    c.Bucket.return_value.download_file.call_args.args[1]
+                    for c in chunks
+                ]
+                # Each chunk is first downloaded into a unique temporary file
+                # located next to its final destination.
+                for destination_path, temp_path in zip(
+                    sorted(expected_paths), sorted(destination_paths), strict=False
+                ):
+                    self.assertNotEqual(temp_path, destination_path)
+                    self.assertEqual(
+                        os.path.dirname(temp_path),
+                        os.path.dirname(destination_path),
+                    )
+                    self.assertTrue(os.path.basename(temp_path).startswith("."))
+                    self.assertTrue(temp_path.endswith(".tmp"))
                 for path in expected_paths:
                     self.assertTrue(os.path.isfile(path))
+                leftovers = [
+                    str(path)
+                    for path in Path(product_path).rglob("*")
+                    if path.is_file() and path.name.endswith(".tmp")
+                ]
+                self.assertEqual(leftovers, [])
 
     def test_plugins_download_aws_extract_multiple_archives(self):
         """Multiple archives must keep separate extraction directories."""
@@ -3808,8 +3831,14 @@ class TestDownloadPluginCreodiasS3(BaseDownloadPluginTest):
             product_path = plugin.download(product, output_dir=self.output_dir)
 
         self.assertEqual(product_path, os.path.join(self.output_dir, title))
-        self.assertCountEqual(
-            [c.Bucket.return_value.download_file.call_args.args[1] for c in chunks],
-            [os.path.join(product_path, filename) for filename in filenames],
-        )
+        destination_paths = [
+            c.Bucket.return_value.download_file.call_args.args[1] for c in chunks
+        ]
+        for destination_path in destination_paths:
+            self.assertNotIn(
+                destination_path,
+                [os.path.join(product_path, filename) for filename in filenames],
+            )
+            self.assertEqual(os.path.dirname(destination_path), product_path)
+            self.assertTrue(destination_path.endswith(".tmp"))
         self.assertCountEqual(os.listdir(product_path), filenames)

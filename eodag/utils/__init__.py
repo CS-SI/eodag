@@ -1603,12 +1603,23 @@ def flatten_top_directories(
     if Path(common_subdirs_path).is_file():
         common_subdirs_path = os.path.dirname(common_subdirs_path)
 
-    if nested_dir_root != common_subdirs_path:
+    if os.path.normcase(os.path.abspath(nested_dir_root)) != os.path.normcase(
+        os.path.abspath(common_subdirs_path)
+    ):
         logger.debug(f"Flatten {common_subdirs_path} to {nested_dir_root}")
-        tmp_path = mkdtemp()
-        shutil.copytree(common_subdirs_path, tmp_path, dirs_exist_ok=True)
-        shutil.rmtree(nested_dir_root)
-        shutil.move(tmp_path, nested_dir_root)
+        from .cache import atomic_replace_directory
+
+        target = os.path.abspath(nested_dir_root)
+        parent = os.path.dirname(target) or os.curdir
+        os.makedirs(parent, exist_ok=True)
+        tmp_path = mkdtemp(prefix=".eodag-", suffix=".tmp", dir=parent)
+        try:
+            shutil.copytree(common_subdirs_path, tmp_path, dirs_exist_ok=True)
+            atomic_replace_directory(tmp_path, target)
+        except BaseException:
+            if os.path.exists(tmp_path):
+                shutil.rmtree(tmp_path, ignore_errors=True)
+            raise
 
 
 def deepcopy(sth: Any) -> Any:
